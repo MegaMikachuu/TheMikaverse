@@ -43,7 +43,7 @@ export default function Desktop({ onOpenRadio }) {
       </div>
 
       <p className="desktop-hint">
-        welcome to the Mikaverse — a safe place. pick a location, glitch.
+        welcome to the Mikaverse — a safe place. pick a location, Glitch.
       </p>
     </div>
   );

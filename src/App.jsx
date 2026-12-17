@@ -126,7 +126,7 @@ function App() {
                       <h1>404 — lost in the rift</h1>
                       <p>
                         that location doesn't exist (yet). head back to the
-                        Spawn Point, glitch.
+                        Spawn Point, Glitch.
                       </p>
                       <Link to="/" className="retro-btn">
                         Back to Spawn Point

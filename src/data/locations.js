@@ -19,7 +19,7 @@ export const LOCATIONS = [
     glyph: "portal",
     x: 50,
     y: 62,
-    blurb: "welcome to the starscape. this is where every glitch spawns in — a safe place to start.",
+    blurb: "welcome to the starscape. this is where every Glitch spawns in — a safe place to start.",
   },
   {
     path: "/shop",
@@ -91,7 +91,7 @@ export const LOCATIONS = [
     glyph: "id",
     x: 62,
     y: 82,
-    blurb: "about MikaChu — the glitch behind the Mikaverse. story loading… Mikachu's still writing this one.",
+    blurb: "about MikaChu — the Glitch behind the Mikaverse. story loading… Mikachu's still writing this one.",
   },
   {
     path: "/contact",
