@@ -159,7 +159,35 @@ export const LOCATIONS = [
     wy: 30,
     landmark: "library",
     image: null, // ← her art lands here once uploaded + picked
-    blurb: "the Grudge Library — school, library, and portal doors. story loading… Mikachu's still writing this one.",
+    blurb: "the Grudge Library — school, library, and portal doors, tucked into the Hexchange District. story loading… Mikachu's still writing this one.",
+  },
+  {
+    path: "/hexchange",
+    label: "Hexchange District",
+    shortLabel: "Hexchange",
+    title: "C:\\Mikaverse\\Hexchange.exe",
+    glyph: "hex",
+    landmark: "district",
+    blurb:
+      "Hexchange District — a shifting cobblestone shopping district with an emotional, supernatural atmosphere. Shops, unusual merchants, magical businesses, and strange discoveries. Mind your feelings; the cobblestones notice.",
+    x: 46,
+    y: 48,
+    wx: 46,
+    wy: 48,
+  },
+  {
+    path: "/check-out",
+    label: "The Check Out",
+    shortLabel: "The Check Out",
+    title: "C:\\Mikaverse\\TheCheckOut.exe",
+    glyph: "store",
+    landmark: "store",
+    blurb:
+      "The Check Out — a haunted, liminal corner store in the Hexchange District. Mikachu's favorite place she's built. Come in. Poke around. Stay a while. (Its deeper story is still loading.)",
+    x: 30,
+    y: 40,
+    wx: 30,
+    wy: 40,
   },
 ];
 
@@ -354,9 +382,272 @@ export const CHARACTERS = [
     familiars: [
       {
         name: "Luna",
-        blurb: "Dachshund mix. Judgy. Loyal. Smarter than all of us. Probably has her own detective badge.",
+        blurb: "Dachshund mix. Judgy. Loyal. Smarter than all of us. Definitely has her own detective badge. Definitely judging you.",
       },
     ],
     storyNote: "deeper story loading… Mikachu's still writing this one.",
+  },
+  {
+    id: "miko",
+    name: "Miko'd the Kleptoflame Fox",
+    aka: "Miko the klepto fox wisp",
+    glyph: "fox",
+    home: "/miko",
+    homeLabel: "Miko's Page",
+    wx: 35,
+    wy: 81,
+    placementNote: "placement by Miko's Page pending Mikachu's confirm",
+    quote: "Miko the klepto fox wisp and Miko'd the Kleptoflame Fox are the same being.",
+    lines: [
+      "A klepto fox wisp. If something small and shiny goes missing around here… no comment.",
+      "Miko's Page is his corner of the Mikaverse.",
+    ],
+    familiars: [],
+    storyNote: "deeper story loading… Mikachu's still writing this one.",
+  },
+];
+
+// ============================================================
+// Luna — Detective Sho's dachshund mix, badge confirmed.
+// Canon (Mikachu, Dec 17, 2026): she DEFINITELY has her own
+// detective badge and is DEFINITELY judging you. From Sho's
+// file: "Can sense lies. Barks in different tones for
+// different truths." Verdicts below are placeholder flavor
+// in Mikachu's voice — hers to expand.
+// ============================================================
+
+export const LUNA = {
+  id: "luna",
+  name: "Luna",
+  wx: 64,
+  wy: 31,
+  verdicts: [
+    "Luna sizes you up. One bark — you're telling the truth. Probably.",
+    "Luna stares. The badge glints. Verdict: suspicious, but in a cute way.",
+    "Two short barks. Luna knows what you did. She's deciding whether it matters.",
+    "Luna sighs like a tiny disappointed detective. Case… pending.",
+    "Luna's tail thumps once. That's basically a compliment. Take it.",
+  ],
+  note: "placeholder judgment — Mikachu's still writing Luna's full verdicts.",
+};
+
+// ============================================================
+// HEXCHANGE DISTRICT — Official Canon (Archive v2.1).
+// A shifting cobblestone shopping district with an emotional,
+// supernatural atmosphere, connected to Threadlight's grief
+// and the district's origin. Sub-locations and storefronts
+// below are archive-recorded; their deeper stories stay
+// "story loading" until Mikachu writes them.
+// ============================================================
+
+export const HEXCHANGE = {
+  name: "Hexchange District",
+  status: "Official Canon",
+  blurb:
+    "A shifting cobblestone shopping district with an emotional, supernatural atmosphere — tied to Threadlight's grief and the district's origin. Shops, unusual merchants, magical businesses, and strange discoveries.",
+  storyNote: "the district's full story is loading… Mikachu's still writing this one.",
+  spots: [
+    {
+      id: "rift-cafe",
+      name: "Rift Café",
+      glyph: "cup",
+      wx: 34,
+      wy: 22,
+      status: "Established Record",
+      blurb: "A café on the Rift side of the district. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "curio-cradle",
+      name: "Curio Cradle",
+      glyph: "crystal",
+      wx: 46,
+      wy: 24,
+      status: "Established Record",
+      blurb: "Curios, cradled. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "gallery-of-echoes",
+      name: "Gallery of Echoes",
+      glyph: "frame",
+      wx: 48,
+      wy: 36,
+      status: "Established Record",
+      blurb: "A gallery where the echoes hang around. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "the-stitch",
+      name: "The Stitch That Shouldn't Be Unraveled",
+      shortName: "The Stitch…",
+      glyph: "thread",
+      wx: 36,
+      wy: 45,
+      status: "Established Record",
+      blurb: "Some stitches hold more than fabric. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "linen-labyrinth",
+      name: "The Linen Labyrinth",
+      glyph: "maze",
+      wx: 26,
+      wy: 27,
+      status: "Under Review",
+      blurb:
+        "Two names sit in the archive — The Linen Labyrinth and the Labyrinth of Echoed Souls — and Mika hasn't decided how they relate yet. For now: a mysterious, unresolved place. Wander carefully.",
+    },
+  ],
+  storefronts: [
+    {
+      id: "witch-better-have-my-hex",
+      name: "Witch Better Have My Hex",
+      glyph: "sparkle",
+      wx: 44,
+      wy: 15,
+      status: "Established Record",
+      blurb: "A Hexchange storefront. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "velvet-hexchange",
+      name: "The Velvet Hexchange",
+      glyph: "moon",
+      wx: 53,
+      wy: 30,
+      status: "Established Record",
+      blurb: "A Hexchange storefront. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "hex-and-dagger",
+      name: "Hex & Dagger",
+      glyph: "star",
+      wx: 28,
+      wy: 49,
+      status: "Established Record",
+      blurb: "A Hexchange storefront. Story loading… Mikachu's still writing this one.",
+    },
+  ],
+};
+
+// ============================================================
+// THE CHECK OUT — Official Location, Hexchange District.
+// A haunted, liminal corner store. Mikachu's favorite place
+// she's built. Its layout, rules, staff, and inventory are
+// OPEN for her documentation — the spots below are an
+// explorable shell with placeholder discoveries, clearly
+// marked as hers to write. Her real lore drops into `body`.
+// ============================================================
+
+export const CHECKOUT = {
+  name: "The Check Out",
+  status: "Official Location · Hexchange District",
+  intro:
+    "A haunted, liminal corner store. The bell over the door rings like it knows you. Mikachu built this place to get lost in — hours, days. Poke around, Glitch.",
+  note: "placeholder shell — the real layout, rules, staff, and inventory are Mikachu's to document.",
+  spots: [
+    {
+      id: "door-bell",
+      label: "the bell over the door",
+      glyph: "signal",
+      x: 50,
+      y: 10,
+      heading: "ding. ✦",
+      body: "The bell rings a half-second before you touch the door. Story loading… Mikachu's still writing what it knows.",
+    },
+    {
+      id: "aisle-1",
+      label: "Aisle 1",
+      glyph: "sparkle",
+      x: 18,
+      y: 38,
+      heading: "Aisle 1 ✦",
+      body: "Shelves of… something. Story loading… Mikachu's still writing what lives on this aisle.",
+    },
+    {
+      id: "aisle-2",
+      label: "Aisle 2",
+      glyph: "moon",
+      x: 38,
+      y: 44,
+      heading: "Aisle 2 ✦",
+      body: "This aisle feels longer than the store. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "aisle-3",
+      label: "Aisle 3",
+      glyph: "star",
+      x: 58,
+      y: 38,
+      heading: "Aisle 3 ✦",
+      body: "You don't remember walking past Aisle 2. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "freezer",
+      label: "the freezer case",
+      glyph: "crystal",
+      x: 82,
+      y: 42,
+      heading: "the freezer case ✦",
+      body: "Something in here is frosted over from the inside. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      id: "counter",
+      label: "the counter",
+      glyph: "coin",
+      x: 78,
+      y: 72,
+      heading: "the counter ✦",
+      body: "The register hums. Nobody's standing here. Probably. Story loading… Mikachu's still writing who works this counter.",
+    },
+    {
+      id: "back-door",
+      label: "the back door",
+      glyph: "key",
+      x: 12,
+      y: 74,
+      heading: "the back door ✦",
+      body: "Employees only? The sign is… unclear. Story loading… Mikachu's still writing what's back there.",
+    },
+    {
+      id: "window",
+      label: "the front window",
+      glyph: "frame",
+      x: 30,
+      y: 78,
+      heading: "the front window ✦",
+      body: "Hexchange District, through the glass — cobblestones, lamplight, somebody's grief still hanging in the air. Story loading… Mikachu's still writing this one.",
+    },
+  ],
+};
+
+// ============================================================
+// Canon records (Archive v2.1) — character continuity.
+// Never merge characters; undecided stays undecided;
+// Mika is the final authority.
+// ============================================================
+
+export const CANON_RECORDS = [
+  {
+    id: "mikachu-the-fifth",
+    name: "Mikachu the Fifth",
+    status: "Confirmed Character",
+    note: "A separate character from Mikachu the Eternal. Their records stay separate. Story loading… Mikachu's still writing this one.",
+  },
+  {
+    id: "mikachu-the-eternal",
+    name: "Mikachu the Eternal",
+    status: "Confirmed Character",
+    note: "A separate character from Mikachu the Fifth — not an alias, not a merge. Story loading… Mikachu's still writing this one.",
+  },
+  {
+    id: "saint-spite",
+    name: "Saint Spite",
+    status: "Undecided",
+    note: "Relationship to Mikachu: Other / Undecided. Not presented as an alter ego, title, separate character, or transformation — Mika hasn't decided yet.",
+  },
+  {
+    id: "miko-record",
+    name: "Miko'd the Kleptoflame Fox",
+    status: "Confirmed Identity",
+    note: "Miko the klepto fox wisp — the same being, one record. His corner of the Mikaverse is Miko's Page.",
+    link: "/miko",
+    linkLabel: "visit Miko's Page",
   },
 ];

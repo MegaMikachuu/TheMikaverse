@@ -571,6 +571,131 @@
   margin: 8px 0 12px;
 }
 
+/* ---------- Hexchange District spots ---------- */
+
+.district-spot {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  z-index: 6;
+}
+
+.district-spot-badge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #ffe9a8;
+  background: rgba(18, 8, 31, 0.92);
+  border: 2px solid var(--os-gold);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 217, 77, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.district-spot:hover .district-spot-badge,
+.district-spot:focus-visible .district-spot-badge {
+  transform: scale(1.15);
+  color: #fff7d6;
+}
+
+.district-spot-name {
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  line-height: 1.05;
+  padding: 1px 7px;
+  color: #ffe9a8;
+  background: rgba(10, 5, 24, 0.88);
+  border: 1px solid #4a2d85;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Luna ---------- */
+
+.world-luna {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  z-index: 7;
+}
+
+.luna-art {
+  width: 92px;
+  height: auto;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
+  transition: transform 0.15s ease;
+}
+
+.world-luna:hover .luna-art,
+.world-luna:focus-visible .luna-art {
+  transform: scale(1.1) rotate(-2deg);
+}
+
+.luna-badge {
+  animation: badge-glint 2.4s ease-in-out infinite;
+  transform-origin: 20px 28px;
+}
+
+@keyframes badge-glint {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.world-luna-name {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  line-height: 1.1;
+  padding: 2px 9px;
+  color: #fff7d6;
+  background: rgba(10, 5, 24, 0.9);
+  border: 1px solid var(--os-gold);
+  white-space: nowrap;
+}
+
+/* The Check Out sign flicker */
+.store-sign-flicker {
+  animation: sign-flicker 3.2s steps(1) infinite;
+}
+
+@keyframes sign-flicker {
+  0%,
+  88%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  90%,
+  96% {
+    opacity: 0.25;
+  }
+  92% {
+    opacity: 0.6;
+  }
+}
+
 /* ---------- Hint bar + cards ---------- */
 
 .world-hintbar {
@@ -673,6 +798,8 @@
   .world-chica,
   .chica-art,
   .world-character-badge,
+  .luna-badge,
+  .store-sign-flicker,
   .world-glitch-dot {
     animation: none !important;
   }

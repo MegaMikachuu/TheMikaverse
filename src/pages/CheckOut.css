@@ -1,0 +1,212 @@
+.CheckOut {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 6px 2px 20px;
+  text-align: center;
+}
+
+@keyframes sign-flicker {
+  0%,
+  88%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  90%,
+  96% {
+    opacity: 0.25;
+  }
+  92% {
+    opacity: 0.6;
+  }
+}
+
+/* Flickering storefront sign */
+.checkout-sign {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 30px 10px;
+  background: #0c1614;
+  border: 3px solid #2ee6a8;
+  box-shadow: 0 0 22px rgba(46, 230, 168, 0.4), inset 0 0 18px rgba(46, 230, 168, 0.15);
+  animation: sign-flicker 3.2s steps(1) infinite;
+}
+
+.checkout-sign-text {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(1rem, 4vw, 1.6rem);
+  line-height: 1.4;
+  color: #9ff5dd;
+  text-shadow: 0 0 12px rgba(46, 230, 168, 0.8);
+}
+
+.checkout-sign-open {
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: #ffd94d;
+}
+
+.checkout-status {
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: var(--os-emerald);
+  margin: 12px 0 6px;
+}
+
+.checkout-intro {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f3ecff;
+  max-width: 620px;
+  margin: 0 auto 16px;
+}
+
+/* The store interior */
+.checkout-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 800 / 520;
+  max-height: 70vh;
+  margin: 0 auto;
+  background: #0c1614;
+  border: 3px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.checkout-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fluorescent flicker wash */
+.checkout-flicker {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(159, 245, 221, 0.1), transparent 65%);
+  pointer-events: none;
+  z-index: 2;
+  animation: sign-flicker 4.5s steps(1) infinite;
+}
+
+.checkout-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.checkout-spot-badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #0c1614;
+  background: radial-gradient(circle at 35% 30%, #eafff6, #2ee6a8 65%, #0e5c46);
+  border: 2px solid #eafff6;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 14px rgba(46, 230, 168, 0.55);
+  transition: transform 0.15s ease;
+}
+
+.checkout-spot:hover .checkout-spot-badge,
+.checkout-spot:focus-visible .checkout-spot-badge {
+  transform: scale(1.16);
+}
+
+.checkout-spot.is-found .checkout-spot-badge {
+  background: radial-gradient(circle at 35% 30%, #ffe97a, #ffd94d 65%, #ff9d5c);
+  border-color: #fff3b0;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 217, 77, 0.5);
+}
+
+.checkout-spot-name {
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  line-height: 1.05;
+  padding: 1px 7px;
+  color: #eafff6;
+  background: rgba(6, 14, 12, 0.88);
+  border: 1px solid #2ee6a8;
+  white-space: nowrap;
+}
+
+.checkout-note {
+  font-family: "VT323", monospace;
+  font-size: 1.05rem;
+  color: #8f7cc4;
+  margin: 14px 0 12px;
+}
+
+.checkout-exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Discovery card dock */
+.checkout-card-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  width: min(430px, calc(100vw - 24px));
+  z-index: 60;
+}
+
+.checkout-card-dock .window-frame {
+  position: static;
+  width: 100%;
+}
+
+.checkout-card {
+  padding: 6px 4px 4px;
+  text-align: center;
+}
+
+.checkout-card-heading {
+  font-family: "VT323", monospace;
+  font-size: 1.45rem;
+  color: var(--os-gold);
+  margin: 0 0 6px;
+}
+
+.checkout-card-body {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #f3ecff;
+  margin: 0 0 12px;
+}
+
+@media (max-width: 560px) {
+  .checkout-spot-badge {
+    width: 34px;
+    height: 34px;
+  }
+
+  .checkout-spot-name {
+    font-size: 0.88rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-sign,
+  .checkout-flicker {
+    animation: none !important;
+  }
+}

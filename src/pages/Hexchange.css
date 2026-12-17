@@ -1,0 +1,129 @@
+.Hexchange {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 4px 20px;
+  text-align: center;
+}
+
+.hex-status {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.66rem;
+  line-height: 1.8;
+  color: var(--os-emerald);
+  margin: 0 0 12px;
+}
+
+.hex-blurb {
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: #f3ecff;
+  margin: 0 0 18px;
+}
+
+.hex-flagships {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.hex-flagship {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--os-ink);
+  background: linear-gradient(180deg, #e2d4ff, #b98cff);
+  border: 2px solid;
+  border-color: #fff #3b1470 #3b1470 #fff;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+}
+
+.hex-flagship strong {
+  display: block;
+  font-family: "VT323", monospace;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.hex-flagship small {
+  font-family: "VT323", monospace;
+  font-size: 1.05rem;
+}
+
+.hex-flagship.is-checkout {
+  background: linear-gradient(180deg, #b8ffe9, #2ee6a8);
+  border-color: #eafff6 #0e5c46 #0e5c46 #eafff6;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 0 18px rgba(46, 230, 168, 0.45);
+}
+
+.hex-flagship:hover {
+  filter: brightness(1.07);
+}
+
+.hex-heading {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.72rem;
+  line-height: 1.8;
+  color: var(--os-gold);
+  margin: 20px 0 12px;
+}
+
+.hex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  text-align: left;
+}
+
+.hex-card {
+  padding: 12px 14px;
+  background: #1d0f38;
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.hex-card.is-storefront {
+  background: #241047;
+}
+
+.hex-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-family: "VT323", monospace;
+  font-size: 1.4rem;
+  color: var(--os-gold);
+}
+
+.hex-card-status {
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  color: var(--os-emerald);
+  margin: 0 0 6px;
+}
+
+.hex-card p {
+  font-size: 0.94rem;
+  line-height: 1.4;
+  color: #e8dcff;
+  margin: 0;
+}
+
+.hex-note {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #8f7cc4;
+  margin: 18px 0 8px;
+}
+
+.hex-world-link {
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  color: var(--os-gold);
+}

@@ -37,3 +37,7 @@
   margin: 0 auto 4px;
   max-width: 520px;
 }
+
+.grudge-district-link {
+  color: var(--os-gold);
+}

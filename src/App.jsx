@@ -13,6 +13,8 @@ import ADHD from "./pages/Adhd.jsx";
 import Contact from "./pages/Contact.jsx";
 import FeatureMe from "./pages/FeatureMe.jsx";
 import GrudgeLibrary from "./pages/GrudgeLibrary.jsx";
+import Hexchange from "./pages/Hexchange.jsx";
+import CheckOut from "./pages/CheckOut.jsx";
 import World from "./pages/World.jsx";
 import Desktop from "./components/Desktop.jsx";
 import WindowFrame from "./components/WindowFrame.jsx";
@@ -129,6 +131,8 @@ function DesktopShell() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/featureMe" element={<FeatureMe />} />
                 <Route path="/grudge-library" element={<GrudgeLibrary />} />
+                <Route path="/hexchange" element={<Hexchange />} />
+                <Route path="/check-out" element={<CheckOut />} />
                 <Route
                   path="*"
                   element={

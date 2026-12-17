@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LOCATIONS, RADIO, WORLD, CHARACTERS } from "../data/locations.js";
+import { LOCATIONS, RADIO, WORLD, CHARACTERS, HEXCHANGE, LUNA } from "../data/locations.js";
 import PixelIcon from "../components/PixelIcon.jsx";
 import WindowFrame from "../components/WindowFrame.jsx";
 import RadioWindow from "../components/RadioWindow.jsx";
@@ -195,6 +195,44 @@ function LandmarkArt({ type }) {
           <rect x="25" y="48" width="14" height="8" fill="#2a0a4a" stroke="#2ee6a8" strokeWidth="2" />
         </svg>
       );
+    case "district":
+      // Hexchange District: cobblestone archway + hanging sign.
+      return (
+        <svg {...common}>
+          <ellipse cx="32" cy="58" rx="20" ry="3" fill="#000" opacity="0.35" />
+          <path d="M12 56V26a20 16 0 0140 0v30h-9V27a11 9 0 00-22 0v29z" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+          <g fill="#cdbcf0" opacity="0.7">
+            <circle cx="17" cy="34" r="2.2" />
+            <circle cx="47" cy="34" r="2.2" />
+            <circle cx="17" cy="46" r="2.2" />
+            <circle cx="47" cy="46" r="2.2" />
+            <circle cx="32" cy="14" r="2.2" />
+          </g>
+          <rect x="22" y="20" width="20" height="8" fill="#12081f" stroke="#2ee6a8" strokeWidth="1.8" />
+          <path d="M32 22l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#ffd94d" transform="translate(0,-2)" />
+          <path d="M28 56v-10a4 4 0 018 0v10z" fill="#ff4fd8" opacity="0.85" />
+        </svg>
+      );
+    case "store":
+      // The Check Out: haunted liminal corner store, flickering sign.
+      return (
+        <svg {...common}>
+          <ellipse cx="32" cy="58" rx="20" ry="3" fill="#000" opacity="0.35" />
+          <rect x="12" y="26" width="40" height="30" fill="#1b2b2b" stroke="#9ff5dd" strokeWidth="2" />
+          <rect x="9" y="16" width="46" height="10" fill="#12081f" stroke="#2ee6a8" strokeWidth="2" />
+          <g className="store-sign-flicker">
+            <rect x="14" y="19.5" width="5" height="3" fill="#2ee6a8" />
+            <rect x="21" y="19.5" width="5" height="3" fill="#2ee6a8" />
+            <rect x="28" y="19.5" width="5" height="3" fill="#2ee6a8" />
+            <rect x="38" y="19.5" width="5" height="3" fill="#ffd94d" />
+            <rect x="45" y="19.5" width="5" height="3" fill="#ffd94d" />
+          </g>
+          <rect x="16" y="32" width="14" height="12" fill="#9ff5dd" opacity="0.75" />
+          <rect x="34" y="32" width="14" height="12" fill="#9ff5dd" opacity="0.5" />
+          <rect x="27" y="44" width="10" height="12" fill="#ffd94d" />
+          <circle cx="34.5" cy="50" r="1.2" fill="#2a0a4a" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>
@@ -217,6 +255,35 @@ function ChicaArt() {
       <path d="M30 14l-8-9 3 11zM38 13l10-8-4 11z" fill="#ffd94d" opacity="0.9" />
       <path d="M20 9l-2-6 5 3z" fill="#2ee6a8" />
       <circle cx="24" cy="16" r="1.8" fill="#2a0a4a" />
+    </svg>
+  );
+}
+
+// Luna — Sho's dachshund mix, wearing her detective badge.
+// Canon: she DEFINITELY has her own badge. She is judging you.
+function LunaArt() {
+  return (
+    <svg viewBox="0 0 72 40" aria-hidden="true" focusable="false" className="luna-art">
+      {/* tail, fan-shaped, Rottweiler energy on a hot dog frame */}
+      <path d="M62 16c4-3 7-3 9-1-1 3-4 6-8 6z" fill="#8a5a2b" />
+      {/* long body */}
+      <rect x="16" y="14" width="46" height="13" rx="6" fill="#f3e9dc" stroke="#8a5a2b" strokeWidth="2" />
+      <ellipse cx="34" cy="20" rx="7" ry="4.5" fill="#b5763a" opacity="0.8" />
+      <ellipse cx="50" cy="18" rx="5" ry="3.4" fill="#b5763a" opacity="0.7" />
+      {/* head */}
+      <circle cx="15" cy="15" r="8" fill="#f3e9dc" stroke="#8a5a2b" strokeWidth="2" />
+      <path d="M9 9c-3 1-4 5-2 8 2-1 3-4 2-8z" fill="#8a5a2b" />
+      <circle cx="12.5" cy="14" r="1.6" fill="#2a0a4a" />
+      <ellipse cx="8.5" cy="18" rx="2.6" ry="1.8" fill="#2a0a4a" />
+      {/* judgy brow */}
+      <path d="M9.5 10.5l5 1.6" stroke="#2a0a4a" strokeWidth="1.6" />
+      {/* THE BADGE — gold, star, earned */}
+      <g className="luna-badge">
+        <path d="M20 24l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="#ffd94d" stroke="#8a6d00" strokeWidth="1" />
+      </g>
+      {/* tiny legs */}
+      <rect x="22" y="26" width="4" height="7" fill="#8a5a2b" />
+      <rect x="52" y="26" width="4" height="7" fill="#8a5a2b" />
     </svg>
   );
 }
@@ -290,7 +357,8 @@ export default function World() {
     return () => window.removeEventListener("keydown", onKey);
   }, [booting, card, navigate]);
 
-  const TOTAL_DISCOVERIES = WORLD.easterEggs.length + CHARACTERS.length;
+  const TOTAL_DISCOVERIES =
+    WORLD.easterEggs.length + CHARACTERS.length + 1; // + Luna
 
   const discover = useCallback(
     (egg) => {
@@ -327,6 +395,20 @@ export default function World() {
     },
     [discover]
   );
+
+  const [verdictIndex, setVerdictIndex] = useState(0);
+
+  // Luna judges the Glitch. She can sense lies; the badge is real.
+  const faceLuna = useCallback(() => {
+    const verdict = LUNA.verdicts[verdictIndex % LUNA.verdicts.length];
+    setVerdictIndex((v) => v + 1);
+    discover({
+      id: LUNA.id,
+      title: "C:\\Mikaverse\\Characters\\Luna.txt",
+      heading: "Luna has reviewed you ✦",
+      body: `${verdict} (${LUNA.note})`,
+    });
+  }, [discover, verdictIndex]);
 
   // Drag-to-pan (mouse); touch uses native scroll.
   function onPointerDown(e) {
@@ -485,6 +567,28 @@ export default function World() {
                 d="M0 900 C 400 840, 800 920, 1200 880 C 1600 840, 2000 920, 2400 880 L2400 1500 L0 1500 Z"
                 fill="url(#worldGround)"
               />
+
+              {/* Hexchange District — shifting cobblestone quarter */}
+              <g aria-hidden="true">
+                <ellipse cx="912" cy="480" rx="430" ry="300" fill="#2e1a52" opacity="0.85" />
+                <ellipse cx="912" cy="480" rx="430" ry="300" fill="none" stroke="#ffd94d" strokeWidth="4" strokeDasharray="18 14" opacity="0.5" />
+                <g fill="#4a2d85" opacity="0.8">
+                  {[
+                    [620, 300], [720, 260], [840, 300], [960, 250], [1080, 300], [1180, 340],
+                    [580, 420], [700, 400], [820, 440], [940, 400], [1060, 440], [1170, 470],
+                    [640, 560], [760, 540], [880, 570], [1000, 540], [1120, 570],
+                    [720, 660], [860, 680], [1000, 660], [1120, 690],
+                  ].map(([cx, cy], i) => (
+                    <ellipse key={i} cx={cx} cy={cy} rx="42" ry="16" />
+                  ))}
+                </g>
+                <g fill="#ff4fd8" opacity="0.55">
+                  <circle cx="700" cy="330" r="5" />
+                  <circle cx="1010" cy="330" r="5" />
+                  <circle cx="860" cy="500" r="5" />
+                  <circle cx="1120" cy="520" r="5" />
+                </g>
+              </g>
               {/* pixel terrain blocks */}
               <g fill="#3b1470" opacity="0.5">
                 <rect x="120" y="980" width="150" height="60" />
@@ -533,6 +637,8 @@ export default function World() {
                 <path d="M1152 900 L312 1110 L696 1320" />
                 <path d="M1152 900 L1512 1290 L2160 1380" />
                 <path d="M1920 750 L2112 1110" />
+                <path d="M1152 900 L912 510 L720 600" />
+                <path d="M912 510 L960 450 L816 330" />
               </g>
 
               {/* pixel trees */}
@@ -737,7 +843,70 @@ export default function World() {
                   <PixelIcon glyph={character.glyph} size={30} />
                 </span>
                 <span className="world-character-name">
-                  {character.id === "kat" ? "Kat ✦" : "Sho ✦"}
+                  {character.id === "kat"
+                    ? "Kat ✦"
+                    : character.id === "sho"
+                      ? "Sho ✦"
+                      : "Miko ✦"}
+                </span>
+              </button>
+            ))}
+
+            {/* Luna — badge on, judging. Beside Sho. */}
+            <button
+              type="button"
+              className={`world-luna${found.has(LUNA.id) ? " is-found" : ""}`}
+              style={{ left: `${LUNA.wx}%`, top: `${LUNA.wy}%` }}
+              onClick={faceLuna}
+              onMouseEnter={() =>
+                setReadout({
+                  label: "Luna",
+                  blurb: "Detective Sho's dachshund mix. She has a badge. She is judging you.",
+                })
+              }
+              onMouseLeave={() => setReadout(null)}
+              onFocus={() =>
+                setReadout({
+                  label: "Luna",
+                  blurb: "Detective Sho's dachshund mix. She has a badge. She is judging you.",
+                })
+              }
+              onBlur={() => setReadout(null)}
+              aria-label="Luna, detective dog. Face her judgment."
+            >
+              <LunaArt />
+              <span className="world-luna-name">Luna ★</span>
+            </button>
+
+            {/* ---------- Hexchange District spots ---------- */}
+            {[...HEXCHANGE.spots, ...HEXCHANGE.storefronts].map((spot) => (
+              <button
+                key={spot.id}
+                type="button"
+                className="district-spot"
+                style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
+                onClick={() =>
+                  setCard({
+                    title: `C:\\Mikaverse\\Hexchange\\${spot.name.replace(/[^A-Za-z]+/g, "")}.txt`,
+                    heading: `${spot.name} ✦`,
+                    body: `${spot.blurb} (Hexchange District · ${spot.status})`,
+                  })
+                }
+                onMouseEnter={() =>
+                  setReadout({ label: spot.name, blurb: spot.blurb })
+                }
+                onMouseLeave={() => setReadout(null)}
+                onFocus={() =>
+                  setReadout({ label: spot.name, blurb: spot.blurb })
+                }
+                onBlur={() => setReadout(null)}
+                aria-label={`${spot.name}, Hexchange District`}
+              >
+                <span className="district-spot-badge" aria-hidden="true">
+                  <PixelIcon glyph={spot.glyph} size={24} />
+                </span>
+                <span className="district-spot-name">
+                  {spot.shortName || spot.name}
                 </span>
               </button>
             ))}

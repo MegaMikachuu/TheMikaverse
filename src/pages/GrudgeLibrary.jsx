@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { LOCATIONS } from "../data/locations.js";
 import "./GrudgeLibrary.css";
 
@@ -86,6 +87,13 @@ export default function GrudgeLibrary() {
       <p className="grudge-note">
         story loading… Mikachu's still writing this one. two finalist looks
         for this place are in the running; her pick lands here soon.
+      </p>
+      <p className="grudge-note">
+        part of the{" "}
+        <Link to="/hexchange" className="grudge-district-link">
+          Hexchange District
+        </Link>{" "}
+        — mind the cobblestones on your way out.
       </p>
     </div>
   );
