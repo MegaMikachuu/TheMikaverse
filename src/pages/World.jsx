@@ -6,6 +6,7 @@ import WindowFrame from "../components/WindowFrame.jsx";
 import RadioWindow from "../components/RadioWindow.jsx";
 import BootSequence from "../components/BootSequence.jsx";
 import SoundToggle from "../components/SoundToggle.jsx";
+import OnAirIndicator from "../components/OnAirIndicator.jsx";
 import { useSave, colorById } from "../save/SaveContext.jsx";
 import {
   hoverTick,
@@ -544,6 +545,7 @@ export default function World({ onOpenProfile }) {
           >
             {ambienceOn ? "♪ hum: on" : "♪ hum: off"}
           </button>
+          <OnAirIndicator variant="hud" />
           <SoundToggle className="is-hud" />
           <Link to="/" className="world-hud-btn is-exit">
             ← desktop

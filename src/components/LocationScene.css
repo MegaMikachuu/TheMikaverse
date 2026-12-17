@@ -81,11 +81,42 @@
 
 .scene-stage {
   position: relative;
-  /* Matches the SceneArt viewBox (800×550) so hotspot
-     percentages align with the art at every size. */
+  /* Matches the SceneArt viewBox height (550) at 16/11 so
+     hotspot percentages align with the art at every size. */
   aspect-ratio: 16 / 11;
   background: #0a0518;
   overflow: hidden;
+}
+
+/* Phase 8: wider-than-the-window scenes pan. The canvas is
+   wider than the stage and slides under it; vertical page
+   scroll stays native (touch-action: pan-y), horizontal
+   drags belong to the scene. */
+.scene-stage.is-pannable {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.scene-stage.is-pannable.is-dragging {
+  cursor: grabbing;
+}
+
+.scene-stage:focus-visible {
+  outline: 3px solid var(--os-gold);
+  outline-offset: -3px;
+}
+
+.scene-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  transition: transform 0.35s ease;
+  will-change: transform;
+}
+
+.scene-stage.is-dragging .scene-canvas {
+  transition: none;
 }
 
 .scene-art {
@@ -97,6 +128,128 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Parallax sparkle layer — foreground dust drifting at a
+   different rate than the canvas for depth. */
+.scene-parallax {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    radial-gradient(circle, rgba(255, 233, 168, 0.5) 1.6px, transparent 2.2px),
+    radial-gradient(circle, rgba(185, 140, 255, 0.45) 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(46, 230, 168, 0.35) 1px, transparent 1.6px);
+  background-size: 340px 260px, 520px 380px, 700px 460px;
+  background-position-y: 18%, 42%, 70%;
+  transition: background-position-x 0.35s ease;
+}
+
+.scene-stage.is-dragging .scene-parallax {
+  transition: none;
+}
+
+.scene-pan-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 38px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  color: var(--os-gold);
+  background: rgba(18, 8, 31, 0.82);
+  border: 2px solid var(--os-gold);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.scene-pan-arrow.is-left {
+  left: 6px;
+}
+
+.scene-pan-arrow.is-right {
+  right: 6px;
+}
+
+.scene-pan-arrow:hover:not(:disabled),
+.scene-pan-arrow:focus-visible:not(:disabled) {
+  background: rgba(123, 47, 247, 0.8);
+  color: #fff;
+}
+
+.scene-pan-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.scene-pan-track {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: min(220px, 46%);
+  height: 8px;
+  z-index: 5;
+  background: rgba(10, 5, 24, 0.75);
+  border: 1px solid rgba(255, 217, 77, 0.55);
+}
+
+.scene-pan-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--os-gold);
+  transition: left 0.35s ease;
+}
+
+.scene-stage.is-dragging .scene-pan-thumb {
+  transition: none;
+}
+
+/* ---------- Room tabs (multi-room scenes) ---------- */
+
+.scene-rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #1b0640;
+  border-bottom: 2px solid #3b1470;
+}
+
+.scene-room-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #cdbcf0;
+  background: #241047;
+  border: 2px solid;
+  border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
+  padding: 3px 12px;
+  cursor: pointer;
+}
+
+.scene-room-tab:hover,
+.scene-room-tab:focus-visible {
+  color: #fff;
+  background: #3b1470;
+}
+
+.scene-room-tab.is-active {
+  color: var(--os-ink);
+  background: var(--os-gold);
+  border-color: #fff3d6 #8a6d00 #8a6d00 #fff3d6;
+}
+
+.scene-room-count {
+  font-size: 0.95rem;
+  opacity: 0.85;
 }
 
 /* ---------- Hotspots ---------- */
@@ -394,7 +547,10 @@
     animation: none !important;
   }
 
-  .scene-hotspot-dot {
+  .scene-hotspot-dot,
+  .scene-canvas,
+  .scene-parallax,
+  .scene-pan-thumb {
     transition: none;
   }
 }

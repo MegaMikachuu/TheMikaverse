@@ -1,38 +1,20 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import WindowFrame from "./WindowFrame.jsx";
 import { RADIO } from "../data/locations.js";
 import { useSave } from "../save/SaveContext.jsx";
-import { staticBurst, cassetteClick, radioLoop } from "../audio/sound.js";
+import { cassetteClick, RADIO_TRACKS } from "../audio/sound.js";
+import { useRadio } from "../audio/useRadio.js";
 
-const NOW_PLAYING = [
-  "static & stardust",
-  "dawn-fm daydreams",
-  "mixtape static, side B",
-  "moonlight over the rift",
-  "glitch pop for night owls",
-];
+const NOW_PLAYING = RADIO_TRACKS;
 
 // Velvet Rift Radio Station, 112.9 FM — a little radio window.
-// The "signal" is imaginary but immaculate; the mixtape kit is real.
+// Phase 8: this dial flips the same ON AIR sign as the
+// studio. The signal keeps playing while the Glitch explores
+// the whole site — closing this window does NOT stop it.
 export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
-  const { save, setRadioState, addMixtapeDraft, removeMixtapeDraft } = useSave();
-  // The save remembers the dial: reopening the radio resumes
-  // tuned-in, on the track you left.
-  const [playing, setPlaying] = useState(() => save.progress.radio.tuned);
-  const [track, setTrack] = useState(
-    () => save.progress.radio.track % NOW_PLAYING.length
-  );
+  const { save, addMixtapeDraft, removeMixtapeDraft } = useSave();
+  const { onAir: playing, track, toggleOnAir } = useRadio();
   const [draftTitle, setDraftTitle] = useState("");
-
-  function togglePlaying() {
-    const next = !playing;
-    setPlaying(next);
-    setRadioState({
-      tuned: next,
-      track,
-      lastTunedAt: next ? new Date().toISOString() : save.progress.radio.lastTunedAt,
-    });
-  }
 
   function saveDraft(e) {
     e.preventDefault();
@@ -40,38 +22,6 @@ export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
     cassetteClick();
     if (addMixtapeDraft(draftTitle, track)) setDraftTitle("");
   }
-
-  useEffect(() => {
-    if (!playing) return;
-    const id = setInterval(
-      () => setTrack((t) => (t + 1) % NOW_PLAYING.length),
-      4000
-    );
-    return () => clearInterval(id);
-  }, [playing]);
-
-  // Persist the track quietly as it rotates (no save-blink
-  // every four seconds — the dial just remembers).
-  useEffect(() => {
-    setRadioState({ track }, { pulse: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [track]);
-
-  // Tune in: static burst, then the lo-fi loop settles in.
-  // Closing the window (unmount) stops the signal.
-  useEffect(() => {
-    if (playing) {
-      staticBurst();
-      const t = setTimeout(() => radioLoop.start(), 450);
-      return () => {
-        clearTimeout(t);
-        radioLoop.stop();
-      };
-    }
-    radioLoop.stop();
-  }, [playing]);
-
-  useEffect(() => () => radioLoop.stop(), []);
 
   return (
     <div className="radio-dock">
@@ -111,7 +61,7 @@ export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
 
           <p className="radio-now" role="status">
             {playing
-              ? `now playing: ${NOW_PLAYING[track]}`
+              ? `ON AIR — now playing: ${NOW_PLAYING[track]}`
               : "signal: imaginary but immaculate"}
           </p>
 
@@ -119,10 +69,10 @@ export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
             <button
               type="button"
               className="retro-btn"
-              onClick={togglePlaying}
+              onClick={toggleOnAir}
               aria-pressed={playing}
             >
-              {playing ? "❚❚ Pause" : "▶ Tune in"}
+              {playing ? "❚❚ Flip sign off" : "▶ Flip ON AIR on"}
             </button>
             <a
               className="retro-btn is-gold"
@@ -137,7 +87,10 @@ export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
 
           <p className="radio-note">
             make a friend an old-school mixtape — CD with sharpie, cassette,
-            your call. everything customizable, everything sendable.
+            your call. everything customizable, everything sendable. and
+            while the sign's ON AIR, the lo-fi travels with you — closing
+            this window won't stop it. flip the sign off here or tap the
+            112.9 chip in the taskbar.
           </p>
 
           <form className="radio-draft" onSubmit={saveDraft}>

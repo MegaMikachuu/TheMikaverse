@@ -102,6 +102,9 @@ export function unlockAudio() {
     unlockListeners.forEach((fn) => fn());
     unlockListeners.clear();
   }
+  // If the Glitch left 112.9 ON AIR (save), the signal starts
+  // the moment audio wakes — autoplay rules respected.
+  if (typeof startRadioLoopNow === "function") startRadioLoopNow();
 }
 
 function ready() {
@@ -336,6 +339,14 @@ export function glitchZap() {
   noiseBurst({ dur: 0.08, vol: 0.06, delay: 0.03, freq: 3200, q: 0.5 });
 }
 
+// The Grudge Library's humming book — a soft two-note hum,
+// like a spine remembering a song.
+export function bookHum() {
+  tone({ freq: 174.6, type: "sine", dur: 0.9, vol: 0.09, curve: "lin" });
+  tone({ freq: 261.6, type: "sine", dur: 0.9, vol: 0.06, delay: 0.08, curve: "lin" });
+  tone({ freq: 349.2, type: "triangle", dur: 0.7, vol: 0.04, delay: 0.3, curve: "lin" });
+}
+
 // ---------- loops (start/stop) ----------
 
 function makeLoop(build) {
@@ -412,61 +423,168 @@ export const ambience = makeLoop(() => {
   return [o1, o2, lfo, gain];
 });
 
-// Velvet Rift Radio — lo-fi chord loop, Dawn FM daydream energy.
-// Am7 → Fmaj7 → Cmaj7 → G6, soft triangles through a lowpass,
-// with a whisper of vinyl crackle.
+// Velvet Rift Radio — lo-fi loop, Dawn FM at 3am.
+// Am7 → Fmaj7 → Cmaj7 → G6 pads through a lowpass, a warm
+// sub-bass line walking the roots, a soft kick/hat pattern
+// with lo-fi swing, and a whisper of vinyl crackle.
+// (Phase 8: Mikachu asked for bass in the lo-fi.)
+export const RADIO_TRACKS = [
+  "static & stardust",
+  "dawn-fm daydreams",
+  "mixtape static, side B",
+  "moonlight over the rift",
+  "glitch pop for night owls",
+];
+
+const RADIO_CHORDS = [
+  { pad: [220, 261.6, 329.6, 392], root: 55 }, // Am7 — A1
+  { pad: [174.6, 220, 261.6, 329.6], root: 43.65 }, // Fmaj7 — F1
+  { pad: [261.6, 329.6, 392, 493.9], root: 65.4 }, // Cmaj7 — C2
+  { pad: [196, 246.9, 293.7, 329.6], root: 49 }, // G6 — G1
+];
+// One chord = 2 bars at 72 BPM (8 beats ≈ 6.67s). The
+// sequencer schedules 16th steps with a lookahead timer so
+// the groove stays steady without hogging the main thread.
+const RADIO_BPM = 72;
+const STEP_S = 60 / RADIO_BPM / 4; // 16th note
+const STEPS_PER_CHORD = 32; // 2 bars
+const SWING = 0.14; // odd 16ths land this fraction late
+
 export const radioLoop = makeLoop(() => {
   const out = ctx.createGain();
-  out.gain.value = 0.16;
+  out.gain.value = 0.17;
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = 1400;
+  filter.frequency.value = 1500;
   out.connect(filter).connect(master);
 
-  const CHORDS = [
-    [220, 261.6, 329.6, 392], // Am7
-    [174.6, 220, 261.6, 329.6], // Fmaj7
-    [261.6, 329.6, 392, 493.9], // Cmaj7
-    [196, 246.9, 293.7, 329.6], // G6
-  ];
-  const CHORD_MS = 3200;
-  let step = 0;
-  let timer = null;
-  const active = [];
+  // Bass gets its own warm lane: sub sine + a little triangle
+  // body through a lowpass, so it thumps without muddying pads.
+  const bassOut = ctx.createGain();
+  bassOut.gain.value = 0.9;
+  const bassFilter = ctx.createBiquadFilter();
+  bassFilter.type = "lowpass";
+  bassFilter.frequency.value = 320;
+  bassOut.connect(bassFilter).connect(master);
 
-  function playChord() {
-    const t0 = ctx.currentTime;
-    const chord = CHORDS[step % CHORDS.length];
-    step += 1;
-    chord.forEach((f, i) => {
+  const active = [];
+  let step = 0;
+  let nextStepTime = ctx.currentTime + 0.08;
+  let timer = null;
+
+  function padChord(chord, t0) {
+    const dur = STEP_S * STEPS_PER_CHORD;
+    chord.pad.forEach((f, i) => {
       const osc = ctx.createOscillator();
       osc.type = "triangle";
       osc.frequency.value = f;
       osc.detune.value = (i - 1.5) * 3;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.4);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + CHORD_MS / 1000 + 0.3);
+      g.gain.exponentialRampToValueAtTime(0.13, t0 + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.3);
       osc.connect(g).connect(out);
       osc.start(t0);
-      osc.stop(t0 + CHORD_MS / 1000 + 0.4);
+      osc.stop(t0 + dur + 0.4);
       active.push(osc);
     });
-    // soft bass root
-    const bass = ctx.createOscillator();
-    bass.type = "sine";
-    bass.frequency.value = chord[0] / 2;
-    const bg = ctx.createGain();
-    bg.gain.setValueAtTime(0.0001, t0);
-    bg.gain.exponentialRampToValueAtTime(0.22, t0 + 0.25);
-    bg.gain.exponentialRampToValueAtTime(0.0001, t0 + CHORD_MS / 1000);
-    bass.connect(bg).connect(out);
-    bass.start(t0);
-    bass.stop(t0 + CHORD_MS / 1000 + 0.1);
-    active.push(bass);
-    timer = setTimeout(playChord, CHORD_MS);
   }
-  playChord();
+
+  function bassNote(freq, t0, dur, vol = 0.5) {
+    const sub = ctx.createOscillator();
+    sub.type = "sine";
+    sub.frequency.value = freq;
+    const body = ctx.createOscillator();
+    body.type = "triangle";
+    body.frequency.value = freq * 2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    const bg = ctx.createGain();
+    bg.gain.value = 0.35;
+    sub.connect(g);
+    body.connect(bg).connect(g);
+    g.connect(bassOut);
+    sub.start(t0);
+    body.start(t0);
+    sub.stop(t0 + dur + 0.05);
+    body.stop(t0 + dur + 0.05);
+    active.push(sub, body);
+  }
+
+  function kick(t0, vol = 0.5) {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(118, t0);
+    osc.frequency.exponentialRampToValueAtTime(44, t0 + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+    osc.connect(g).connect(bassOut);
+    osc.start(t0);
+    osc.stop(t0 + 0.2);
+    active.push(osc);
+  }
+
+  function hat(t0, vol = 0.06) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * 0.04));
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 7000;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04);
+    src.connect(hp).connect(g).connect(out);
+    src.start(t0);
+    active.push(src);
+  }
+
+  // Bass pattern per 2-bar chord (16th steps): root walks
+  // 1 … 1 … 5 … 8va, with a little approach note at the end.
+  const BASS_STEPS = [
+    { s: 0, mul: 1, len: 6 },
+    { s: 7, mul: 1, len: 3 },
+    { s: 10, mul: 1.5, len: 4 },
+    { s: 16, mul: 1, len: 6 },
+    { s: 23, mul: 2, len: 3 },
+    { s: 26, mul: 1.5, len: 3 },
+    { s: 30, mul: 1.189, len: 2 }, // chromatic approach into next root
+  ];
+
+  function scheduleStep(s, t0) {
+    const chord = RADIO_CHORDS[Math.floor(s / STEPS_PER_CHORD) % RADIO_CHORDS.length];
+    const inChord = s % STEPS_PER_CHORD;
+    const swing = inChord % 2 === 1 ? STEP_S * SWING : 0;
+    const t = t0 + swing;
+    if (inChord === 0) padChord(chord, t0);
+    // kick on 1 and the "and" of 3, soft ghost on bar 2's 4
+    if (inChord === 0 || inChord === 16) kick(t, 0.5);
+    if (inChord === 10) kick(t, 0.34);
+    if (inChord === 28) kick(t, 0.22);
+    // hats: offbeat 8ths, swung, plus a whisper on 16ths
+    if (inChord % 4 === 2) hat(t, 0.07);
+    else if (inChord % 2 === 1) hat(t, 0.028);
+    const bassHit = BASS_STEPS.find((b) => b.s === inChord);
+    if (bassHit) {
+      bassNote(chord.root * bassHit.mul, t, STEP_S * bassHit.len, bassHit.s === 0 || bassHit.s === 16 ? 0.55 : 0.42);
+    }
+  }
+
+  function scheduler() {
+    while (nextStepTime < ctx.currentTime + 0.35) {
+      scheduleStep(step, nextStepTime);
+      step += 1;
+      nextStepTime += STEP_S;
+    }
+    timer = setTimeout(scheduler, 120);
+  }
+  scheduler();
 
   // vinyl crackle
   const crackleLen = ctx.sampleRate * 2;
@@ -479,7 +597,7 @@ export const radioLoop = makeLoop(() => {
   crackle.buffer = buffer;
   crackle.loop = true;
   const cg = ctx.createGain();
-  cg.gain.value = 0.05;
+  cg.gain.value = 0.045;
   crackle.connect(cg).connect(out);
   crackle.start();
 
@@ -497,8 +615,83 @@ export const radioLoop = makeLoop(() => {
       },
       disconnect() {
         out.disconnect();
+        bassOut.disconnect();
       },
     },
     crackle,
   ];
 });
+
+// ---------- Velvet Rift Radio ON AIR controller ----------
+// Phase 8: the ON AIR sign is a site-wide switch. Flip it on
+// in the studio (or the mini radio) and 112.9 keeps playing
+// while the Glitch explores everywhere — desktop, world,
+// scenes, The Check Out — until they flip it off. State lives
+// here (module singleton, survives route changes) and is
+// mirrored into the Phase 4 save by SaveContext.
+
+const radioListeners = new Set();
+let radioOnAir = false;
+let radioTrack = 0;
+let radioTrackTimer = null;
+let radioStartTimer = null;
+
+function emitRadio() {
+  const state = { onAir: radioOnAir, track: radioTrack };
+  radioListeners.forEach((fn) => fn(state));
+}
+
+export function getRadioState() {
+  return { onAir: radioOnAir, track: radioTrack };
+}
+
+export function isRadioOnAir() {
+  return radioOnAir;
+}
+
+export function onRadioChange(fn) {
+  radioListeners.add(fn);
+  return () => radioListeners.delete(fn);
+}
+
+function startRadioLoopNow() {
+  if (!radioOnAir) return;
+  if (!unlocked) return; // unlockAudio() retries once audio wakes
+  radioLoop.start();
+  if (!radioTrackTimer) {
+    radioTrackTimer = setInterval(() => {
+      radioTrack = (radioTrack + 1) % RADIO_TRACKS.length;
+      emitRadio();
+    }, 4000);
+  }
+}
+
+export function setRadioOnAir(on, { staticFirst = true } = {}) {
+  const next = Boolean(on);
+  if (next === radioOnAir) {
+    if (next) startRadioLoopNow();
+    return;
+  }
+  radioOnAir = next;
+  clearTimeout(radioStartTimer);
+  if (next) {
+    if (staticFirst) {
+      staticBurst();
+      radioStartTimer = setTimeout(startRadioLoopNow, 450);
+    } else {
+      startRadioLoopNow();
+    }
+  } else {
+    radioLoop.stop();
+    clearInterval(radioTrackTimer);
+    radioTrackTimer = null;
+  }
+  emitRadio();
+}
+
+export function setRadioTrack(track) {
+  const next = ((Math.floor(track) % RADIO_TRACKS.length) + RADIO_TRACKS.length) % RADIO_TRACKS.length;
+  if (next === radioTrack) return;
+  radioTrack = next;
+  emitRadio();
+}

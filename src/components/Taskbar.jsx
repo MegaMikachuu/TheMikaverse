@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LOCATIONS, RADIO, MAP, EXE } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 import SoundToggle from "./SoundToggle.jsx";
+import OnAirIndicator from "./OnAirIndicator.jsx";
 import { useSave, colorById } from "../save/SaveContext.jsx";
 import { startPop, taskPress, iconBlip, hoverTick } from "../audio/sound.js";
 
@@ -174,6 +175,7 @@ export default function Taskbar({
       </button>
 
       <span className="taskbar-tray" aria-label={`Current time ${clock}`}>
+        <OnAirIndicator variant="tray" />
         <SoundToggle />
         <span className="tray-station" aria-hidden="true">
           VRFM 112.9

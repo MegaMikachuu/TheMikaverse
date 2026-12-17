@@ -2,20 +2,35 @@ import { useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { LOCATIONS } from "../data/locations.js";
 import LocationScene from "../components/LocationScene.jsx";
-import { GrudgeLibraryArt } from "../components/scenes/SceneArt.jsx";
+import {
+  GrudgeLibraryArt,
+  GrudgeReadingRoomArt,
+  GrudgePortalAlcoveArt,
+  GrudgeStacksArt,
+} from "../components/scenes/SceneArt.jsx";
 import { SCENES } from "../data/scenes.js";
+import { bookHum } from "../audio/sound.js";
 import "./GrudgeLibrary.css";
 
 // The Grudge Library — Mikachu's school/library location.
 // Phase 5: step inside — towering shelves, the purple portal,
-// a reading table, and a quiet that whispers back. Her canon
-// art is sent; she's choosing between two finalist looks
-// (plaza portal vs cliff city). Until her pick is uploaded,
-// the exterior art slot below shows a pixel placeholder.
-// Set `image` on the location in src/data/locations.js and
-// her art drops straight in.
+// a reading table, and a quiet that whispers back.
+// Phase 8: the library has rooms now — Main Hall, Reading
+// Room, Portal Alcove, and the Stacks (with a book that
+// hums). Her canon art is sent; she's choosing between two
+// finalist looks (plaza portal vs cliff city). Until her
+// pick is uploaded, the exterior art slot below shows a
+// pixel placeholder. Set `image` on the location in
+// src/data/locations.js and her art drops straight in.
 const grudge = LOCATIONS.find((loc) => loc.path === "/grudge-library");
 const scene = SCENES.grudgeLibrary;
+
+const ROOM_ART = {
+  "main-hall": <GrudgeLibraryArt />,
+  "reading-room": <GrudgeReadingRoomArt />,
+  "portal-alcove": <GrudgePortalAlcoveArt />,
+  stacks: <GrudgeStacksArt />,
+};
 
 function LibraryPlaceholder() {
   return (
@@ -75,18 +90,27 @@ function LibraryPlaceholder() {
 
 export default function GrudgeLibrary() {
   const whisperRef = useRef(0);
+  const humRef = useRef(0);
 
   const onAction = useCallback((action, hotspot) => {
-    if (action !== "whisper") return null;
-    const body = scene.whispers[whisperRef.current % scene.whispers.length];
-    whisperRef.current += 1;
-    return { hotspotId: hotspot.id, title: "the library answers ✦", body };
+    if (action === "whisper") {
+      const body = scene.whispers[whisperRef.current % scene.whispers.length];
+      whisperRef.current += 1;
+      return { hotspotId: hotspot.id, title: "the library answers ✦", body };
+    }
+    if (action === "hum") {
+      bookHum();
+      const body = scene.hums[humRef.current % scene.hums.length];
+      humRef.current += 1;
+      return { hotspotId: hotspot.id, title: "the book hums ✦", body };
+    }
+    return null;
   }, []);
 
   return (
     <div className="grudge-page">
       <LocationScene scene={scene} onAction={onAction}>
-        <GrudgeLibraryArt />
+        {(roomId) => ROOM_ART[roomId] || ROOM_ART["main-hall"]}
       </LocationScene>
 
       {grudge.image ? (

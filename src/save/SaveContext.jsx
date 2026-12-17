@@ -7,7 +7,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { isMuted, onMuteChange, setMuted } from "../audio/sound.js";
+import {
+  isMuted,
+  onMuteChange,
+  setMuted,
+  onRadioChange,
+  setRadioOnAir,
+  setRadioTrack,
+} from "../audio/sound.js";
 
 // ============================================================
 // Mikaverse save file — one Glitch, one device, one save.
@@ -66,7 +73,7 @@ function defaultSave() {
       checkoutMaxStageId: "calm",
       checkoutTotalSeconds: 0,
       visitedLocations: [],
-      radio: { tuned: false, track: 0, lastTunedAt: null },
+      radio: { tuned: false, onAir: false, track: 0, lastTunedAt: null },
       mixtapeDrafts: [],
     },
     preferences: { soundMuted: false },
@@ -200,7 +207,12 @@ function loadSave() {
           : 0,
       visitedLocations: asStringArray(progress.visitedLocations),
       radio: {
-        tuned: Boolean(radio.tuned),
+        // Phase 8: `onAir` is the site-wide ON AIR switch.
+        // Older saves only have `tuned` (the mini radio's
+        // dial) — treat a tuned dial as ON AIR so nobody's
+        // signal drops in the upgrade.
+        onAir: Boolean(radio.onAir ?? radio.tuned),
+        tuned: Boolean(radio.onAir ?? radio.tuned),
         track:
           Number.isFinite(radio.track) && radio.track > 0
             ? Math.floor(radio.track)
@@ -315,6 +327,39 @@ export function SaveProvider({ children }) {
     return off;
   }, [updateSave]);
 
+  // Phase 8: the ON AIR switch lives in the sound module (so
+  // the signal survives route changes); the save mirrors it.
+  // On boot, restore the saved switch + track — playback
+  // itself waits for the first user gesture (autoplay rules).
+  useEffect(() => {
+    const saved = saveRef.current.progress.radio;
+    setRadioTrack(saved.track);
+    if (saved.onAir) setRadioOnAir(true, { staticFirst: false });
+    const off = onRadioChange(({ onAir, track }) => {
+      const current = saveRef.current.progress.radio;
+      if (current.onAir === onAir && current.track === track) return;
+      updateSave(
+        (prev) => ({
+          ...prev,
+          progress: {
+            ...prev.progress,
+            radio: {
+              ...prev.progress.radio,
+              onAir,
+              tuned: onAir,
+              track,
+              lastTunedAt: onAir
+                ? prev.progress.radio.lastTunedAt || nowIso()
+                : prev.progress.radio.lastTunedAt,
+            },
+          },
+        }),
+        { pulse: false }
+      );
+    });
+    return off;
+  }, [updateSave]);
+
   // The Glitch's chosen color tints their chips + sigil.
   useEffect(() => {
     const color = colorById(save.profile?.color);
@@ -385,6 +430,8 @@ export function SaveProvider({ children }) {
   const resetSave = useCallback(() => {
     const fresh = defaultSave();
     fresh.preferences.soundMuted = saveRef.current.preferences.soundMuted;
+    setRadioOnAir(false);
+    setRadioTrack(0);
     writeSave(fresh);
   }, [writeSave]);
 

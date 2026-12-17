@@ -1,0 +1,51 @@
+/* ============================================================
+   ON AIR indicator (Phase 8) — taskbar tray + World HUD.
+   A pulsing broadcast dot + "112.9 ON AIR"; click to stop.
+   ============================================================ */
+
+.onair-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  line-height: 1;
+  color: #ffd7f2;
+  background: #2a0a2e;
+  border: 2px solid #ff4fd8;
+  padding: 3px 9px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 79, 216, 0.35);
+  white-space: nowrap;
+}
+
+.onair-indicator:hover,
+.onair-indicator:focus-visible {
+  background: #3d1140;
+  color: #fff;
+}
+
+.onair-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4fd8;
+  box-shadow: 0 0 8px #ff4fd8;
+  animation: onair-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes onair-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.78); }
+}
+
+.onair-indicator.is-hud {
+  font-size: 1.05rem;
+  padding: 4px 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onair-dot {
+    animation: none;
+  }
+}

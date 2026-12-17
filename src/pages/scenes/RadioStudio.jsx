@@ -1,61 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import LocationScene from "../../components/LocationScene.jsx";
 import { RadioStudioArt } from "../../components/scenes/SceneArt.jsx";
 import { SCENES } from "../../data/scenes.js";
-import { staticBurst, cassetteClick, radioLoop } from "../../audio/sound.js";
+import { cassetteClick } from "../../audio/sound.js";
+import { useRadio } from "../../audio/useRadio.js";
 
 // Velvet Rift Radio 112.9 FM — the studio itself.
-// Tune in (static → lo-fi loop), poke the mixtape desk,
-// read the room. The mini radio window still exists for
-// quick tuning from the desktop/taskbar.
+// Phase 8: the ON AIR sign is a real switch. Flip it on and
+// the lo-fi (now with bass) follows the Glitch everywhere —
+// desktop, world, scenes, The Check Out — until they flip it
+// off here, in the mini radio, or on the taskbar/HUD chip.
 const scene = SCENES.radioStudio;
 
-const NOW_PLAYING = [
-  "static & stardust",
-  "dawn-fm daydreams",
-  "mixtape static, side B",
-  "moonlight over the rift",
-  "glitch pop for night owls",
-];
-
 export default function RadioStudio() {
-  const [playing, setPlaying] = useState(false);
-  const [track, setTrack] = useState(0);
+  const { onAir, trackName, toggleOnAir } = useRadio();
   const mixRef = useRef(0);
-
-  useEffect(() => {
-    if (!playing) return;
-    const id = setInterval(
-      () => setTrack((t) => (t + 1) % NOW_PLAYING.length),
-      4000
-    );
-    return () => clearInterval(id);
-  }, [playing]);
-
-  useEffect(() => {
-    if (playing) {
-      staticBurst();
-      const t = setTimeout(() => radioLoop.start(), 450);
-      return () => {
-        clearTimeout(t);
-        radioLoop.stop();
-      };
-    }
-    radioLoop.stop();
-  }, [playing]);
-
-  useEffect(() => () => radioLoop.stop(), []);
 
   const onAction = useCallback(
     (action, hotspot) => {
       if (action === "tune") {
-        setPlaying((v) => !v);
+        toggleOnAir();
         return {
           hotspotId: hotspot.id,
-          title: playing ? "signal paused" : "112.9 — you're tuned in ✦",
-          body: playing
-            ? "the Rift goes quiet, but it doesn't go anywhere. tune back in whenever, Glitch."
-            : `now playing: ${NOW_PLAYING[track]}. static first, then the loop settles in — that's how the Velvet Rift says hello.`,
+          title: onAir ? "ON AIR sign: off" : "112.9 — ON AIR ✦",
+          body: onAir
+            ? "the sign goes dark and the Rift goes quiet — but it doesn't go anywhere. flip it back on whenever, Glitch."
+            : `now playing: ${trackName}. static first, then the loop settles in with the bass under it — and it stays with you while you explore. flip the sign off here, or tap the 112.9 chip in the taskbar.`,
         };
       }
       if (action === "mixtape") {
@@ -71,7 +41,7 @@ export default function RadioStudio() {
       }
       return null;
     },
-    [playing, track]
+    [onAir, trackName, toggleOnAir]
   );
 
   return (
@@ -79,14 +49,14 @@ export default function RadioStudio() {
       <LocationScene
         scene={scene}
         onAction={onAction}
-        actionState={{ tune: playing }}
+        actionState={{ tune: onAir }}
       >
-        <RadioStudioArt playing={playing} />
+        <RadioStudioArt playing={onAir} />
       </LocationScene>
       <p className="scene-dialogue-hint" role="status">
-        {playing
-          ? `♪ now playing: ${NOW_PLAYING[track]} — VRFM 112.9`
-          : "the ON AIR sign is waiting on you, Glitch — poke it or the turntable to tune in"}
+        {onAir
+          ? `♪ ON AIR — now playing: ${trackName} · VRFM 112.9 (it travels with you; flip the sign to stop)`
+          : "the ON AIR sign is dark, Glitch — flip it on and the lo-fi follows you everywhere"}
       </p>
     </>
   );

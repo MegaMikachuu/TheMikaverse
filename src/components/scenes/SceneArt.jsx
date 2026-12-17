@@ -5,9 +5,12 @@
 // accents. No external images; when Mikachu's real art is
 // uploaded it can swap in per-scene.
 //
-// Every backdrop uses viewBox 0 0 800 550 and the stage keeps
-// a 16/11 aspect, so hotspot percentages in data/scenes.js
-// land on the art they describe.
+// Phase 8 — spacious scenes: backdrops are wider than the
+// stage (1040–1280 units, still 550 tall) and the stage pans
+// across them. Each art keeps its original 800-wide heart,
+// shifted by (width-800)/2, with new scenery in the margins.
+// Hotspot percentages in data/scenes.js are authored against
+// the full canvas width.
 // ============================================================
 
 const VB = "0 0 800 550";
@@ -33,6 +36,29 @@ function Stars({ seed = 0 }) {
   );
 }
 
+// Stars scattered across a wider canvas (Phase 8 margins).
+function WideStars({ span = 1280, seed = 0 }) {
+  const pts = [];
+  for (let i = 0; i < 42; i++) {
+    const x = ((i * 173 + seed * 61) % (span - 40)) + 20;
+    const y = 24 + ((i * 97 + seed * 31) % 150);
+    pts.push([x, y, i]);
+  }
+  return (
+    <g fill="#ffe9a8">
+      {pts.map(([x, y, i]) => (
+        <circle
+          key={i}
+          cx={x}
+          cy={y}
+          r={i % 4 === 0 ? 3 : 2}
+          opacity={i % 2 === 0 ? 0.9 : 0.5}
+        />
+      ))}
+    </g>
+  );
+}
+
 function MoonCrescent({ x = 690, y = 70, r = 26 }) {
   return (
     <g>
@@ -45,13 +71,14 @@ function MoonCrescent({ x = 690, y = 70, r = 26 }) {
   );
 }
 
-function Cobblestones({ y = 430 }) {
+function Cobblestones({ y = 430, width = 800 }) {
   const rows = [0, 1, 2, 3];
+  const cols = Math.ceil(width / 104) + 1;
   return (
     <g>
-      <rect x="0" y={y} width="800" height={550 - y} fill="#241047" />
+      <rect x="0" y={y} width={width} height={550 - y} fill="#241047" />
       {rows.map((r) =>
-        [0, 1, 2, 3, 4, 5, 6, 7].map((c) => (
+        Array.from({ length: cols }, (_, c) => (
           <ellipse
             key={`${r}-${c}`}
             cx={c * 104 + (r % 2 ? 60 : 12)}
@@ -64,9 +91,9 @@ function Cobblestones({ y = 430 }) {
         ))
       )}
       <g fill="#ff4fd8" opacity="0.35">
-        <circle cx="180" cy={y + 40} r="4" />
-        <circle cx="470" cy={y + 70} r="4" />
-        <circle cx="660" cy={y + 36} r="4" />
+        <circle cx={width * 0.22} cy={y + 40} r="4" />
+        <circle cx={width * 0.55} cy={y + 70} r="4" />
+        <circle cx={width * 0.82} cy={y + 36} r="4" />
       </g>
     </g>
   );
@@ -96,7 +123,7 @@ export function HexchangeStreetArt() {
     { x: 655, w: 130, h: 205, color: "#1b0640", trim: "#ff4fd8", sign: "CURIO", sign2: "CRADLE", roof: "#3b1470" },
   ];
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1280 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="hexSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#1b0640" />
@@ -104,8 +131,44 @@ export function HexchangeStreetArt() {
           <stop offset="100%" stopColor="#123a4a" />
         </linearGradient>
       </defs>
-      <rect width="800" height="550" fill="url(#hexSky)" />
-      <Stars />
+      <rect width="1280" height="550" fill="url(#hexSky)" />
+      <WideStars span={1280} seed={1} />
+
+      {/* left margin: Snips & Spells + a bench for watching the street */}
+      <g>
+        <rect x="36" y="238" width="172" height="192" fill="#241047" stroke="#cdbcf0" strokeWidth="2.5" />
+        <path d="M28 238 L122 200 L216 238 Z" fill="#0e5c46" />
+        <rect x="52" y="254" width="140" height="44" fill="#12081f" stroke="#2ee6a8" strokeWidth="2" />
+        <text x="122" y="274" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#2ee6a8">SNIPS &amp;</text>
+        <text x="122" y="292" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#2ee6a8">SPELLS</text>
+        <rect x="56" y="316" width="62" height="84" fill="#ffe9a8" opacity="0.82" />
+        <path d="M66 382 l14 -22 M80 360 l-14 22" stroke="#12081f" strokeWidth="3" />
+        <circle cx="62" cy="386" r="5" fill="none" stroke="#12081f" strokeWidth="2.4" />
+        <circle cx="84" cy="386" r="5" fill="none" stroke="#12081f" strokeWidth="2.4" />
+        <rect x="136" y="330" width="44" height="100" fill="#12081f" stroke="#2ee6a8" strokeWidth="2" />
+        <circle cx="146" cy="382" r="3" fill="#2ee6a8" />
+        {/* bench */}
+        <rect x="52" y="446" width="120" height="10" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="60" y="456" width="10" height="22" fill="#241047" />
+        <rect x="154" y="456" width="10" height="22" fill="#241047" />
+        <rect x="52" y="422" width="120" height="8" fill="#3b1470" stroke="#ffd94d" strokeWidth="1.6" />
+      </g>
+      <Lamp x={228} y={312} />
+
+      {/* right margin: the alley past The Check Out */}
+      <g>
+        <path d="M1064 430 V300 l60 -40 v170 Z" fill="#160833" stroke="#6b5b95" strokeWidth="2.5" />
+        <path d="M1180 430 V330 l56 -30 v130 Z" fill="#1b0640" stroke="#6b5b95" strokeWidth="2.5" />
+        <g fill="#ffd94d" opacity="0.85">
+          <rect x="1084" y="330" width="11" height="15" />
+          <rect x="1196" y="356" width="11" height="15" />
+        </g>
+        <path d="M1124 430 v-54 a16 16 0 0 1 32 0 v54 Z" fill="#2ee6a8" opacity="0.3" className="art-glow-pulse" />
+        <text x="1140" y="306" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#9ff5dd">the alley hums</text>
+      </g>
+      <Lamp x={1046} y={312} />
+
+      <g transform="translate(240 0)">
       <MoonCrescent x={96} y={62} r={24} />
 
       {/* Grudge Library looming at the end of the street */}
@@ -172,7 +235,8 @@ export function HexchangeStreetArt() {
       <Lamp x={190} y={300} />
       <Lamp x={500} y={310} />
       <Lamp x={700} y={300} />
-      <Cobblestones y={430} />
+      </g>
+      <Cobblestones y={430} width={1280} />
     </svg>
   );
 }
@@ -358,15 +422,36 @@ export function WitchHexArt() {
     </g>
   );
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="witchWall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#2a0a4a" />
           <stop offset="100%" stopColor="#160833" />
         </linearGradient>
       </defs>
-      <rect width="800" height="550" fill="url(#witchWall)" />
-      <Stars seed={1} />
+      <rect width="1120" height="550" fill="url(#witchWall)" />
+      <WideStars span={1120} seed={2} />
+      {/* left margin: more shelves + a hat stand */}
+      {shelf(18, 150, ["#2ee6a8", "#ffd94d", "#ff4fd8"])}
+      {shelf(18, 250, ["#ffd94d", "#7b2ff7", "#2ee6a8"])}
+      <g>
+        <rect x="76" y="330" width="8" height="150" fill="#241047" stroke="#ffd94d" strokeWidth="1.6" />
+        <path d="M52 356 L84 318 L98 352 Z" fill="#12081f" stroke="#ff4fd8" strokeWidth="2" />
+        <rect x="48" y="352" width="54" height="7" fill="#12081f" stroke="#ff4fd8" strokeWidth="1.6" />
+        <path d="M92 392 L116 364 L124 390 Z" fill="#0e5c46" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="88" y="388" width="42" height="6" fill="#0e5c46" stroke="#ffd94d" strokeWidth="1.6" />
+        <text x="80" y="502" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">try one on</text>
+      </g>
+      {/* right margin: the fitting mirror (Threadlight shimmer) */}
+      <g>
+        <path d="M988 470 V210 a52 52 0 0 1 104 0 V470 Z" fill="#241047" stroke="#ffd94d" strokeWidth="3" />
+        <path d="M1000 458 V222 a40 40 0 0 1 80 0 V458 Z" fill="#b98cff" opacity="0.3" className="art-glow-pulse" />
+        <path d="M1016 430 C 1030 360, 1052 320, 1066 262" stroke="#ffd94d" strokeWidth="2.4" fill="none" opacity="0.85" />
+        <path d="M1040 240 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#fff7d6" />
+        <rect x="978" y="470" width="124" height="10" fill="#3b1470" stroke="#ffd94d" strokeWidth="1.6" />
+        <text x="1040" y="502" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">the fitting mirror</text>
+      </g>
+      <g transform="translate(160 0)">
       {/* hanging sign */}
       <g className="art-flicker">
         <rect x="240" y="26" width="320" height="52" fill="#12081f" stroke="#ff4fd8" strokeWidth="2.5" />
@@ -399,7 +484,7 @@ export function WitchHexArt() {
         petty enchantments · emotional recovery · supernatural beauty
       </text>
       {/* floor */}
-      <rect y="490" width="800" height="60" fill="#12081f" />
+      <rect x="-160" y="490" width="1120" height="60" fill="#12081f" />
       <g fill="#3b1470" opacity="0.7">
         <rect x="60" y="504" width="90" height="10" />
         <rect x="300" y="516" width="110" height="10" />
@@ -408,6 +493,7 @@ export function WitchHexArt() {
       <PettyLaBelleArt x={400} y={180} />
       <HexaArt x={190} y={300} />
       <SnappyArt x={610} y={320} />
+      </g>
     </svg>
   );
 }
@@ -434,14 +520,47 @@ export function RiftCafeArt() {
     </g>
   );
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1040 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="cafeWall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#123a2e" />
           <stop offset="100%" stopColor="#0b241c" />
         </linearGradient>
       </defs>
-      <rect width="800" height="550" fill="url(#cafeWall)" />
+      <rect width="1040" height="550" fill="url(#cafeWall)" />
+      {/* left margin: the reading nook */}
+      <g>
+        <rect x="16" y="120" width="92" height="210" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        {[0, 1, 2, 3].map((r) => (
+          <g key={r}>
+            <rect x="22" y={158 + r * 46} width="80" height="6" fill="#3b1470" />
+            {[0, 1, 2, 3].map((c) => (
+              <rect key={c} x={28 + c * 19} y={128 + r * 46} width="13" height="30" fill={["#7b2ff7", "#0e5c46", "#8a6d00", "#5c1a4a"][(c + r) % 4]} stroke="#12081f" strokeWidth="1.2" />
+            ))}
+          </g>
+        ))}
+        {/* armchair + lamp */}
+        <path d="M28 420 v-52 a14 14 0 0 1 28 0 v52 Z" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="20" y="402" width="52" height="26" fill="#241047" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="88" y="350" width="5" height="80" fill="#12081f" />
+        <path d="M76 350 l14 -22 14 22 Z" fill="#ffe9a8" stroke="#8a6d00" strokeWidth="1.6" />
+        <circle cx="90" cy="344" r="16" fill="#ffd94d" opacity="0.22" className="art-glow-pulse" />
+        <text x="62" y="462" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">reading nook</text>
+      </g>
+      {/* right margin: the pastry case */}
+      <g>
+        <rect x="924" y="300" width="104" height="120" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <rect x="916" y="288" width="120" height="14" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="936" y="318" width="80" height="52" fill="#9ff5dd" opacity="0.3" stroke="#2ee6a8" strokeWidth="1.6" />
+        <g>
+          <path d="M948 356 a10 8 0 0 1 20 0 Z" fill="#ff7ac3" />
+          <path d="M976 356 a10 8 0 0 1 20 0 Z" fill="#ffd94d" />
+          <circle cx="958" cy="340" r="4" fill="#ff4fd8" className="art-glow-pulse" />
+          <circle cx="986" cy="340" r="4" fill="#2ee6a8" className="art-glow-pulse" />
+        </g>
+        <text x="976" y="398" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">pastries?</text>
+      </g>
+      <g transform="translate(120 0)">
       {/* window with Hexchange outside */}
       <g>
         <rect x="40" y="70" width="190" height="220" fill="#1b0640" stroke="#ffd94d" strokeWidth="3" />
@@ -486,14 +605,15 @@ export function RiftCafeArt() {
         ))}
       </g>
       {/* floor with Rift glow at the seams */}
-      <rect y="440" width="800" height="110" fill="#0a1f18" />
+      <rect x="-120" y="440" width="1040" height="110" fill="#0a1f18" />
       <g stroke="#2ee6a8" strokeWidth="2" opacity="0.55" className="art-glow-pulse">
-        <path d="M0 470 h800 M0 510 h800" />
+        <path d="M-120 470 h1040 M-120 510 h1040" />
         <path d="M160 440 v110 M400 440 v110 M640 440 v110" />
       </g>
       {table(140, 330, 1.05)}
       {table(300, 400, 1.15)}
       {table(480, 340, 0.95)}
+      </g>
     </svg>
   );
 }
@@ -525,7 +645,7 @@ export function GrudgeLibraryArt() {
     </g>
   );
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="libWall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#160833" />
@@ -537,8 +657,22 @@ export function GrudgeLibraryArt() {
           <stop offset="100%" stopColor="#2a0a4a" />
         </radialGradient>
       </defs>
-      <rect width="800" height="550" fill="url(#libWall)" />
-      <Stars seed={3} />
+      <rect width="1120" height="550" fill="url(#libWall)" />
+      <WideStars span={1120} seed={3} />
+      {/* margins: more shelves, and the doorways to the other rooms */}
+      {shelfWall(14, 128)}
+      {shelfWall(978, 128)}
+      <g>
+        <path d="M44 440 V300 a38 38 0 0 1 76 0 V440 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M56 440 V312 a26 26 0 0 1 52 0 V440 Z" fill="#ffe9a8" opacity="0.35" className="art-glow-pulse" />
+        <text x="82" y="282" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#ffd94d">READING ROOM</text>
+      </g>
+      <g>
+        <path d="M1000 440 V300 a38 38 0 0 1 76 0 V440 Z" fill="#241047" stroke="#b98cff" strokeWidth="2.5" />
+        <path d="M1012 440 V312 a26 26 0 0 1 52 0 V440 Z" fill="#7b2ff7" opacity="0.5" className="art-glow-pulse" />
+        <text x="1038" y="282" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#cdbcf0">PORTAL ALCOVE</text>
+      </g>
+      <g transform="translate(160 0)">
       {shelfWall(24, 180)}
       {shelfWall(596, 180)}
       {/* tall window, top right of center */}
@@ -575,7 +709,7 @@ export function GrudgeLibraryArt() {
         <path d="M208 360 h26 M216 280 h26 M224 200 h26" />
       </g>
       {/* floor */}
-      <rect y="440" width="800" height="110" fill="#0d0620" />
+      <rect x="-160" y="440" width="1120" height="110" fill="#0d0620" />
       <g fill="#241047" opacity="0.8">
         <rect x="80" y="470" width="130" height="10" />
         <rect x="340" y="490" width="140" height="10" />
@@ -583,6 +717,249 @@ export function GrudgeLibraryArt() {
       </g>
       <text x="400" y="528" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
         shhh… the shelves are listening
+      </text>
+      </g>
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------
+// GRUDGE LIBRARY — Reading Room (Phase 8): long tables,
+// green lamps, one whisper that answers.
+// ------------------------------------------------------------
+export function GrudgeReadingRoomArt() {
+  const lamp = (x, y) => (
+    <g key={x}>
+      <rect x={x - 3} y={y} width="6" height="34" fill="#12081f" />
+      <path d={`M${x - 20} ${y} a20 14 0 0 1 40 0 Z`} fill="#0e5c46" stroke="#2ee6a8" strokeWidth="2" />
+      <circle cx={x} cy={y + 6} r="17" fill="#ffd94d" opacity="0.22" className="art-glow-pulse" />
+    </g>
+  );
+  const longTable = (x, y, w) => (
+    <g key={x}>
+      <rect x={x} y={y} width={w} height="12" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+      <rect x={x + 14} y={y + 12} width="12" height="44" fill="#241047" />
+      <rect x={x + w - 26} y={y + 12} width="12" height="44" fill="#241047" />
+      {[0.22, 0.5, 0.78].map((f, i) => (
+        <g key={i}>
+          <path
+            d={`M${x + w * f - 20} ${y} c8 -5 16 -5 22 0 c6 -5 14 -5 22 0 v9 c-8 -4 -16 -4 -22 0 c-6 -4 -14 -4 -22 0 Z`}
+            fill="#efe7ff"
+            stroke="#2a0a4a"
+            strokeWidth="1.6"
+          />
+        </g>
+      ))}
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="readWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1b0640" />
+          <stop offset="100%" stopColor="#0d0620" />
+        </linearGradient>
+      </defs>
+      <rect width="1120" height="550" fill="url(#readWall)" />
+      <WideStars span={1120} seed={7} />
+      {/* back shelves */}
+      {[40, 300, 560, 820].map((x) => (
+        <g key={x}>
+          <rect x={x} y="70" width="220" height="240" fill="#160833" stroke="#6b5b95" strokeWidth="2.5" />
+          {[0, 1, 2, 3].map((r) => (
+            <g key={r}>
+              <rect x={x + 8} y={122 + r * 50} width="204" height="6" fill="#3b1470" />
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((c) => (
+                <rect key={c} x={x + 16 + c * 22} y={92 + r * 50 + ((c + r) % 3) * 3} width="15" height={28 - ((c + r) % 3) * 3} fill={["#7b2ff7", "#0e5c46", "#8a6d00", "#5c1a4a", "#123a4a"][(c + r) % 5]} stroke="#12081f" strokeWidth="1.2" />
+              ))}
+            </g>
+          ))}
+        </g>
+      ))}
+      {/* doorway back to the Main Hall */}
+      <g>
+        <path d="M1024 440 V310 a34 34 0 0 1 68 0 V440 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M1035 440 V322 a23 23 0 0 1 46 0 V440 Z" fill="#ffe9a8" opacity="0.3" className="art-glow-pulse" />
+        <text x="1058" y="292" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">MAIN HALL</text>
+      </g>
+      {/* long tables + lamps */}
+      {longTable(90, 380, 420)}
+      {longTable(600, 380, 380)}
+      {lamp(190, 346)}
+      {lamp(410, 346)}
+      {lamp(700, 346)}
+      {lamp(890, 346)}
+      {/* a lone candle at the far end */}
+      <g>
+        <rect x="548" y="352" width="9" height="28" fill="#efe7ff" />
+        <path d="M552 340 q4 7 0 12 q-4 -5 0 -12" fill="#ffb84d" className="art-glow-pulse" />
+        <circle cx="552" cy="348" r="15" fill="#ffd94d" opacity="0.2" />
+      </g>
+      <rect y="440" width="1120" height="110" fill="#0d0620" />
+      <g fill="#241047" opacity="0.8">
+        <rect x="120" y="472" width="160" height="10" />
+        <rect x="480" y="492" width="180" height="10" />
+        <rect x="820" y="472" width="140" height="10" />
+      </g>
+      <text x="560" y="530" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
+        the lamps hum at reading volume
+      </text>
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------
+// GRUDGE LIBRARY — Portal Alcove (Phase 8): the portal, up
+// close. Plaques, steps, a thread of gold light.
+// ------------------------------------------------------------
+export function GrudgePortalAlcoveArt() {
+  return (
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="alcoveWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#160833" />
+          <stop offset="100%" stopColor="#0a0518" />
+        </linearGradient>
+        <radialGradient id="alcoveGlow" cx="50%" cy="42%" r="55%">
+          <stop offset="0%" stopColor="#fff7d6" />
+          <stop offset="35%" stopColor="#b98cff" />
+          <stop offset="70%" stopColor="#7b2ff7" />
+          <stop offset="100%" stopColor="#2a0a4a" />
+        </radialGradient>
+      </defs>
+      <rect width="1120" height="550" fill="url(#alcoveWall)" />
+      <WideStars span={1120} seed={8} />
+      {/* stone arch framing */}
+      <path d="M330 470 V210 a230 190 0 0 1 460 0 V470" fill="none" stroke="#6b5b95" strokeWidth="14" />
+      <path d="M330 470 V210 a230 190 0 0 1 460 0 V470" fill="none" stroke="#3b1470" strokeWidth="6" />
+      {/* the portal, close */}
+      <g>
+        <ellipse cx="560" cy="300" rx="150" ry="185" fill="url(#alcoveGlow)" className="art-glow-pulse" />
+        <ellipse cx="560" cy="300" rx="104" ry="140" fill="#2ee6a8" opacity="0.22" />
+        <g className="art-spin-slow" opacity="0.9">
+          <path d="M560 190 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6 Z" fill="#fff7d6" />
+        </g>
+        <g className="art-spin-slow" opacity="0.7">
+          <path d="M500 350 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z" fill="#ffd94d" />
+        </g>
+        <path d="M470 430 C 520 360, 600 330, 650 240" stroke="#ffd94d" strokeWidth="3" fill="none" opacity="0.9" />
+        <path d="M640 150 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#fff7d6" />
+      </g>
+      {/* steps */}
+      <g fill="#241047" stroke="#ffd94d" strokeWidth="2">
+        <rect x="430" y="470" width="260" height="16" />
+        <rect x="452" y="452" width="216" height="16" />
+        <rect x="474" y="434" width="172" height="16" />
+      </g>
+      {/* plaques */}
+      <g>
+        <rect x="120" y="230" width="150" height="96" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <text x="195" y="262" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#ffd94d">MIND HOW</text>
+        <text x="195" y="284" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#ffd94d">YOU ENTER</text>
+        <text x="195" y="308" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#cdbcf0">choices matter</text>
+      </g>
+      <g>
+        <rect x="850" y="230" width="150" height="96" fill="#241047" stroke="#b98cff" strokeWidth="2.5" />
+        <text x="925" y="262" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#cdbcf0">WHERE DOES</text>
+        <text x="925" y="284" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#cdbcf0">IT LEAD?</text>
+        <text x="925" y="308" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#6b5b95">story loading…</text>
+      </g>
+      {/* doorway back */}
+      <g>
+        <path d="M44 470 V340 a32 32 0 0 1 64 0 V470 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M54 470 V352 a22 22 0 0 1 44 0 V470 Z" fill="#ffe9a8" opacity="0.3" className="art-glow-pulse" />
+        <text x="76" y="322" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">MAIN HALL</text>
+      </g>
+      {/* candles flanking the steps */}
+      {[400, 720].map((x) => (
+        <g key={x}>
+          <rect x={x - 5} y="420" width="10" height="34" fill="#efe7ff" />
+          <path d={`M${x} 408 q4 7 0 12 q-4 -5 0 -12`} fill="#ffb84d" className="art-glow-pulse" />
+          <circle cx={x} cy="416" r="15" fill="#ffd94d" opacity="0.2" />
+        </g>
+      ))}
+      <rect y="486" width="1120" height="64" fill="#0d0620" />
+      <text x="560" y="530" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
+        it hums the color purple
+      </text>
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------
+// GRUDGE LIBRARY — The Stacks (Phase 8): towering aisles, a
+// rolling ladder, and a book that hums.
+// ------------------------------------------------------------
+export function GrudgeStacksArt() {
+  const aisle = (x, flip = false) => (
+    <g key={x} transform={flip ? `translate(${x + 300} 0) scale(-1 1)` : `translate(${x} 0)`}>
+      <path d="M0 470 L90 120 h210 L300 470 Z" fill="#160833" stroke="#6b5b95" strokeWidth="2.5" />
+      {[0, 1, 2, 3, 4].map((r) => (
+        <g key={r}>
+          <path d={`M${18 + r * 4} ${190 + r * 62} L${282 - r * 4} ${190 + r * 62}`} stroke="#3b1470" strokeWidth="7" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((c) => (
+            <rect key={c} x={30 + c * 30 + r * 2} y={158 + r * 62 + ((c + r) % 3) * 3} width="20" height={30 - ((c + r) % 3) * 3} fill={["#7b2ff7", "#0e5c46", "#8a6d00", "#5c1a4a", "#123a4a", "#3b1470"][(c + r) % 6]} stroke="#12081f" strokeWidth="1.2" />
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="stacksWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0d0620" />
+          <stop offset="100%" stopColor="#160833" />
+        </linearGradient>
+      </defs>
+      <rect width="1120" height="550" fill="url(#stacksWall)" />
+      <WideStars span={1120} seed={9} />
+      {aisle(30)}
+      {aisle(790, true)}
+      {/* the aisle vanishing point */}
+      <path d="M330 470 L520 200 h80 L790 470 Z" fill="#0a0518" />
+      <path d="M520 200 h80 l14 60 h-108 Z" fill="#2a0a4a" opacity="0.7" />
+      <circle cx="560" cy="252" r="10" fill="#b98cff" opacity="0.8" className="art-glow-pulse" />
+      {/* rolling ladder */}
+      <g stroke="#8a6d00" strokeWidth="5">
+        <path d="M700 470 L742 190 M736 470 L778 190" />
+        <path d="M716 400 h36 M726 320 h36 M736 244 h36" />
+      </g>
+      <circle cx="700" cy="478" r="9" fill="#12081f" stroke="#8a6d00" strokeWidth="3" />
+      <circle cx="736" cy="478" r="9" fill="#12081f" stroke="#8a6d00" strokeWidth="3" />
+      {/* the humming book, on a lectern */}
+      <g>
+        <rect x="536" y="392" width="48" height="60" fill="#241047" stroke="#ffd94d" strokeWidth="2" />
+        <path d="M516 392 c14 -8 30 -8 44 0 c14 -8 30 -8 44 0 v14 c-14 -7 -30 -7 -44 0 c-14 -7 -30 -7 -44 0 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
+        <path d="M560 392 v14" stroke="#2a0a4a" strokeWidth="2" />
+        <g stroke="#2ee6a8" strokeWidth="2.4" fill="none" className="art-glow-pulse">
+          <path d="M528 366 a34 22 0 0 1 64 0" />
+          <path d="M516 356 a48 30 0 0 1 88 0" opacity="0.6" />
+        </g>
+        <path d="M560 344 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#2ee6a8" />
+      </g>
+      {/* grudge index-card drawer */}
+      <g>
+        <rect x="120" y="396" width="170" height="74" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        {[0, 1, 2].map((r) =>
+          [0, 1, 2].map((c) => (
+            <g key={`${r}-${c}`}>
+              <rect x={130 + c * 54} y={406 + r * 22} width="46" height="16" fill="#3b1470" stroke="#6b5b95" strokeWidth="1.4" />
+              <rect x={146 + c * 54} y={411 + r * 22} width="14" height="5" fill="#ffd94d" />
+            </g>
+          ))
+        )}
+        <text x="205" y="492" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">grudge index</text>
+      </g>
+      {/* doorway back */}
+      <g>
+        <path d="M1010 470 V350 a30 30 0 0 1 60 0 V470 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M1020 470 V362 a20 20 0 0 1 40 0 V470 Z" fill="#ffe9a8" opacity="0.3" className="art-glow-pulse" />
+        <text x="1040" y="332" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">MAIN HALL</text>
+      </g>
+      <rect y="470" width="1120" height="80" fill="#0d0620" />
+      <text x="560" y="528" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
+        every grudge, catalogued. allegedly.
       </text>
     </svg>
   );
@@ -593,15 +970,39 @@ export function GrudgeLibraryArt() {
 // ------------------------------------------------------------
 export function ChaosShopArt() {
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="shopWall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#1b0640" />
           <stop offset="100%" stopColor="#2a0a4a" />
         </linearGradient>
       </defs>
-      <rect width="800" height="550" fill="url(#shopWall)" />
-      <Stars seed={4} />
+      <rect width="1120" height="550" fill="url(#shopWall)" />
+      <WideStars span={1120} seed={4} />
+      {/* left margin: the bargain bin */}
+      <g>
+        <path d="M28 420 h120 l-14 70 H42 Z" fill="#241047" stroke="#ff7ac3" strokeWidth="2.5" />
+        <g>
+          <circle cx="58" cy="414" r="13" fill="#ffd94d" stroke="#12081f" strokeWidth="1.6" />
+          <rect x="80" y="400" width="24" height="22" fill="#2ee6a8" stroke="#12081f" strokeWidth="1.6" transform="rotate(-8 92 411)" />
+          <path d="M118 398 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#ff4fd8" />
+        </g>
+        <text x="88" y="518" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#cdbcf0">bargain bin</text>
+        <text x="88" y="240" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#ff7ac3">wonders,</text>
+        <text x="88" y="260" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#ff7ac3">discounted</text>
+      </g>
+      {/* right margin: the storm window */}
+      <g>
+        <rect x="972" y="120" width="124" height="180" fill="#1b0640" stroke="#ff7ac3" strokeWidth="3" />
+        <path d="M1010 160 a20 20 0 1 1 -12 30 a24 24 0 0 0 12 -30z" fill="#7b2ff7" />
+        <path d="M1024 188 l-12 22 h9 l-7 18 20 -26 h-9 l7 -14z" fill="#ffd94d" className="art-flicker" />
+        <g stroke="#9ff5dd" strokeWidth="2" opacity="0.7">
+          <path d="M990 240 l-6 16 M1010 246 l-6 16 M1030 240 l-6 16 M1050 246 l-6 16 M1070 240 l-6 16" />
+        </g>
+        <rect x="1030" y="120" width="5" height="180" fill="#ff7ac3" />
+        <text x="1034" y="330" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">storm's in</text>
+      </g>
+      <g transform="translate(160 0)">
       {/* storm cloud logo over the counter */}
       <g transform="translate(400 92)">
         <path d="M52 -34 a26 26 0 1 0 12 38 a30 30 0 0 0 -12 -38z" fill="#7b2ff7" />
@@ -646,10 +1047,11 @@ export function ChaosShopArt() {
       <rect x="250" y="420" width="300" height="66" fill="#241047" stroke="#ff7ac3" strokeWidth="2.5" />
       <rect x="242" y="408" width="316" height="14" fill="#3b1470" stroke="#ff7ac3" strokeWidth="2" />
       <text x="400" y="462" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#ffd94d">cosmic chaos · wonders included</text>
-      <rect y="486" width="800" height="64" fill="#12081f" />
+      <rect x="-160" y="486" width="1120" height="64" fill="#12081f" />
       <KatArt x={400} y={258} />
       <ZionArt x={240} y={368} />
       <RomeoArt x={560} y={392} />
+      </g>
     </svg>
   );
 }
@@ -659,14 +1061,51 @@ export function ChaosShopArt() {
 // ------------------------------------------------------------
 export function RadioStudioArt({ playing = false }) {
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="studioWall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#123a4a" />
           <stop offset="100%" stopColor="#0b2b3a" />
         </linearGradient>
       </defs>
-      <rect width="800" height="550" fill="url(#studioWall)" />
+      <rect width="1120" height="550" fill="url(#studioWall)" />
+      {/* left margin: vinyl crates */}
+      <g>
+        {[0, 1].map((r) => (
+          <g key={r}>
+            <rect x="22" y={300 + r * 84} width="118" height="72" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+            {[0, 1, 2, 3, 4].map((c) => (
+              <rect key={c} x={32 + c * 21} y={310 + r * 84} width="15" height="52" fill={["#ff4fd8", "#2ee6a8", "#ffd94d", "#7b2ff7", "#ff7ac3"][(c + r) % 5]} stroke="#12081f" strokeWidth="1.4" transform={`rotate(${c % 2 ? 3 : -3} ${40 + c * 21} ${336 + r * 84})`} />
+            ))}
+          </g>
+        ))}
+        <text x="81" y="486" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#cdbcf0">the crates</text>
+        <text x="81" y="262" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#2ee6a8">deep cuts</text>
+      </g>
+      {/* right margin: listener mail board + couch */}
+      <g>
+        <rect x="968" y="120" width="130" height="150" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <rect x="980" y="134" width="48" height="36" fill="#efe7ff" transform="rotate(-3 1004 152)" />
+        <rect x="1036" y="138" width="48" height="36" fill="#ffe9a8" transform="rotate(2 1060 156)" />
+        <rect x="1002" y="186" width="56" height="40" fill="#ffd7f2" transform="rotate(-1 1030 206)" />
+        <g fill="#ff4fd8">
+          <circle cx="1004" cy="138" r="4" />
+          <circle cx="1060" cy="142" r="4" />
+          <circle cx="1030" cy="190" r="4" />
+        </g>
+        <g stroke="#6b5b95" strokeWidth="1.6">
+          <path d="M986 150 h36 M986 160 h28 M1042 154 h36 M1042 164 h26 M1010 202 h40 M1010 212 h30" />
+        </g>
+        <text x="1033" y="296" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">listener mail</text>
+        {/* couch */}
+        <rect x="962" y="392" width="140" height="52" rx="12" fill="#3b1470" stroke="#2ee6a8" strokeWidth="2.5" />
+        <rect x="952" y="408" width="26" height="40" rx="10" fill="#241047" stroke="#2ee6a8" strokeWidth="2" />
+        <rect x="1086" y="408" width="26" height="40" rx="10" fill="#241047" stroke="#2ee6a8" strokeWidth="2" />
+        <rect x="982" y="402" width="44" height="30" rx="8" fill="#7b2ff7" opacity="0.8" />
+        <rect x="1036" y="402" width="44" height="30" rx="8" fill="#ff4fd8" opacity="0.7" />
+        <text x="1032" y="472" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">the listening couch</text>
+      </g>
+      <g transform="translate(160 0)">
       {/* studio window onto the Mikaverse */}
       <g>
         <rect x="596" y="60" width="170" height="170" fill="#1b0640" stroke="#2ee6a8" strokeWidth="3" />
@@ -683,12 +1122,18 @@ export function RadioStudioArt({ playing = false }) {
         <circle cx="101" cy="102" r="7" fill="#ff4fd8" className={playing ? "art-glow-pulse" : undefined} />
         <path d="M82 84 a26 26 0 0 1 38 0 M90 94 a14 14 0 0 1 22 0" stroke="#2ee6a8" strokeWidth="2.4" fill="none" opacity={playing ? 1 : 0.4} />
       </g>
-      {/* ON AIR sign */}
+      {/* ON AIR sign — Phase 8: it's a switch. Flip it and the
+          signal follows you everywhere. */}
       <g>
+        {playing && <rect x="300" y="34" width="200" height="76" fill="#ff4fd8" opacity="0.16" className="art-glow-pulse" />}
         <rect x="310" y="44" width="180" height="56" fill="#12081f" stroke={playing ? "#ff4fd8" : "#6b5b95"} strokeWidth="3" />
         <text x="400" y="82" textAnchor="middle" fontFamily="'Press Start 2P', monospace" fontSize="22" fill={playing ? "#ff4fd8" : "#6b5b95"} className={playing ? "art-flicker" : undefined}>
           ON AIR
         </text>
+        {/* the switch lever */}
+        <rect x="502" y="52" width="16" height="40" fill="#241047" stroke="#ffd94d" strokeWidth="2" />
+        <circle cx="510" cy={playing ? 60 : 84} r="8" fill={playing ? "#2ee6a8" : "#ff4fd8"} stroke="#12081f" strokeWidth="1.6" />
+        <text x="510" y="112" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#cdbcf0">{playing ? "ON" : "flip me"}</text>
         <text x="400" y="122" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="20" fill="#2ee6a8">
           VRFM · 112.9 FM · The Velvet Rift
         </text>
@@ -744,10 +1189,11 @@ export function RadioStudioArt({ playing = false }) {
           />
         ))}
       </g>
-      <rect y="480" width="800" height="70" fill="#06121f" />
+      <rect x="-160" y="480" width="1120" height="70" fill="#06121f" />
       <text x="400" y="524" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="20" fill="#2ee6a8">
         signal: imaginary but immaculate
       </text>
+      </g>
     </svg>
   );
 }
@@ -757,7 +1203,7 @@ export function RadioStudioArt({ playing = false }) {
 // ------------------------------------------------------------
 export function SpawnPlazaArt() {
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg viewBox="0 0 1280 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="spawnSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#1b0640" />
@@ -770,8 +1216,41 @@ export function SpawnPlazaArt() {
           <stop offset="100%" stopColor="#7b2ff7" />
         </radialGradient>
       </defs>
-      <rect width="800" height="550" fill="url(#spawnSky)" />
-      <Stars seed={6} />
+      <rect width="1280" height="550" fill="url(#spawnSky)" />
+      <WideStars span={1280} seed={6} />
+      {/* plaza floor, full width */}
+      <rect y="448" width="1280" height="102" fill="#160833" />
+      <g fill="#3b1470" opacity="0.75">
+        <ellipse cx="640" cy="486" rx="180" ry="20" />
+        <ellipse cx="150" cy="510" rx="110" ry="14" />
+        <ellipse cx="1130" cy="510" rx="110" ry="14" />
+      </g>
+      {/* left margin: telescope + bench */}
+      <g>
+        <path d="M96 448 L76 372 M96 448 L118 372 M96 448 L96 384" stroke="#8a6d00" strokeWidth="5" />
+        <g transform="rotate(-24 96 360)">
+          <rect x="56" y="348" width="86" height="22" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+          <rect x="134" y="352" width="16" height="14" fill="#2ee6a8" />
+          <circle cx="56" cy="359" r="7" fill="#b98cff" />
+        </g>
+        <path d="M150 300 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#fff7d6" className="art-glow-pulse" />
+        <text x="96" y="492" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#cdbcf0">the telescope</text>
+        <rect x="150" y="452" width="96" height="9" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="158" y="461" width="9" height="20" fill="#241047" />
+        <rect x="230" y="461" width="9" height="20" fill="#241047" />
+      </g>
+      {/* right margin: the mailbox + the path out */}
+      <g>
+        <rect x="1136" y="392" width="9" height="62" fill="#3b1470" stroke="#ffd94d" strokeWidth="1.6" />
+        <path d="M1108 392 v-26 a32 20 0 0 1 64 0 v26 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <rect x="1164" y="352" width="6" height="26" fill="#ff4fd8" />
+        <path d="M1170 352 h18 l-5 6 5 6 h-18 Z" fill="#ff4fd8" className="art-glow-pulse" />
+        <rect x="1118" y="382" width="44" height="10" fill="#12081f" stroke="#ffd94d" strokeWidth="1.4" />
+        <text x="1140" y="492" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#cdbcf0">the mailbox</text>
+        <path d="M1180 550 L1230 448 h40 L1240 550 Z" fill="#241047" opacity="0.8" />
+        <path d="M1216 540 L1240 458" stroke="#ffd94d" strokeWidth="3" strokeDasharray="10 10" opacity="0.6" />
+      </g>
+      <g transform="translate(240 0)">
       <MoonCrescent x={110} y={76} r={28} />
       {/* distant landmarks silhouettes */}
       <g fill="#241047" opacity="0.9">
@@ -818,12 +1297,9 @@ export function SpawnPlazaArt() {
           <text x="662" y="316" textAnchor="middle" fill="#ff7ac3">CHAOS SHOP →</text>
         </g>
       </g>
-      {/* plaza floor */}
-      <rect y="448" width="800" height="102" fill="#160833" />
+      {/* plaza floor details */}
       <g fill="#3b1470" opacity="0.75">
         <ellipse cx="400" cy="486" rx="180" ry="20" />
-        <ellipse cx="150" cy="510" rx="110" ry="14" />
-        <ellipse cx="660" cy="510" rx="110" ry="14" />
       </g>
       <path d="M400 448 L400 550" stroke="#ffd94d" strokeWidth="4" strokeDasharray="14 12" opacity="0.6" />
       {/* memorial candles + badge-star for Luna & Romeo */}
@@ -853,6 +1329,7 @@ export function SpawnPlazaArt() {
         <text x="0" y="-8" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#ffd94d">CASES WANTED</text>
       </g>
       <ChicaArt x={580} y={330} />
+      </g>
     </svg>
   );
 }
