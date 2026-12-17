@@ -45,6 +45,11 @@ import {
 import "./CheckOutGame.css";
 
 const GAME_SAVE_KEY = "mikaverse-checkout-game-v1";
+
+// Text-size steps for the A- / A+ HUD toggle. 1 = the larger
+// default sizes in CheckOutGame.css (Dec 17, 2026: Mikachu
+// had to browser-zoom to read the game on her laptop).
+const TEXT_SCALES = [0.88, 1, 1.15, 1.3];
 const DAWN_AT = 480; // 06:00 — eight hours after 22:00
 const DAWN_SOON_AT = 420; // 05:00
 
@@ -89,7 +94,7 @@ function freshRun() {
 function loadGameSave() {
   try {
     const raw = window.localStorage.getItem(GAME_SAVE_KEY);
-    if (!raw) return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true };
+    if (!raw) return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true, textScale: 1 };
     const parsed = JSON.parse(raw);
     return {
       run: parsed.run && typeof parsed.run === "object" ? { ...freshRun(), ...parsed.run } : null,
@@ -97,9 +102,12 @@ function loadGameSave() {
       shifts: Number.isFinite(parsed.shifts) ? parsed.shifts : 0,
       bestXp: Number.isFinite(parsed.bestXp) ? parsed.bestXp : 0,
       musicOn: parsed.musicOn !== false,
+      // Text size (Dec 17, 2026 readability fix): steps around
+      // the new, larger default of 1.
+      textScale: TEXT_SCALES.includes(parsed.textScale) ? parsed.textScale : 1,
     };
   } catch {
-    return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true };
+    return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true, textScale: 1 };
   }
 }
 
@@ -429,6 +437,42 @@ export default function CheckOutGame() {
     setGameSave((g) => ({ ...g, musicOn: g.musicOn === false }));
   }, []);
 
+  // Text size: A- / A+ steps, persisted in the game save and
+  // fed to CSS as --cog-ts on every .cog root.
+  const textScale = TEXT_SCALES.includes(gameSave.textScale) ? gameSave.textScale : 1;
+  const cogStyle = { "--cog-ts": textScale };
+  const stepTextScale = useCallback((dir) => {
+    setGameSave((g) => {
+      const cur = TEXT_SCALES.includes(g.textScale) ? g.textScale : 1;
+      const next = TEXT_SCALES[Math.min(TEXT_SCALES.length - 1, Math.max(0, TEXT_SCALES.indexOf(cur) + dir))];
+      return { ...g, textScale: next };
+    });
+  }, []);
+  const textSizeToggle = (
+    <span className="cog-textsize" role="group" aria-label="Text size">
+      <button
+        type="button"
+        className="cog-mini-btn"
+        onClick={() => stepTextScale(-1)}
+        disabled={textScale <= TEXT_SCALES[0]}
+        aria-label="Smaller text"
+        title="text size: smaller"
+      >
+        A-
+      </button>
+      <button
+        type="button"
+        className="cog-mini-btn"
+        onClick={() => stepTextScale(1)}
+        disabled={textScale >= TEXT_SCALES[TEXT_SCALES.length - 1]}
+        aria-label="Larger text"
+        title="text size: larger"
+      >
+        A+
+      </button>
+    </span>
+  );
+
   const finishRun = useCallback(
     (id, finalRun) => {
       setEndingId(id);
@@ -650,7 +694,7 @@ export default function CheckOutGame() {
   // ------------------------------------------------ title
   if (screen === "title") {
     return (
-      <div className="cog cog-title-screen">
+      <div className="cog cog-title-screen" style={cogStyle}>
         <div className="cog-title-sign" aria-hidden="true">
           <span className="cog-title-neon">THE CHECK OUT</span>
           <span className="cog-title-open">open (probably)</span>
@@ -676,6 +720,9 @@ export default function CheckOutGame() {
             Endings ({gameSave.endings.length}/{ENDING_ORDER.length})
           </button>
         </div>
+        <p className="cog-title-textsize">
+          text size {textSizeToggle}
+        </p>
         <div className="cog-howto">
           <p className="cog-howto-head">how to work this shift</p>
           {GAME_META.howTo.map((line, i) => (
@@ -703,7 +750,7 @@ export default function CheckOutGame() {
   // ------------------------------------------------ gallery
   if (screen === "gallery") {
     return (
-      <div className="cog">
+      <div className="cog" style={cogStyle}>
         <h2 className="cog-heading">Endings Gallery</h2>
         <p className="cog-sub">Dawn is earned, not sold. {gameSave.endings.length} of {ENDING_ORDER.length} endings found.</p>
         <div className="cog-endings-grid">
@@ -745,7 +792,7 @@ export default function CheckOutGame() {
       finalRun ? meetsRequires(v.when, finalRun, levelFor(finalRun.xp)) : false
     );
     return (
-      <div className="cog cog-ending-screen">
+      <div className="cog cog-ending-screen" style={cogStyle}>
         <p className="cog-ending-big-glyph" aria-hidden="true">{ending.glyph}</p>
         <h2 className="cog-heading">{ending.title}</h2>
         {ending.lines.map((line, i) => (
@@ -786,7 +833,7 @@ export default function CheckOutGame() {
     // `undefined(email)` instead of opening the mail.
     const currentEmail = EMAILS.find((e) => e.id === openEmailId);
     return (
-      <div className="cog">
+      <div className="cog" style={cogStyle}>
         <div className="cog-mail-head">
           <p className="cog-chip">CORNER PROVISIONS EMPLOYEE MAIL</p>
           <p className="cog-mail-sub">
@@ -871,7 +918,7 @@ export default function CheckOutGame() {
   // ------------------------------------------------ play
   const xpToNext = level * 60 - run.xp;
   return (
-    <div className={`cog cog-play stage-${stage.id}`}>
+    <div className={`cog cog-play stage-${stage.id}`} style={cogStyle}>
       <div className="cog-topbar">
         <span className="cog-chip">{node.chip}</span>
         <span className={`cog-clock${clockGlitchy ? " is-glitching" : ""}`} aria-label="in-game clock">
@@ -893,6 +940,7 @@ export default function CheckOutGame() {
         >
           {musicOn ? "♪ music" : "♪̸ music"}
         </button>
+        {textSizeToggle}
         <button type="button" className="cog-mini-btn" onClick={() => setScreen("title")}>
           pause
         </button>

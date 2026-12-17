@@ -1179,3 +1179,334 @@
   .cog-dialogue-sprite { height: 104px; }
   .cog-tier-name { font-size: 24px; }
 }
+
+/* ============================================================
+   READABILITY PASS (Dec 17, 2026) — Mikachu: "the pop ups
+   on the stats in the game and the text in general is really
+   smol I'm having to zoom in on the laptop." Everything
+   scales off --cog-ts (A- / A+ toggle in the HUD, persisted
+   in the game save; 1 = these larger defaults). VT323 runs
+   small, so reading text sits at 23px+ at scale 1.
+   ============================================================ */
+
+/* The game gets a wide, tall window: the default 880px OS
+   window cramped the layout. While the game is mounted the
+   window centers at up to 1240px and nearly full stage
+   height; maximize still fills the stage (the :not() keeps
+   maximized geometry untouched). */
+.window:has(.cog):not(.is-maximized):not(.is-small):not(.is-static) {
+  left: 0 !important;
+  right: 0 !important;
+  margin-inline: auto !important;
+  top: 10px !important;
+  width: min(1240px, calc(100% - 20px)) !important;
+  height: calc(100% - 20px) !important;
+}
+.window-scroll:has(.cog) {
+  padding: 8px 14px 22px;
+}
+
+.cog {
+  --cog-ts: 1;
+  font-size: calc(20px * var(--cog-ts));
+  line-height: 1.55;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.cog-heading {
+  font-size: calc(27px * var(--cog-ts));
+}
+.cog-sub {
+  font-size: calc(18px * var(--cog-ts));
+}
+
+/* ---------- HUD / topbar ---------- */
+.cog-topbar {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.cog-chip {
+  font-size: calc(15px * var(--cog-ts));
+  padding: 5px 12px;
+}
+.cog-clock {
+  font-size: calc(29px * var(--cog-ts));
+}
+.cog-topbar-stats {
+  font-size: calc(18px * var(--cog-ts));
+}
+.cog-mini-btn {
+  font-size: calc(16px * var(--cog-ts));
+  padding: 7px 14px;
+}
+.cog-mini-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cog-textsize {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.cog-scene-chip {
+  font-size: calc(14px * var(--cog-ts));
+  padding: 4px 10px;
+}
+
+/* ---------- layout ---------- */
+.cog-layout {
+  grid-template-columns: minmax(0, 1fr) 292px;
+  gap: 18px;
+}
+@media (max-width: 880px) {
+  .cog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- dialogue + choices ---------- */
+.cog-dialogue {
+  padding: 18px 20px;
+  margin-top: 12px;
+  max-height: 52vh;
+}
+.cog-dialogue-sprite {
+  height: 176px;
+}
+.cog-dialogue-lines {
+  overflow-y: auto;
+  max-height: calc(52vh - 36px);
+  padding-right: 8px;
+}
+.cog-speaker {
+  font-size: calc(21px * var(--cog-ts));
+  margin-bottom: 5px;
+}
+.cog-line-text {
+  font-size: calc(23px * var(--cog-ts));
+  line-height: 1.55;
+}
+.cog-line {
+  margin-bottom: 14px;
+}
+.cog-whatdo {
+  font-size: calc(24px * var(--cog-ts));
+  margin: 6px 0 12px;
+}
+.cog-choices {
+  gap: 10px;
+  margin-top: 12px;
+}
+.cog-choice {
+  font-size: calc(21px * var(--cog-ts));
+  line-height: 1.5;
+  padding: 14px 18px;
+}
+.cog-btn {
+  font-size: calc(19px * var(--cog-ts));
+  padding: 12px 22px;
+}
+.cog-dawn-note {
+  font-size: calc(16px * var(--cog-ts));
+}
+
+/* ---------- PA banner ---------- */
+.cog-pa {
+  font-size: calc(19px * var(--cog-ts));
+  line-height: 1.5;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.cog-pa-tag {
+  font-size: calc(14px * var(--cog-ts));
+  padding: 3px 9px;
+}
+.cog-pa-dismiss {
+  font-size: calc(22px * var(--cog-ts));
+}
+
+/* ---------- stat panel ---------- */
+.cog-sidebar {
+  padding: 16px;
+  gap: 12px;
+}
+.cog-stat {
+  padding: 12px 14px;
+}
+.cog-stat-label {
+  font-size: calc(16px * var(--cog-ts));
+}
+.cog-stat-note {
+  font-size: calc(15px * var(--cog-ts));
+  line-height: 1.55;
+}
+.cog-stat-kicker {
+  font-size: calc(17px * var(--cog-ts));
+}
+.cog-tier-name {
+  font-size: calc(35px * var(--cog-ts));
+}
+.cog-tier-lv {
+  font-size: calc(19px * var(--cog-ts));
+}
+.cog-stat-value {
+  font-size: calc(19px * var(--cog-ts));
+}
+.cog-sanity-name,
+.cog-align-name {
+  font-size: calc(27px * var(--cog-ts));
+}
+.cog-bar {
+  height: 14px;
+}
+.cog-ability {
+  font-size: calc(16px * var(--cog-ts));
+  padding: 6px 14px;
+}
+.cog-item {
+  font-size: calc(17px * var(--cog-ts));
+  padding: 5px 0;
+}
+.cog-logbook {
+  max-height: 340px;
+}
+.cog-log-entry {
+  font-size: calc(16px * var(--cog-ts));
+  line-height: 1.55;
+}
+
+/* ---------- Shift Task popup + toasts ---------- */
+.cog-task {
+  max-width: 470px;
+  padding: 18px;
+}
+.cog-task-tag {
+  font-size: calc(15px * var(--cog-ts));
+  margin-bottom: 8px;
+}
+.cog-task-text {
+  font-size: calc(20px * var(--cog-ts));
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+.cog-task-actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cog-toast {
+  font-size: calc(16px * var(--cog-ts));
+  padding: 8px 14px;
+}
+
+/* ---------- mail ---------- */
+.cog-mail-sub {
+  font-size: calc(16px * var(--cog-ts));
+}
+.cog-mail-row {
+  padding: 14px 16px;
+}
+.cog-mail-meta {
+  font-size: calc(18px * var(--cog-ts));
+  gap: 3px;
+}
+.cog-mail-date {
+  font-size: calc(15px * var(--cog-ts));
+}
+.cog-mail-note,
+.cog-mail-empty {
+  font-size: calc(16px * var(--cog-ts));
+}
+.cog-mail-open {
+  padding: 20px;
+}
+.cog-mail-from {
+  font-size: calc(16px * var(--cog-ts));
+}
+.cog-mail-subject {
+  font-size: calc(24px * var(--cog-ts));
+}
+.cog-mail-date-line {
+  font-size: calc(15px * var(--cog-ts));
+}
+.cog-mail-body {
+  font-size: calc(20px * var(--cog-ts));
+  line-height: 1.6;
+}
+.cog-mail-response {
+  font-size: calc(19px * var(--cog-ts));
+  line-height: 1.6;
+}
+.cog-clock-inline {
+  font-size: calc(22px * var(--cog-ts));
+}
+
+/* ---------- title + endings ---------- */
+.cog-title-open {
+  font-size: calc(16px * var(--cog-ts));
+}
+.cog-title-sub {
+  font-size: calc(16px * var(--cog-ts));
+}
+.cog-howto {
+  font-size: calc(17px * var(--cog-ts));
+  line-height: 1.6;
+  max-width: 640px;
+  padding: 14px 18px;
+}
+.cog-title-stats {
+  font-size: calc(15px * var(--cog-ts));
+}
+.cog-title-textsize {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  color: #9b8fc4;
+  font-size: calc(15px * var(--cog-ts));
+  margin: 4px 0 0;
+}
+.cog-ending-line {
+  font-size: calc(20px * var(--cog-ts));
+  line-height: 1.65;
+  max-width: 680px;
+}
+.cog-final-stats span {
+  font-size: calc(16px * var(--cog-ts));
+  padding: 6px 14px;
+}
+.cog-ending-name {
+  font-size: calc(16px * var(--cog-ts));
+}
+.cog-ending-hint {
+  font-size: calc(16px * var(--cog-ts));
+  line-height: 1.55;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 640px) {
+  .cog {
+    padding: 14px;
+  }
+  .cog-dialogue {
+    padding: 14px;
+    max-height: 56vh;
+  }
+  .cog-dialogue-sprite {
+    height: 112px;
+  }
+  .cog-dialogue-lines {
+    max-height: calc(56vh - 28px);
+  }
+  .cog-tier-name {
+    font-size: calc(29px * var(--cog-ts));
+  }
+  .cog-task {
+    max-width: none;
+  }
+  .window:has(.cog):not(.is-maximized):not(.is-small):not(.is-static) {
+    top: 6px !important;
+    width: calc(100% - 12px) !important;
+    height: calc(100% - 12px) !important;
+  }
+}
