@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { LOCATIONS, RADIO } from "./locations.js";
+import PixelIcon from "./PixelIcon.jsx";
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 20000);
+    return () => clearInterval(id);
+  }, []);
+  return now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+// The taskbar: Start button + menu, open-window buttons, tray clock.
+export default function Taskbar({
+  current,
+  minimized,
+  onToggleMinimize,
+  radioOpen,
+  onOpenRadio,
+  onCloseRadio,
+}) {
+  const [startOpen, setStartOpen] = useState(false);
+  const clock = useClock();
+  const barRef = useRef(null);
+
+  useEffect(() => {
+    if (!startOpen) return;
+    function onDocClick(e) {
+      if (barRef.current && !barRef.current.contains(e.target)) {
+        setStartOpen(false);
+      }
+    }
+    function onKey(e) {
+      if (e.key === "Escape") setStartOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [startOpen]);
+
+  return (
+    <div className="taskbar" ref={barRef}>
+      {startOpen && (
+        <nav className="start-menu" aria-label="Start menu">
+          <div className="start-menu-banner" aria-hidden="true">
+            <span>Mikaverse&nbsp;OS</span>
+          </div>
+          <ul className="start-menu-list">
+            {LOCATIONS.map((loc) => (
+              <li key={loc.path}>
+                <Link to={loc.path} onClick={() => setStartOpen(false)}>
+                  <PixelIcon glyph={loc.glyph} size={20} />
+                  {loc.label}
+                </Link>
+              </li>
+            ))}
+            <li className="start-menu-sep" aria-hidden="true" />
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenRadio();
+                  setStartOpen(false);
+                }}
+              >
+                <PixelIcon glyph={RADIO.glyph} size={20} />
+                {RADIO.label} {RADIO.sublabel}
+              </button>
+            </li>
+            <li>
+              <Link to="/about" onClick={() => setStartOpen(false)}>
+                <PixelIcon glyph="id" size={20} />
+                About this PC
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      )}
+
+      <button
+        type="button"
+        className={`start-btn${startOpen ? " is-open" : ""}`}
+        onClick={() => setStartOpen((v) => !v)}
+        aria-expanded={startOpen}
+        aria-haspopup="true"
+      >
+        <PixelIcon glyph="moon" size={18} />
+        Start
+      </button>
+
+      <span className="taskbar-divider" aria-hidden="true" />
+
+      <button
+        type="button"
+        className={`task-btn${minimized ? "" : " is-active"}`}
+        onClick={onToggleMinimize}
+        aria-pressed={!minimized}
+        title={minimized ? "Restore window" : "Minimize window"}
+      >
+        <PixelIcon glyph={current.glyph} size={16} />
+        <span className="task-btn-label">{current.label}</span>
+      </button>
+
+      {radioOpen && (
+        <button
+          type="button"
+          className="task-btn is-active"
+          onClick={onCloseRadio}
+          title="Close Velvet Rift Radio"
+        >
+          <PixelIcon glyph={RADIO.glyph} size={16} />
+          <span className="task-btn-label">{RADIO.sublabel}</span>
+        </button>
+      )}
+
+      <span className="taskbar-spacer" />
+
+      <span className="taskbar-tray" aria-label={`Current time ${clock}`}>
+        <span className="tray-station" aria-hidden="true">
+          112.9 FM
+        </span>
+        <time>{clock}</time>
+      </span>
+    </div>
+  );
+}

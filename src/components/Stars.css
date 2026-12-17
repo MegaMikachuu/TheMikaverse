@@ -1,29 +1,25 @@
-body {
-    position: relative;
-    overflow-x: hidden;
+/* Pixel sparkle stars drifting over the desktop */
+.star {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  background: var(--os-gold);
+  box-shadow: 0 0 6px rgba(255, 217, 77, 0.8);
+  opacity: 0.85;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-10px) translateX(0);
+    opacity: 1;
   }
-  
-  .star {
-    position: fixed;
-    width: 3px;
-    height: 3px;
-    background: #ffe066;
-    border-radius: 50%;
-    opacity: 0.8;
-    animation-name: fall;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    z-index: 0;
+  100% {
+    transform: translateY(100vh) translateX(50px);
+    opacity: 0;
   }
-  
-  @keyframes fall {
-    0% {
-      transform: translateY(-10px) translateX(0);
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(100vh) translateX(50px);
-      opacity: 0;
-    }
-  }
-  
+}

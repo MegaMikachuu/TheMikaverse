@@ -1,68 +1,89 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --os-purple: #7b2ff7;
+  --os-purple-deep: #2a0a4a;
+  --os-pink: #ff4fd8;
+  --os-gold: #ffd94d;
+  --os-emerald: #2ee6a8;
+  --os-ink: #12081f;
+  --os-panel: #cdbcf0;
+  --os-panel-light: #efe7ff;
+  --os-panel-dark: #6b5b95;
+
+  font-family: Tahoma, Verdana, "Segoe UI", sans-serif;
   line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
+  color: #f3ecff;
+  background-color: #0a0518;
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+* {
+  box-sizing: border-box;
 }
-a:hover {
-  color: #535bf2;
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
 }
 
 body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  overflow-x: hidden;
+  /* Starry purple/teal desktop */
+  background:
+    radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 12%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 64%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 38%, #cdbcf0 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 56%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 82%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 88%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 66% 74%, #fff 50%, transparent 51%),
+    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(123, 47, 247, 0.55), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 90% 110%, rgba(0, 128, 128, 0.45), transparent 60%),
+    linear-gradient(160deg, #1b0640 0%, #2a0a4a 38%, #0b2b3a 78%, #06121f 100%);
+  background-attachment: fixed;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+a {
+  color: var(--os-gold);
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+:focus-visible {
+  outline: 2px dashed var(--os-gold);
+  outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
+/* Chunky retro scrollbars */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track {
+  background: #1b0b33;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--os-panel);
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e2d4ff;
+}
+* {
+  scrollbar-width: auto;
+  scrollbar-color: var(--os-panel) #1b0b33;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .radio-eq span {
+    animation: none !important;
   }
 }
