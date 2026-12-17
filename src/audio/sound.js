@@ -329,6 +329,352 @@ export function paChime() {
   tone({ freq: 523, type: "sine", dur: 0.5, vol: 0.09, delay: 0.22 });
 }
 
+// ---------- The Check Out: creepy music + PA voice ----------
+// Mikachu asked (Dec 17, 2026) for a PA sound and creepy
+// music in the game. All synthesized, no files: a detuned
+// music box over a sub drone that frays as sanity drops,
+// and a ceiling-speaker murmur for the unseen manager.
+
+const MUSIC_BOX_SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 659.25]; // A minor-ish
+let checkoutStage = 0; // 0 stable … 4 shattered
+let checkoutMusicNodes = null;
+let checkoutMusicTimer = null;
+let checkoutMusicOut = null;
+let checkoutDroneOscs = [];
+let checkoutNextNoteAt = 0;
+let checkoutMelodyIdx = 3;
+let checkoutNextBellAt = 0;
+let checkoutNextCreakAt = 0;
+let checkoutNextWhisperAt = 0;
+let checkoutNextBeatAt = 0;
+
+export function setCheckoutMusicStage(stageIdx) {
+  checkoutStage = Math.max(0, Math.min(4, Math.floor(stageIdx) || 0));
+  // The drone's detune widens as sanity frays — the room
+  // itself goes slightly out of tune.
+  if (checkoutMusicNodes && ctx) {
+    const spread = 4 + checkoutStage * 9; // cents
+    checkoutDroneOscs.forEach((osc, i) => {
+      osc.detune.setTargetAtTime((i === 0 ? -1 : 1) * spread, ctx.currentTime, 1.2);
+    });
+  }
+}
+
+function musicBoxNote(freq, t0) {
+  const detuneCents = (Math.random() * 2 - 1) * (6 + checkoutStage * 14);
+  // At Fractured+, the box occasionally lands a semitone wrong.
+  const wrong = checkoutStage >= 2 && Math.random() < 0.12 + checkoutStage * 0.05;
+  const f = wrong ? freq * Math.pow(2, 1 / 12) : freq;
+  [
+    { mul: 1, vol: 0.16 },
+    { mul: 3.01, vol: 0.05 },
+    { mul: 5.4, vol: 0.018 },
+  ].forEach(({ mul, vol }) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = f * mul;
+    osc.detune.value = detuneCents;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6);
+    osc.connect(g).connect(checkoutMusicOut);
+    osc.start(t0);
+    osc.stop(t0 + 1.7);
+  });
+}
+
+function distantBell(t0) {
+  [523.25, 523.25 * 2.76, 523.25 * 5.4].forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = f;
+    osc.detune.value = (Math.random() * 2 - 1) * 8;
+    const g = ctx.createGain();
+    const vol = [0.05, 0.022, 0.008][i];
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.2);
+    osc.connect(g).connect(checkoutMusicOut);
+    osc.start(t0);
+    osc.stop(t0 + 3.3);
+  });
+}
+
+function storeCreak(t0) {
+  const osc = ctx.createOscillator();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(95 + Math.random() * 30, t0);
+  osc.frequency.exponentialRampToValueAtTime(58, t0 + 0.45);
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 420;
+  bp.Q.value = 9;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.045, t0 + 0.12);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+  osc.connect(bp).connect(g).connect(checkoutMusicOut);
+  osc.start(t0);
+  osc.stop(t0 + 0.55);
+}
+
+function whisperSwell(t0) {
+  // Filtered noise shaped like a voice just out of earshot —
+  // the store mumbling to itself at low sanity.
+  const dur = 1.6 + Math.random() * 1.1;
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 2.4;
+  bp.frequency.setValueAtTime(700, t0);
+  bp.frequency.exponentialRampToValueAtTime(1500, t0 + dur * 0.45);
+  bp.frequency.exponentialRampToValueAtTime(800, t0 + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.05, t0 + dur * 0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp).connect(g).connect(checkoutMusicOut);
+  src.start(t0);
+  src.stop(t0 + dur + 0.05);
+}
+
+function heartbeat(t0, vol) {
+  [0, 0.24].forEach((d, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(58, t0 + d);
+    osc.frequency.exponentialRampToValueAtTime(38, t0 + d + 0.13);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0 + d);
+    g.gain.exponentialRampToValueAtTime(i === 0 ? vol : vol * 0.65, t0 + d + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.16);
+    osc.connect(g).connect(checkoutMusicOut);
+    osc.start(t0 + d);
+    osc.stop(t0 + d + 0.2);
+  });
+}
+
+function checkoutMusicScheduler() {
+  if (!checkoutMusicNodes || !ctx) return;
+  const now = ctx.currentTime;
+  const horizon = now + 0.6;
+  // Music box: sparse random-walk melody; gaps widen when calm,
+  // notes crowd and sour as sanity drops.
+  while (checkoutNextNoteAt < horizon) {
+    const t = Math.max(checkoutNextNoteAt, now + 0.03);
+    if (Math.random() > 0.18) {
+      const step = [0, 1, 1, -1, -1, 2, -2][Math.floor(Math.random() * 7)];
+      checkoutMelodyIdx = Math.max(0, Math.min(MUSIC_BOX_SCALE.length - 1, checkoutMelodyIdx + step));
+      musicBoxNote(MUSIC_BOX_SCALE[checkoutMelodyIdx], t);
+      // Fractured+: an occasional dissonant shadow note a
+      // semitone under the melody, like the box remembering wrong.
+      if (checkoutStage >= 2 && Math.random() < 0.22) {
+        musicBoxNote(MUSIC_BOX_SCALE[checkoutMelodyIdx] * Math.pow(2, -1 / 12), t + 0.02);
+      }
+    }
+    const gap = checkoutStage <= 1 ? 1.1 + Math.random() * 1.3 : 0.75 + Math.random() * 0.9;
+    checkoutNextNoteAt = t + gap;
+  }
+  if (now >= checkoutNextBellAt) {
+    distantBell(now + 0.05);
+    checkoutNextBellAt = now + 16 + Math.random() * 22;
+  }
+  if (now >= checkoutNextCreakAt) {
+    if (checkoutStage >= 1) storeCreak(now + 0.05);
+    checkoutNextCreakAt = now + 9 + Math.random() * 16;
+  }
+  if (checkoutStage >= 3) {
+    if (now >= checkoutNextWhisperAt) {
+      whisperSwell(now + 0.05);
+      checkoutNextWhisperAt = now + 7 + Math.random() * 12;
+    }
+    while (checkoutNextBeatAt < horizon) {
+      const t = Math.max(checkoutNextBeatAt, now + 0.03);
+      heartbeat(t, checkoutStage >= 4 ? 0.34 : 0.24);
+      checkoutNextBeatAt = t + (checkoutStage >= 4 ? 0.92 : 1.12);
+    }
+  } else {
+    checkoutNextBeatAt = now + 1;
+  }
+  checkoutMusicTimer = setTimeout(checkoutMusicScheduler, 180);
+}
+
+export const checkoutMusic = {
+  start() {
+    if (checkoutMusicNodes || !ready()) return;
+    checkoutMusicOut = ctx.createGain();
+    checkoutMusicOut.gain.setValueAtTime(0.0001, ctx.currentTime);
+    checkoutMusicOut.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 2.2);
+    checkoutMusicOut.connect(master);
+    // Sub drone: two sines a breath apart, slow swell LFO.
+    const droneGain = ctx.createGain();
+    droneGain.gain.value = 0.16;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.07;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.05;
+    lfo.connect(lfoGain).connect(droneGain.gain);
+    checkoutDroneOscs = [55, 55].map((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = f;
+      osc.detune.value = (i === 0 ? -1 : 1) * (4 + checkoutStage * 9);
+      osc.connect(droneGain);
+      osc.start();
+      return osc;
+    });
+    droneGain.connect(checkoutMusicOut);
+    lfo.start();
+    const now = ctx.currentTime;
+    checkoutNextNoteAt = now + 0.4;
+    checkoutNextBellAt = now + 12 + Math.random() * 10;
+    checkoutNextCreakAt = now + 6 + Math.random() * 8;
+    checkoutNextWhisperAt = now + 5;
+    checkoutNextBeatAt = now + 1;
+    checkoutMusicNodes = { droneGain, lfo };
+    checkoutMusicScheduler();
+  },
+  stop() {
+    if (!checkoutMusicNodes) return;
+    clearTimeout(checkoutMusicTimer);
+    checkoutMusicTimer = null;
+    const nodes = checkoutMusicNodes;
+    checkoutMusicNodes = null;
+    const out = checkoutMusicOut;
+    checkoutMusicOut = null;
+    try {
+      out.gain.cancelScheduledValues(ctx.currentTime);
+      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+    } catch {
+      /* already gone */
+    }
+    const oscs = checkoutDroneOscs;
+    checkoutDroneOscs = [];
+    setTimeout(() => {
+      oscs.forEach((o) => {
+        try { o.stop(); } catch { /* done */ }
+        try { o.disconnect(); } catch { /* done */ }
+      });
+      try { nodes.lfo.stop(); } catch { /* done */ }
+      try { out.disconnect(); } catch { /* done */ }
+    }, 900);
+  },
+  get playing() {
+    return Boolean(checkoutMusicNodes);
+  },
+};
+
+// Dip the music under a PA announcement, then let it back up.
+function duckCheckoutMusic(seconds) {
+  if (!checkoutMusicNodes || !checkoutMusicOut || !ctx) return;
+  const t = ctx.currentTime;
+  const g = checkoutMusicOut.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(0.16, t, 0.12);
+  g.setTargetAtTime(0.5, t + seconds, 0.5);
+}
+
+// The full PA moment: two-tone chime → the unseen manager's
+// muffled murmur through ceiling speakers → click-off.
+// Returns the total duration in ms so the banner's speaker
+// icon can pulse while the voice is "speaking".
+export function paAnnouncement() {
+  const totalMs = 4200;
+  if (!ready()) return totalMs;
+  duckCheckoutMusic(totalMs / 1000);
+  const t0 = ctx.currentTime;
+  // A little room: short feedback delay as the store's echo.
+  const echo = ctx.createDelay(0.6);
+  echo.delayTime.value = 0.16;
+  const echoGain = ctx.createGain();
+  echoGain.gain.value = 0.22;
+  const echoFilter = ctx.createBiquadFilter();
+  echoFilter.type = "lowpass";
+  echoFilter.frequency.value = 1400;
+  echo.connect(echoFilter).connect(echoGain).connect(echo);
+  echoGain.connect(master);
+  const paOut = ctx.createGain();
+  paOut.gain.value = 1;
+  paOut.connect(master);
+  paOut.connect(echo);
+
+  // 1) Two-tone chime (bing-bong), slightly detuned pair —
+  //    ceiling speakers are never quite in tune.
+  [659.25, 523.25].forEach((f, i) => {
+    [0, 5].forEach((cents) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = f;
+      osc.detune.value = cents;
+      const g = ctx.createGain();
+      const start = t0 + i * 0.24;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(0.085, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+      osc.connect(g).connect(paOut);
+      osc.start(start);
+      osc.stop(start + 0.6);
+    });
+  });
+
+  // 2) The murmur: a sawtooth "voice" at speaking pitch,
+  //    squeezed through two sweeping formant bandpasses and a
+  //    muffling lowpass, chopped into syllable-ish bursts.
+  //    Unintelligible on purpose — the manager is just out of
+  //    earshot, and somehow that is worse.
+  const voiceStart = t0 + 0.75;
+  const voiceDur = 2.6;
+  const voice = ctx.createOscillator();
+  voice.type = "sawtooth";
+  voice.frequency.setValueAtTime(118, voiceStart);
+  const formant1 = ctx.createBiquadFilter();
+  formant1.type = "bandpass";
+  formant1.Q.value = 3.2;
+  const formant2 = ctx.createBiquadFilter();
+  formant2.type = "bandpass";
+  formant2.Q.value = 4.5;
+  const muffle = ctx.createBiquadFilter();
+  muffle.type = "lowpass";
+  muffle.frequency.value = 900;
+  const voiceGain = ctx.createGain();
+  voiceGain.gain.setValueAtTime(0.0001, voiceStart);
+  // Syllable envelope: little bursts with breath gaps.
+  let t = voiceStart;
+  const syllables = 9 + Math.floor(Math.random() * 4);
+  for (let s = 0; s < syllables; s++) {
+    const len = 0.12 + Math.random() * 0.14;
+    const pitch = 104 + Math.random() * 34;
+    voice.frequency.setValueAtTime(pitch, t);
+    voice.frequency.exponentialRampToValueAtTime(pitch * (0.92 + Math.random() * 0.12), t + len);
+    formant1.frequency.setValueAtTime(420 + Math.random() * 320, t);
+    formant2.frequency.setValueAtTime(1050 + Math.random() * 650, t);
+    voiceGain.gain.setValueAtTime(0.0001, t);
+    voiceGain.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+    voiceGain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    t += len + 0.05 + Math.random() * 0.09;
+    if (t > voiceStart + voiceDur) break;
+  }
+  voice.connect(formant1).connect(muffle);
+  voice.connect(formant2).connect(muffle);
+  muffle.connect(voiceGain).connect(paOut);
+  voice.start(voiceStart);
+  voice.stop(voiceStart + voiceDur + 0.1);
+  // Speaker hiss under the voice.
+  noiseBurst({ dur: voiceDur, vol: 0.012, delay: 0.75, freq: 3200, q: 0.4, type: "highpass" });
+
+  // 3) Click-off: the relay letting go.
+  const clickAt = voiceStart + voiceDur + 0.15;
+  noiseBurst({ dur: 0.03, vol: 0.14, delay: clickAt - t0, freq: 2400, q: 1 });
+  tone({ freq: 210, end: 120, type: "sine", dur: 0.06, vol: 0.08, delay: clickAt - t0 });
+  return totalMs;
+}
+
 export function freezerThunk() {
   tone({ freq: 140, end: 70, type: "sine", dur: 0.18, vol: 0.14 });
   noiseBurst({ dur: 0.1, vol: 0.06, freq: 300, q: 1 });
@@ -345,6 +691,39 @@ export function bookHum() {
   tone({ freq: 174.6, type: "sine", dur: 0.9, vol: 0.09, curve: "lin" });
   tone({ freq: 261.6, type: "sine", dur: 0.9, vol: 0.06, delay: 0.08, curve: "lin" });
   tone({ freq: 349.2, type: "triangle", dur: 0.7, vol: 0.04, delay: 0.3, curve: "lin" });
+}
+
+// ---------- Glitch Serpent ----------
+
+export function serpentEat(pudding = false) {
+  // Sparkle arpeggio; pudding cups get a rounder, snackier one.
+  const notes = pudding ? [784, 988, 1175, 1568] : [1318, 1568, 2093];
+  notes.forEach((f, i) =>
+    tone({ freq: f, type: "triangle", dur: 0.14, vol: 0.08, delay: i * 0.05 })
+  );
+  if (pudding) tone({ freq: 392, type: "sine", dur: 0.18, vol: 0.06, delay: 0.16 });
+}
+
+export function serpentMoon() {
+  // Moon XVIII: a soft two-note chime, time stretching.
+  tone({ freq: 880, type: "sine", dur: 0.5, vol: 0.08 });
+  tone({ freq: 659, type: "sine", dur: 0.7, vol: 0.07, delay: 0.18 });
+  tone({ freq: 1318, type: "triangle", dur: 0.4, vol: 0.04, delay: 0.3 });
+}
+
+export function serpentTier() {
+  // Tier up: rising glitch arpeggio as the rifts open.
+  [523, 784, 1046, 1568].forEach((f, i) =>
+    tone({ freq: f, type: "square", dur: 0.12, vol: 0.05, delay: i * 0.06 })
+  );
+  noiseBurst({ dur: 0.15, vol: 0.04, delay: 0.2, freq: 2600, q: 0.6 });
+}
+
+export function serpentOver() {
+  // Descending glitch — the serpent has seen things.
+  tone({ freq: 1046, end: 196, type: "sawtooth", dur: 0.55, vol: 0.07 });
+  tone({ freq: 784, end: 147, type: "square", dur: 0.5, vol: 0.045, delay: 0.08 });
+  noiseBurst({ dur: 0.3, vol: 0.06, delay: 0.1, freq: 900, q: 0.4 });
 }
 
 // ---------- loops (start/stop) ----------

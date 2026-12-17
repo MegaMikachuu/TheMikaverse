@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LOCATIONS, RADIO, MAP, EXE, BOOK_VIBE } from "../data/locations.js";
+import { LOCATIONS, RADIO, MAP, EXE, BOOK_VIBE, GLITCH_SERPENT } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 import { iconBlip, doubleClick, hoverTick } from "../audio/sound.js";
 
@@ -80,6 +80,24 @@ export default function Desktop() {
           <span className="desktop-icon-label">
             {BOOK_VIBE.label}
             <span className="desktop-icon-sub">{BOOK_VIBE.sublabel}</span>
+          </span>
+        </Link>
+
+        <Link
+          to={GLITCH_SERPENT.path}
+          className={`desktop-icon${pathname === GLITCH_SERPENT.path ? " is-open" : ""}`}
+          onClick={iconBlip}
+          onMouseEnter={hoverTick}
+          onFocus={hoverTick}
+          aria-label="Play Glitch Serpent — Cosmic Serpent Snack Run"
+          aria-current={pathname === GLITCH_SERPENT.path ? "page" : undefined}
+        >
+          <span className="desktop-icon-tile">
+            <PixelIcon glyph={GLITCH_SERPENT.glyph} />
+          </span>
+          <span className="desktop-icon-label">
+            {GLITCH_SERPENT.label}
+            <span className="desktop-icon-sub">{GLITCH_SERPENT.sublabel}</span>
           </span>
         </Link>
       </div>

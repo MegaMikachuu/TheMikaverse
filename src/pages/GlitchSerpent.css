@@ -1,0 +1,294 @@
+/* ============================================================
+   GLITCH SERPENT — Cosmic Serpent: Snack Run
+   Starfield plum + serpent purple + portal gold. Pixel
+   fonts ride the Phase 7 system (--font-pixel / --font-term);
+   the CRT scanlines are the sitewide overlay.
+   ============================================================ */
+
+.gs-page {
+  --gs-plum: #1b0b33;
+  --gs-plum-deep: #12081f;
+  --gs-purple: #9b4dff;
+  --gs-lav: #c9a7ff;
+  --gs-gold: #ffd94d;
+  --gs-pink: #ff4fd8;
+  --gs-ink: #efe7ff;
+  --gs-dim: #cdbcf0;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(123, 47, 247, 0.35), transparent 60%),
+    var(--gs-plum-deep);
+  color: var(--gs-ink);
+  padding: 20px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------- hero ---------- */
+
+.gs-hero {
+  text-align: center;
+  padding: 6px 6px 0;
+}
+
+.gs-kicker {
+  font-family: var(--font-term);
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--gs-dim);
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+.gs-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(24px, 6vw, 38px);
+  color: var(--gs-gold);
+  margin: 0;
+  text-shadow:
+    3px 3px 0 #2a0a4a,
+    6px 6px 0 rgba(155, 77, 255, 0.55);
+}
+
+.gs-subtitle {
+  font-family: var(--font-term);
+  font-size: 21px;
+  color: var(--gs-lav);
+  margin: 6px 0 0;
+  letter-spacing: 1px;
+}
+
+.gs-for {
+  font-family: var(--font-term);
+  font-size: 18px;
+  color: var(--gs-dim);
+  margin: 4px 0 0;
+}
+
+/* ---------- HUD ---------- */
+
+.gs-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  font-family: var(--font-term);
+  font-size: 19px;
+}
+
+.gs-hud-item {
+  background: var(--gs-plum);
+  border: 2px solid var(--gs-purple);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+  padding: 3px 12px;
+  color: var(--gs-dim);
+}
+
+.gs-hud-item strong {
+  color: var(--gs-ink);
+  font-size: 21px;
+}
+
+.gs-tier {
+  border-color: var(--tier-color, var(--gs-purple));
+  color: var(--tier-color, var(--gs-lav));
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.gs-slow {
+  border-color: var(--gs-lav);
+  color: var(--gs-lav);
+}
+
+/* ---------- stage ---------- */
+
+.gs-stage {
+  position: relative;
+  width: min(92vw, 440px);
+  aspect-ratio: 1;
+}
+
+.gs-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  background: #160a2e;
+  border: 3px solid var(--gs-purple);
+  box-shadow:
+    6px 6px 0 rgba(0, 0, 0, 0.6),
+    0 0 0 2px #2a0a4a;
+  touch-action: none;
+}
+
+.gs-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 20px;
+  background: rgba(18, 8, 31, 0.86);
+  box-sizing: border-box;
+}
+
+.gs-overlay-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(15px, 4vw, 20px);
+  color: var(--gs-pink);
+  margin: 0;
+  text-shadow: 3px 3px 0 #2a0a4a;
+}
+
+.gs-overlay-score {
+  font-family: var(--font-pixel);
+  font-size: clamp(26px, 7vw, 36px);
+  color: var(--gs-gold);
+  margin: 0;
+}
+
+.gs-overlay-score span {
+  font-size: 12px;
+  color: var(--gs-dim);
+}
+
+.gs-overlay-text {
+  font-family: var(--font-term);
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--gs-ink);
+  margin: 0;
+  max-width: 34ch;
+}
+
+.gs-overlay-note {
+  font-family: var(--font-term);
+  font-size: 17px;
+  color: var(--gs-dim);
+  margin: 0;
+}
+
+.gs-newbest {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--gs-gold);
+  margin: 0;
+}
+
+/* ---------- buttons + d-pad ---------- */
+
+.gs-btn {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--gs-ink);
+  background: var(--gs-plum);
+  border: 2px solid var(--gs-purple);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+.gs-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.gs-btn.is-gold {
+  background: var(--gs-gold);
+  border-color: #8a6a00;
+  color: #2a0a4a;
+}
+
+.gs-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.gs-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(2, 52px);
+  gap: 6px;
+}
+
+.gs-dpad-btn {
+  font-size: 20px;
+  color: var(--gs-lav);
+  background: var(--gs-plum);
+  border: 2px solid var(--gs-purple);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gs-dpad-btn:active {
+  background: var(--gs-purple);
+  color: #fff;
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- message + footer ---------- */
+
+.gs-message {
+  font-family: var(--font-term);
+  font-size: 20px;
+  color: var(--gs-lav);
+  text-align: center;
+  margin: 0;
+  min-height: 28px;
+  max-width: 44ch;
+}
+
+.gs-foot {
+  text-align: center;
+  max-width: 52ch;
+}
+
+.gs-how {
+  font-family: var(--font-term);
+  font-size: 18px;
+  color: var(--gs-dim);
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.gs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  justify-content: center;
+  font-family: var(--font-term);
+  font-size: 18px;
+  color: var(--gs-ink);
+  margin: 0 0 8px;
+}
+
+.gs-back {
+  font-family: var(--font-term);
+  font-size: 18px;
+  color: var(--gs-dim);
+  margin: 0;
+}
+
+.gs-back a {
+  color: var(--gs-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-btn:active,
+  .gs-dpad-btn:active {
+    transform: none;
+  }
+}

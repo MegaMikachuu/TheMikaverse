@@ -67,6 +67,24 @@ const GLYPHS = {
       <rect x="16" y="18" width="2" height="2" fill="currentColor" />
     </>
   ),
+  // Glitch Serpent: an S-curve pixel snake, head up-right
+  // with a forked tongue, chasing its own sparkle.
+  serpent: (
+    <>
+      <rect x="16" y="3" width="5" height="4" fill="currentColor" />
+      <rect x="14" y="5" width="4" height="3" fill="currentColor" />
+      <rect x="11" y="7" width="4" height="3" fill="currentColor" />
+      <rect x="8" y="9" width="4" height="3" fill="currentColor" />
+      <rect x="6" y="12" width="4" height="3" fill="currentColor" />
+      <rect x="8" y="15" width="4" height="3" fill="currentColor" />
+      <rect x="11" y="17" width="4" height="3" fill="currentColor" />
+      <rect x="15" y="18" width="4" height="2" fill="currentColor" />
+      <rect x="19" y="17" width="2" height="2" fill="currentColor" />
+      <rect x="21" y="4" width="2" height="1" fill="currentColor" />
+      <rect x="22" y="3" width="1" height="1" fill="currentColor" />
+      <rect x="22" y="5" width="1" height="1" fill="currentColor" />
+    </>
+  ),
   bulb: (
     <>
       <path

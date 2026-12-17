@@ -368,6 +368,17 @@ export const SCENE_ROUTES = [
     blurb:
       "LIT VIBES — find your next read. books by Black authors only, always. pick your vibes, answer five questions, and let the Grudge Library read you like a book.",
   },
+  {
+    // Mikachu's cosmic snake (Dec 17, 2026): "a cosmic snake
+    // kinda game simple but w a mika twist lol." In-world
+    // home: the serpent shrine in the Cosmic Chaos Shop.
+    path: "/apps/glitch-serpent",
+    label: "Glitch Serpent — Snack Run",
+    title: "C:\\Mikaverse\\Apps\\GlitchSerpent.exe",
+    glyph: "serpent",
+    blurb:
+      "GLITCH SERPENT: cosmic serpent snack run. eat stars and pudding cups, borrow time from Moon XVIII, and don't bite your own tail. Luna's badge is out there. she's judging the run.",
+  },
 ];
 
 // The Book Vibe Check desktop icon (its in-world home is
@@ -378,6 +389,16 @@ export const BOOK_VIBE = {
   title: "C:\\Mikaverse\\Apps\\BookVibeCheck.exe",
   glyph: "book",
   path: "/apps/book-vibe-check",
+};
+
+// The Glitch Serpent desktop icon (its in-world home is
+// the serpent shrine in the Cosmic Chaos Shop).
+export const GLITCH_SERPENT = {
+  label: "Glitch Serpent",
+  sublabel: "Snack Run",
+  title: "C:\\Mikaverse\\Apps\\GlitchSerpent.exe",
+  glyph: "serpent",
+  path: "/apps/glitch-serpent",
 };
 
 export function locationForPath(pathname) {

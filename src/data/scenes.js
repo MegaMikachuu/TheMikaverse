@@ -819,6 +819,17 @@ export const SCENES = {
         heading: "the storm window ✦",
         body: "it's always storming a little outside this window — cosmic weather. the rain falls upward on Tuesdays. Kat says it's good for business.",
       },
+      {
+        id: "serpent-shrine",
+        label: "the serpent shrine",
+        glyph: "serpent",
+        x: 88.4,
+        y: 76,
+        heading: "the serpent shrine ✦",
+        body: "a tiny cosmic serpent lives in a starfield terrarium by the register. Kat feeds it stars and pudding cups and pretends she doesn't keep score. Luna's badge drifts past sometimes. she judges every run.",
+        to: "/apps/glitch-serpent",
+        toLabel: "feed the serpent (play)",
+      },
     ],
   },
 
