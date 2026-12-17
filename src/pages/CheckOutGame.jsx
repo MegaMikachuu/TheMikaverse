@@ -972,11 +972,12 @@ export default function CheckOutGame() {
           <div className="cog-scene-wrap">
             <GameScene scene={node.scene} sprite={node.sprite} distortion={distortion} reducedMotion={reducedMotion} />
             <span className="cog-scene-chip">{node.chip}</span>
-            <div className="cog-toasts" aria-live="polite">
-              {toasts.map((t) => (
-                <p key={t.id} className="cog-toast">{t.text}</p>
-              ))}
-            </div>
+          </div>
+
+          <div className="cog-toasts" aria-live="polite">
+            {toasts.map((t) => (
+              <p key={t.id} className="cog-toast">{t.text}</p>
+            ))}
           </div>
 
           {task && (

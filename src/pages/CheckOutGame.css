@@ -2048,3 +2048,215 @@
     padding: 8px 12px;
   }
 }
+
+/* ============================================================
+   HUB SQUEEZE — HONEST BUDGET (Dec 17, 2026)
+   Live verification at 1920x959, max text (1.3), on the
+   8-choice Aisles hub found the column budget still dishonest:
+   the sum of minimums (scene 64 + task + PA + dialogue 60 +
+   choices) met the window height only by crushing the
+   dialogue lines area to ~20px (narration glyph-sliced, only
+   "What do you do?" readable), shrinking the scene to ~135px
+   with a truncated chip, and — whenever the real window ran
+   a few px shorter — overflowing so the sticky choices block
+   painted over the PA banner, leaving a glyph slice.
+   Fix (desktop; mobile <=640px rules untouched):
+   - The budget now fits the default window honestly: slimmer
+     sidebar (wider main -> PA wraps to 2 lines), tighter
+     chrome padding, 3-column choices on wide mains, and
+     reserves that match measured heights.
+   - Narration floor: dialogue min-height = 2 full lines +
+     padding, so the current paragraph's first 2 lines are
+     always visible; the rest scrolls inside the lines box.
+   - Scene floor: 200px whenever the main column is >=700px
+     tall (the 1920x959 default and maximized cases); the
+     width formula reserves banners/dialogue/choices first,
+     so the scene yields before anything else squeezes.
+   - Banners keep fit-content height; the sticky footer pin
+     remains only as the short-screen safety net, with
+     scroll-padding so banners can scroll fully clear of it.
+   - Chip wraps instead of truncating; toasts moved out of
+     the scene into the main column's top-right corner.
+   ============================================================ */
+
+@media (min-width: 641px) {
+  /* Reclaim chrome height for the play column. */
+  .window:has(.cog):not(.is-maximized):not(.is-small):not(.is-static) {
+    top: 6px !important;
+    height: calc(100% - 12px) !important;
+  }
+  .window-scroll:has(.cog) {
+    padding: 6px 14px 8px;
+  }
+  .cog {
+    padding: 12px 20px;
+  }
+  .cog-topbar {
+    margin-bottom: 8px;
+  }
+
+  /* Slimmer sidebar: the main column gains ~54px of width,
+     which drops the PA banner to 2 lines and widens choice
+     columns on the hub. */
+  .cog-layout {
+    grid-template-columns: minmax(0, 1fr) 252px;
+    gap: 14px;
+  }
+
+  .cog-main {
+    position: relative;
+    /* Short screens: banners can scroll fully clear of the
+       sticky choices pin instead of hiding under it. */
+    scroll-padding-bottom: calc(190px * var(--cog-ts) + 40px);
+  }
+
+  /* Banners: fit-content, compact padding, never shrink. */
+  .cog-play .cog-task {
+    margin-top: 6px;
+    padding: 7px 12px;
+  }
+  .cog-play .cog-pa {
+    margin-top: 6px;
+    padding: 8px 12px;
+    line-height: 1.45;
+  }
+  .cog-task-text {
+    line-height: 1.45;
+  }
+
+  /* Narration floor: 2 full lines + padding/border. The
+     dialogue still flexes into leftover height; the lines
+     box scrolls internally past 2 lines. */
+  .cog-play .cog-dialogue {
+    margin-top: 6px;
+    padding: 10px 14px;
+    min-height: calc(71.3px * var(--cog-ts) + 24px);
+  }
+
+  /* Choices: tighter rows; 3 columns on wide mains so the
+     8-choice hub is 3 rows instead of 4. */
+  .cog-choices {
+    margin-top: 6px;
+  }
+  .cog-choice {
+    padding: calc(5px * var(--cog-ts)) 14px;
+    line-height: 1.4;
+  }
+  .cog-whatdo {
+    margin: 2px 0 6px;
+  }
+  @container (min-width: 780px) {
+    .cog-choices {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  /* Honest reserves: scene width is what's left after the
+     real heights of dialogue (2-line floor), choices, and
+     banners. Reserve vars live on the scene wrap (container
+     queries style descendants, not the container itself). */
+  .cog-scene-wrap {
+    --cog-r-dialogue: calc(71.3px * var(--cog-ts) + 24px);
+    --cog-r-footer: calc(46px * var(--cog-ts) + 20px);
+    --cog-r-pa: 0px;
+    --cog-r-task: 0px;
+    min-height: 84px;
+    /* Left-aligned so the main column's top-right corner
+       stays clear for toasts. */
+    margin-inline: 0 auto;
+  }
+  .cog-main:has(.cog-choices) .cog-scene-wrap {
+    --cog-r-footer: calc(110px * var(--cog-ts) + 44px);
+  }
+  .cog-main:has(.cog-choice:nth-of-type(5)) .cog-scene-wrap {
+    --cog-r-footer: calc(190px * var(--cog-ts) + 56px);
+  }
+  @container (min-width: 780px) {
+    .cog-main:has(.cog-choice:nth-of-type(5)) .cog-scene-wrap {
+      --cog-r-footer: calc(152px * var(--cog-ts) + 54px);
+    }
+  }
+  .cog-main:has(.cog-pa) .cog-scene-wrap {
+    --cog-r-pa: calc(54px * var(--cog-ts) + 20px);
+  }
+  .cog-main:has(.cog-task) .cog-scene-wrap {
+    --cog-r-task: calc(58px * var(--cog-ts) + 20px);
+  }
+  @supports (container-type: size) {
+    .cog-scene-wrap,
+    .cog-main:has(.cog-pa) .cog-scene-wrap,
+    .cog-main:has(.cog-task) .cog-scene-wrap,
+    .cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap {
+      width: min(
+        100%,
+        62cqw,
+        max(
+          150px,
+          calc(
+            (100cqh - var(--cog-r-dialogue) - var(--cog-r-footer) - var(--cog-r-pa) - var(--cog-r-task) - 24px) * 16 / 9
+          )
+        )
+      );
+    }
+  }
+  /* 200px scene floor whenever the column can afford it
+     (1920x959 default + maximized); shorter columns keep
+     the 110px floor and let the main column scroll. */
+  @container (min-height: 700px) {
+    .cog-scene-wrap {
+      min-height: 200px;
+    }
+  }
+  /* The both-banners squeeze states from the previous fix
+     eased the scene/dialogue floors to 84/64px — superseded:
+     floors now come from the budget above, so restore them. */
+  .cog-main:has(.cog-task):has(.cog-pa) .cog-dialogue,
+  .cog-main:has(.cog-task):has(.cog-pa):has(.cog-choice:nth-of-type(5)) .cog-dialogue {
+    min-height: calc(71.3px * var(--cog-ts) + 24px);
+  }
+  .cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap,
+  .cog-main:has(.cog-task):has(.cog-pa):has(.cog-choice:nth-of-type(5)) .cog-scene-wrap {
+    min-height: 84px;
+  }
+  @container (min-height: 700px) {
+    .cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap,
+    .cog-main:has(.cog-task):has(.cog-pa):has(.cog-choice:nth-of-type(5)) .cog-scene-wrap {
+      min-height: 200px;
+    }
+  }
+  .cog-main:has(.cog-task):has(.cog-pa) .cog-choice {
+    padding: calc(5px * var(--cog-ts)) 14px;
+  }
+
+  /* Chip: wrap gracefully, never mid-word ellipsis. */
+  .cog-scene-chip {
+    font-size: calc(11px * var(--cog-ts));
+    line-height: 1.3;
+    padding: 2px 7px;
+    max-width: 85%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+  }
+
+  /* Toasts: main column's top-right corner, clear of the
+     scene image (scene is left-aligned and capped at
+     62cqw, so the corner zone never overlaps it). */
+  .cog-toasts {
+    top: 8px;
+    right: 8px;
+    left: auto;
+    bottom: auto;
+    align-items: flex-end;
+    max-width: 34cqw;
+    z-index: 6;
+  }
+}
+
+/* Toasts anchor to the main column at every width (the DOM
+   moved out of the scene wrap); on phones the main top is
+   the scene top, so the mobile placement is unchanged. */
+.cog-main {
+  position: relative;
+}
