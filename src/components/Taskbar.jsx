@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LOCATIONS, RADIO, MAP, EXE } from "../data/locations.js";
+import {
+  LOCATIONS,
+  RADIO,
+  MAP,
+  EXE,
+  BOOK_VIBE,
+  GLITCH_SERPENT,
+  CHECKOUT_GAME,
+} from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 import SoundToggle from "./SoundToggle.jsx";
 import OnAirIndicator from "./OnAirIndicator.jsx";
 import { useSave, colorById } from "../save/SaveContext.jsx";
-import { startPop, taskPress, iconBlip, hoverTick } from "../audio/sound.js";
+import { startPop, taskPress, iconBlip, hoverTick, windowClose } from "../audio/sound.js";
 
 function useClock() {
   const [now, setNow] = useState(() => new Date());
@@ -16,15 +24,26 @@ function useClock() {
   return now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-// The taskbar: Start button + menu, open-window buttons, tray clock.
+const APPS = [CHECKOUT_GAME, BOOK_VIBE, GLITCH_SERPENT];
+
+// The taskbar: Start button + menu (apps, places, toggles,
+// jack out), open-window buttons with real active states
+// (click = focus/minimize, right-click = close), tray clock.
 export default function Taskbar({
   current,
   minimized,
+  closed,
   onToggleMinimize,
+  onOpenWindow,
+  onCloseWindow,
+  mainActive,
   radioOpen,
+  radioActive,
   onOpenRadio,
+  onFocusRadio,
   onCloseRadio,
   onOpenProfile,
+  onJackOut,
 }) {
   const [startOpen, setStartOpen] = useState(false);
   const clock = useClock();
@@ -50,6 +69,12 @@ export default function Taskbar({
     };
   }, [startOpen]);
 
+  const menuLink = () => {
+    iconBlip();
+    onOpenWindow?.();
+    setStartOpen(false);
+  };
+
   return (
     <div className="taskbar" ref={barRef}>
       {startOpen && (
@@ -62,23 +87,34 @@ export default function Taskbar({
               <Link
                 to={EXE.path}
                 state={{ boot: true }}
-                onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}
+                onClick={menuLink}
+                onMouseEnter={hoverTick}
+                onFocus={hoverTick}
                 className="start-menu-exe"
               >
                 <PixelIcon glyph={EXE.glyph} size={20} />
                 {EXE.label} — {EXE.sublabel}
               </Link>
             </li>
-            <li className="start-menu-sep" aria-hidden="true" />
+            <li className="start-menu-heading" aria-hidden="true">✦ apps</li>
+            {APPS.map((app) => (
+              <li key={app.path}>
+                <Link to={app.path} onClick={menuLink} onMouseEnter={hoverTick} onFocus={hoverTick}>
+                  <PixelIcon glyph={app.glyph} size={20} />
+                  {app.label} — {app.sublabel}
+                </Link>
+              </li>
+            ))}
+            <li className="start-menu-heading" aria-hidden="true">✦ places</li>
             <li>
-              <Link to="/" onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}>
+              <Link to="/" onClick={menuLink} onMouseEnter={hoverTick} onFocus={hoverTick}>
                 <PixelIcon glyph={MAP.glyph} size={20} />
-                {MAP.label}
+                {MAP.label} (Spawn Point)
               </Link>
             </li>
             {LOCATIONS.map((loc) => (
               <li key={loc.path}>
-                <Link to={loc.path} onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}>
+                <Link to={loc.path} onClick={menuLink} onMouseEnter={hoverTick} onFocus={hoverTick}>
                   <PixelIcon glyph={loc.glyph} size={20} />
                   {loc.shortLabel || loc.label}
                 </Link>
@@ -95,11 +131,11 @@ export default function Taskbar({
                 }}
               >
                 <PixelIcon glyph={RADIO.glyph} size={20} />
-                {RADIO.label} {RADIO.sublabel}
+                {RADIO.label} {RADIO.sublabel} (mini player)
               </button>
             </li>
             <li>
-              <Link to="/about" onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}>
+              <Link to="/about" onClick={menuLink} onMouseEnter={hoverTick} onFocus={hoverTick}>
                 <PixelIcon glyph="id" size={20} />
                 About this PC
               </Link>
@@ -112,6 +148,26 @@ export default function Taskbar({
               >
                 <PixelIcon glyph="floppy" size={20} />
                 {profile ? `Glitch profile — ${profile.name}` : "Log in as a Glitch"}
+              </button>
+            </li>
+            <li className="start-menu-sep" aria-hidden="true" />
+            <li className="start-menu-toggles">
+              <SoundToggle />
+            </li>
+            <li>
+              <button
+                type="button"
+                className="start-menu-jackout"
+                onClick={() => {
+                  windowClose();
+                  setStartOpen(false);
+                  onJackOut?.();
+                }}
+                onMouseEnter={hoverTick}
+                onFocus={hoverTick}
+              >
+                <PixelIcon glyph="portal" size={20} />
+                Jack out — back to startup
               </button>
             </li>
           </ul>
@@ -133,21 +189,46 @@ export default function Taskbar({
 
       <button
         type="button"
-        className={`task-btn${minimized ? "" : " is-active"}`}
-        onClick={() => { taskPress(); onToggleMinimize(); }} onMouseEnter={hoverTick} onFocus={hoverTick}
-        aria-pressed={!minimized}
-        title={minimized ? "Restore window" : "Minimize window"}
+        className={`task-btn${mainActive ? " is-active" : ""}${closed ? " is-closed" : ""}`}
+        onClick={() => {
+          taskPress();
+          if (closed) onOpenWindow?.();
+          else onToggleMinimize();
+        }}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          if (!closed) {
+            windowClose();
+            onCloseWindow?.();
+          }
+        }}
+        onMouseEnter={hoverTick}
+        onFocus={hoverTick}
+        aria-pressed={!closed && !minimized}
+        title={
+          closed
+            ? `Reopen ${current.shortLabel || current.label}`
+            : `${minimized ? "Restore" : "Minimize"} window — right-click to close`
+        }
       >
         <PixelIcon glyph={current.glyph} size={16} />
         <span className="task-btn-label">{current.shortLabel || current.label}</span>
+        {closed && <span className="task-btn-closed-tag" aria-hidden="true">closed</span>}
       </button>
 
       {radioOpen && (
         <button
           type="button"
-          className="task-btn is-active"
-          onClick={() => { taskPress(); onCloseRadio(); }} onMouseEnter={hoverTick} onFocus={hoverTick}
-          title="Close Velvet Rift Radio"
+          className={`task-btn${radioActive ? " is-active" : ""}`}
+          onClick={() => { taskPress(); onFocusRadio?.(); }}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            windowClose();
+            onCloseRadio();
+          }}
+          onMouseEnter={hoverTick}
+          onFocus={hoverTick}
+          title="Velvet Rift Radio — click to bring to front, right-click to close"
         >
           <PixelIcon glyph={RADIO.glyph} size={16} />
           <span className="task-btn-label">{RADIO.sublabel}</span>

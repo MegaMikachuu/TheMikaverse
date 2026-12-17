@@ -27,11 +27,155 @@
   padding: 18px 14px 8px;
 }
 
+/* Wallpaper sky behind the icons: dithered nebula washes,
+   a big pixel Moon XVIII, twinkling square stars, and a
+   low horizon silhouette. All CSS, no images. */
+.desktop-wallpaper {
+  position: absolute;
+  inset: -18px -14px auto -14px;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 38% at 18% 8%, rgba(123, 47, 247, 0.4), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 82% 22%, rgba(255, 79, 216, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 55% 88%, rgba(46, 230, 168, 0.14), transparent 65%),
+    linear-gradient(180deg, rgba(27, 6, 64, 0.35), transparent 55%);
+}
+
+/* 4px checkerboard dither over the nebula for that chunky
+   pixel-gradient feel. */
+.desktop-wallpaper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+  opacity: 0.5;
+}
+
+.wallpaper-moon {
+  position: absolute;
+  top: 5%;
+  right: 7%;
+  width: clamp(84px, 13vw, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 34%, #fffbe8 0 34%, transparent 35%),
+    radial-gradient(circle at 62% 58%, #e8dcb8 0 16%, transparent 17%),
+    radial-gradient(circle at 48% 72%, #e8dcb8 0 10%, transparent 11%),
+    radial-gradient(circle at 38% 36%, #fff6cf, #f2df9e 62%, #d9bc6a 100%);
+  box-shadow:
+    0 0 0 4px rgba(255, 246, 207, 0.14),
+    0 0 46px rgba(255, 217, 77, 0.45),
+    0 0 110px rgba(255, 217, 77, 0.22);
+  image-rendering: pixelated;
+}
+
+.wallpaper-moon-label {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 2px;
+  color: rgba(255, 233, 168, 0.75);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.wallpaper-twinkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  box-shadow:
+    0 -4px 0 rgba(255, 255, 255, 0.6),
+    0 4px 0 rgba(255, 255, 255, 0.6),
+    -4px 0 0 rgba(255, 255, 255, 0.6),
+    4px 0 0 rgba(255, 255, 255, 0.6);
+  animation: twinkle 2.6s steps(2, jump-none) infinite;
+}
+
+.wallpaper-twinkle.t1 { top: 12%; left: 22%; }
+.wallpaper-twinkle.t2 { top: 30%; left: 64%; animation-delay: 0.7s; background: var(--os-gold); }
+.wallpaper-twinkle.t3 { top: 8%; left: 48%; animation-delay: 1.3s; }
+.wallpaper-twinkle.t4 { top: 44%; left: 10%; animation-delay: 0.4s; background: var(--os-emerald); }
+.wallpaper-twinkle.t5 { top: 52%; left: 84%; animation-delay: 1.8s; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.wallpaper-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  background:
+    linear-gradient(180deg, transparent, rgba(6, 2, 18, 0.85)),
+    repeating-linear-gradient(90deg, rgba(18, 8, 31, 0.9) 0 34px, transparent 34px 52px);
+  clip-path: polygon(0 62%, 6% 48%, 12% 62%, 20% 38%, 28% 58%, 36% 44%, 45% 60%, 54% 34%, 63% 56%, 72% 42%, 80% 58%, 88% 40%, 95% 55%, 100% 46%, 100% 100%, 0 100%);
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-twinkle {
+    animation: none;
+  }
+}
+
+/* Icon groups + welcome widget layout */
+.desktop-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.desktop-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: min(430px, 100%);
+  flex: 1 1 430px;
+  max-width: 640px;
+}
+
+.desktop-group {
+  padding: 8px 8px 4px;
+  background: rgba(10, 5, 24, 0.42);
+  border: 2px solid rgba(205, 188, 240, 0.22);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+.desktop-group.is-hero {
+  display: flex;
+  gap: 6px;
+  background: rgba(42, 10, 74, 0.5);
+  border-color: rgba(255, 217, 77, 0.4);
+}
+
+.desktop-group-title {
+  margin: 0 0 4px 4px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 2px;
+  color: var(--os-emerald);
+  text-shadow: 1px 1px 0 #000;
+}
+
 .desktop-icons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 10px 6px;
-  max-width: 640px;
+  gap: 6px 4px;
 }
 
 .desktop-icon {
@@ -49,17 +193,8 @@
   text-align: center;
 }
 
-.desktop-icon:hover .desktop-icon-tile,
-.desktop-icon:focus-visible .desktop-icon-tile {
-  background: rgba(123, 47, 247, 0.45);
-  border-color: var(--os-gold);
-}
-
-.desktop-icon.is-open .desktop-icon-label {
-  background: var(--os-purple);
-}
-
 .desktop-icon-tile {
+  position: relative;
   display: grid;
   place-items: center;
   width: 52px;
@@ -70,16 +205,77 @@
   border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
     var(--os-panel-light);
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 90ms steps(2), background 90ms, border-color 90ms;
+}
+
+/* Hover lift + sparkle corners */
+.desktop-icon:hover .desktop-icon-tile,
+.desktop-icon:focus-visible .desktop-icon-tile {
+  background: rgba(123, 47, 247, 0.45);
+  border-color: var(--os-gold);
+  transform: translateY(-3px);
+  box-shadow: 3px 6px 0 rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 217, 77, 0.35);
+}
+
+.desktop-icon:hover .desktop-icon-tile::before,
+.desktop-icon:focus-visible .desktop-icon-tile::before,
+.desktop-icon:hover .desktop-icon-tile::after,
+.desktop-icon:focus-visible .desktop-icon-tile::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--os-gold);
+  box-shadow:
+    0 -4px 0 rgba(255, 217, 77, 0.7),
+    0 4px 0 rgba(255, 217, 77, 0.7),
+    -4px 0 0 rgba(255, 217, 77, 0.7),
+    4px 0 0 rgba(255, 217, 77, 0.7);
+}
+
+.desktop-icon:hover .desktop-icon-tile::before,
+.desktop-icon:focus-visible .desktop-icon-tile::before {
+  top: -8px;
+  right: -8px;
+}
+
+.desktop-icon:hover .desktop-icon-tile::after,
+.desktop-icon:focus-visible .desktop-icon-tile::after {
+  bottom: -8px;
+  left: -8px;
+  background: var(--os-pink);
+}
+
+.desktop-icon:active .desktop-icon-tile {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-icon-tile {
+    transition: none;
+  }
+  .desktop-icon:hover .desktop-icon-tile,
+  .desktop-icon:focus-visible .desktop-icon-tile {
+    transform: none;
+  }
+}
+
+.desktop-icon.is-open .desktop-icon-label {
+  background: var(--os-purple);
 }
 
 .desktop-icon-tile.is-radio {
   color: var(--os-emerald);
 }
 
+.desktop-icon-tile.is-map {
+  color: var(--os-pink);
+}
+
 /* Mikaverse.exe — the hero icon */
 .desktop-icon-tile.is-exe {
-  width: 60px;
-  height: 60px;
+  width: 66px;
+  height: 66px;
   color: var(--os-ink);
   background: linear-gradient(180deg, #ffe97a, var(--os-gold));
   border-color: #fff3b0 #8a6d00 #8a6d00 #fff3b0;
@@ -129,6 +325,161 @@
   font-size: 1.15rem;
   color: #e8dcff;
   text-shadow: 1px 1px 0 #000;
+}
+
+/* ---------- Welcome widget ---------- */
+
+.welcome-widget {
+  flex: 0 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: #f3ecff;
+  background: rgba(29, 15, 56, 0.88);
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.welcome-widget:hover,
+.welcome-widget:focus-visible {
+  background: rgba(42, 10, 74, 0.94);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 16px rgba(123, 47, 247, 0.4);
+}
+
+.welcome-widget-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.welcome-widget-sigil {
+  font-size: 1.5rem;
+  color: var(--os-gold);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.welcome-widget-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.66rem;
+  line-height: 1.7;
+  color: var(--os-gold);
+}
+
+.welcome-widget-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: "VT323", monospace;
+  font-size: 1.08rem;
+  color: #cdbcf0;
+}
+
+.welcome-widget-stats .is-onair {
+  color: var(--os-pink);
+}
+
+.welcome-widget-tip {
+  font-family: "VT323", monospace;
+  font-size: 1.08rem;
+  line-height: 1.35;
+  color: #e8dcff;
+  border-top: 2px solid rgba(205, 188, 240, 0.25);
+  padding-top: 7px;
+  min-height: 2.6em;
+}
+
+.welcome-widget-cta {
+  font-family: "VT323", monospace;
+  font-size: 0.98rem;
+  color: var(--os-emerald);
+}
+
+/* ---------- Desktop easter eggs ---------- */
+
+/* Double-click sparkle burst: 8 square sparks fly out in steps */
+.sparkle-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sparkle-burst i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--os-gold);
+  box-shadow:
+    0 -5px 0 rgba(255, 217, 77, 0.75),
+    0 5px 0 rgba(255, 217, 77, 0.75),
+    -5px 0 0 rgba(255, 217, 77, 0.75),
+    5px 0 0 rgba(255, 217, 77, 0.75);
+  animation: sparkle-fly 0.9s steps(7) forwards;
+}
+
+.sparkle-burst i:nth-child(1) { --dx: 0px; --dy: -44px; }
+.sparkle-burst i:nth-child(2) { --dx: 32px; --dy: -32px; background: var(--os-pink); }
+.sparkle-burst i:nth-child(3) { --dx: 44px; --dy: 0px; }
+.sparkle-burst i:nth-child(4) { --dx: 32px; --dy: 32px; background: var(--os-emerald); }
+.sparkle-burst i:nth-child(5) { --dx: 0px; --dy: 44px; }
+.sparkle-burst i:nth-child(6) { --dx: -32px; --dy: 32px; background: var(--os-pink); }
+.sparkle-burst i:nth-child(7) { --dx: -44px; --dy: 0px; }
+.sparkle-burst i:nth-child(8) { --dx: -32px; --dy: -32px; background: var(--os-emerald); }
+
+@keyframes sparkle-fly {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Chica's rare patrol across the bottom of the desktop */
+.chica-patrol {
+  position: absolute;
+  left: -70px;
+  bottom: 6px;
+  z-index: 2;
+  pointer-events: none;
+  animation: chica-trot 11s steps(60) forwards;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.4));
+}
+
+@keyframes chica-trot {
+  0% {
+    transform: translateX(0) translateY(0);
+  }
+  25% {
+    transform: translateX(28vw) translateY(-5px);
+  }
+  50% {
+    transform: translateX(52vw) translateY(0);
+  }
+  75% {
+    transform: translateX(78vw) translateY(-5px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 80px)) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle-burst i {
+    animation-duration: 0.01s;
+  }
+  .chica-patrol {
+    display: none;
+  }
 }
 
 /* ---------- Window stage + frame ---------- */
@@ -237,8 +588,9 @@
 }
 
 .window-btn {
-  width: 26px;
-  height: 24px;
+  position: relative;
+  width: 30px;
+  height: 26px;
   display: grid;
   place-items: center;
   font: inherit;
@@ -252,6 +604,17 @@
     var(--os-panel-light);
   cursor: pointer;
   padding: 0;
+  touch-action: manipulation;
+}
+
+/* Hit slop: a press a few px off the button (or drifting a few
+   px before release) still counts as pressing it. Without this,
+   natural pointer drift on a small button retargets the click
+   to the title bar and the button looks dead. */
+.window-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px -5px;
 }
 
 .window-btn:active {
@@ -662,6 +1025,20 @@
   background: #e2d4ff;
 }
 
+/* Closed window: button stays as the way back in */
+.task-btn.is-closed {
+  opacity: 0.75;
+  border-style: dashed;
+}
+
+.task-btn-closed-tag {
+  font-family: "VT323", monospace;
+  font-size: 0.85rem;
+  color: #6b5b95;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
 .task-btn-label {
   white-space: nowrap;
   overflow: hidden;
@@ -761,6 +1138,35 @@
   margin: 5px 6px;
   border-top: 2px solid var(--os-panel-dark);
   border-bottom: 2px solid var(--os-panel-light);
+}
+
+.start-menu-heading {
+  padding: 7px 10px 2px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 2px;
+  color: #0b6b4f;
+}
+
+.start-menu-toggles {
+  display: flex;
+  gap: 6px;
+  padding: 4px 10px;
+}
+
+.start-menu-toggles .sound-toggle {
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  background: var(--os-panel);
+  color: var(--os-ink);
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.start-menu-list button.start-menu-jackout {
+  font-weight: bold;
+  color: #7a1030;
 }
 
 .start-menu-list a.start-menu-exe {
@@ -1068,6 +1474,27 @@
 @media (max-width: 640px) {
   .desktop {
     padding: 12px 8px 4px;
+  }
+
+  .desktop-main {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .desktop-groups {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .welcome-widget {
+    flex: none;
+    width: 100%;
+  }
+
+  .wallpaper-moon {
+    top: 3%;
+    right: 4%;
+    opacity: 0.85;
   }
 
   .desktop-icons {

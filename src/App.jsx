@@ -108,7 +108,7 @@ function WelcomePanel({ onOpenRadio, onOpenProfile }) {
   );
 }
 
-function DesktopShell({ onOpenProfile }) {
+function DesktopShell({ onOpenProfile, onJackOut }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const current = locationForPath(pathname);
@@ -116,12 +116,24 @@ function DesktopShell({ onOpenProfile }) {
 
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
+  // Closed = the window is gone and the bare desktop shows.
+  // (Close used to navigate("/") — but the Spawn Point IS "/",
+  // so its X button navigated to itself and nothing happened.
+  // Now close really closes; any navigation or icon click
+  // brings the window back.)
+  const [closed, setClosed] = useState(false);
   const [radioOpen, setRadioOpen] = useState(false);
   // Window stacking: clicking a window brings it to front.
   const [zOrder, setZOrder] = useState({ main: 10, radio: 20 });
   const bringToFront = (which) =>
     setZOrder((z) => ({ ...z, [which]: Math.max(z.main, z.radio) + 1 }));
   const bodyRef = useRef(null);
+
+  const openWindow = useCallback(() => {
+    setClosed(false);
+    setMinimized(false);
+  }, []);
+  const closeWindow = useCallback(() => setClosed(true), []);
 
   // Fresh window state on every location change; scroll content back to top.
   // A window-open blip marks the new window (skipped on first paint,
@@ -130,6 +142,7 @@ function DesktopShell({ onOpenProfile }) {
   useEffect(() => {
     setMinimized(false);
     setMaximized(false);
+    setClosed(false);
     recordVisit(current.path);
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
     if (firstPathRef.current) {
@@ -140,21 +153,41 @@ function DesktopShell({ onOpenProfile }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
+  // Esc closes the topmost window (backup for the X button).
+  // Skips while typing, while the Start menu is open (it owns
+  // its own Esc), and while the profile overlay is up.
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== "Escape") return;
+      if (e.target.closest?.("input, textarea, select, .start-menu")) return;
+      if (document.querySelector(".profile-overlay")) return;
+      if (radioOpen && zOrder.radio > zOrder.main) {
+        setRadioOpen(false);
+      } else if (!closed) {
+        setClosed(true);
+      } else if (radioOpen) {
+        setRadioOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [radioOpen, closed, zOrder]);
+
   return (
     <div className="os">
       <Stars />
-      <Desktop />
+      <Desktop onOpenWindow={openWindow} onOpenProfile={onOpenProfile} />
 
       <div className="window-stage">
         <WindowFrame
           title={current.title}
           glyph={current.glyph}
-          onClose={() => navigate("/")}
+          onClose={closeWindow}
           onMinimize={() => setMinimized(true)}
           maximized={maximized}
           onToggleMax={() => setMaximized((v) => !v)}
           resetKey={pathname}
-          hidden={minimized}
+          hidden={minimized || closed}
           zIndex={zOrder.main}
           onFocus={() => bringToFront("main")}
         >
@@ -225,11 +258,18 @@ function DesktopShell({ onOpenProfile }) {
       <Taskbar
         current={current}
         minimized={minimized}
+        closed={closed}
         onToggleMinimize={() => setMinimized((v) => !v)}
+        onOpenWindow={openWindow}
+        onCloseWindow={closeWindow}
+        mainActive={!closed && !minimized && zOrder.main >= zOrder.radio}
         radioOpen={radioOpen}
+        radioActive={radioOpen && zOrder.radio > zOrder.main}
         onOpenRadio={() => setRadioOpen(true)}
+        onFocusRadio={() => bringToFront("radio")}
         onCloseRadio={() => setRadioOpen(false)}
         onOpenProfile={onOpenProfile}
+        onJackOut={onJackOut}
       />
     </div>
   );
@@ -241,12 +281,22 @@ function DesktopShell({ onOpenProfile }) {
 function AppInner() {
   const [soundToast, setSoundToast] = useState(false);
   const [startupDone, setStartupDone] = useState(false);
+  // "Jack out" (Start menu) re-runs the full startup sequence.
+  const [startupRun, setStartupRun] = useState(0);
   const [profileOpen, setProfileOpen] = useState(false);
+  const navigate = useNavigate();
   const { hasProfile } = useSave();
   const initialPathRef = useRef(
     typeof window !== "undefined" ? window.location.pathname : "/"
   );
-  const startupMode = initialPathRef.current === "/" ? "full" : "brief";
+  const startupMode =
+    startupRun > 0 || initialPathRef.current === "/" ? "full" : "brief";
+
+  const jackOut = useCallback(() => {
+    navigate("/");
+    setStartupRun((r) => r + 1);
+    setStartupDone(false);
+  }, [navigate]);
 
   const openProfile = useCallback(() => setProfileOpen(true), []);
   const closeProfile = useCallback(() => setProfileOpen(false), []);
@@ -302,11 +352,15 @@ function AppInner() {
     <>
       <Routes>
         <Route path="/world" element={<World onOpenProfile={openProfile} />} />
-        <Route path="*" element={<DesktopShell onOpenProfile={openProfile} />} />
+        <Route
+          path="*"
+          element={<DesktopShell onOpenProfile={openProfile} onJackOut={jackOut} />}
+        />
       </Routes>
 
       {!startupDone && (
         <StartupSequence
+          key={startupRun}
           mode={startupMode}
           onDone={() => setStartupDone(true)}
         />

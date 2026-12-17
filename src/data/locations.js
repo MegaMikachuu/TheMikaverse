@@ -401,6 +401,16 @@ export const GLITCH_SERPENT = {
   path: "/apps/glitch-serpent",
 };
 
+// The Check Out game desktop icon (its in-world door is the
+// "clock in" sign inside /check-out).
+export const CHECKOUT_GAME = {
+  label: "The Check Out",
+  sublabel: "Night Shift",
+  title: "C:\\Mikaverse\\Apps\\TheCheckOutGame.exe",
+  glyph: "store",
+  path: "/apps/the-check-out",
+};
+
 export function locationForPath(pathname) {
   return (
     LOCATIONS.find((loc) => loc.path === pathname) ||

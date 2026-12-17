@@ -288,6 +288,13 @@ export function discoveryChime() {
   );
 }
 
+// Desktop double-click sparkle burst: a quick rising twinkle.
+export function sparkle() {
+  [1568, 2093, 2637, 3136].forEach((f, i) =>
+    tone({ freq: f, type: "sine", dur: 0.16, vol: 0.06, delay: i * 0.045 })
+  );
+}
+
 export function bark() {
   // Two-tone synthesized woof, twice — Luna has reviewed you.
   [0, 0.16].forEach((d) => {
