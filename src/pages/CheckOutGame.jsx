@@ -34,6 +34,9 @@ import {
   doorBell,
   chaChing,
   paChime,
+  paAnnouncement,
+  checkoutMusic,
+  setCheckoutMusicStage,
   glitchZap,
   discoveryChime,
   freezerHum,
@@ -86,16 +89,17 @@ function freshRun() {
 function loadGameSave() {
   try {
     const raw = window.localStorage.getItem(GAME_SAVE_KEY);
-    if (!raw) return { run: null, endings: [], shifts: 0, bestXp: 0 };
+    if (!raw) return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true };
     const parsed = JSON.parse(raw);
     return {
       run: parsed.run && typeof parsed.run === "object" ? { ...freshRun(), ...parsed.run } : null,
       endings: Array.isArray(parsed.endings) ? parsed.endings.filter((e) => ENDINGS[e]) : [],
       shifts: Number.isFinite(parsed.shifts) ? parsed.shifts : 0,
       bestXp: Number.isFinite(parsed.bestXp) ? parsed.bestXp : 0,
+      musicOn: parsed.musicOn !== false,
     };
   } catch {
-    return { run: null, endings: [], shifts: 0, bestXp: 0 };
+    return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true };
   }
 }
 
@@ -242,6 +246,7 @@ export default function CheckOutGame() {
   const [openEmailId, setOpenEmailId] = useState(null);
   const [emailResponse, setEmailResponse] = useState(null);
   const [paText, setPaText] = useState(null);
+  const [paSpeaking, setPaSpeaking] = useState(false);
   const [task, setTask] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [showLog, setShowLog] = useState(false);
@@ -346,7 +351,16 @@ export default function CheckOutGame() {
       ];
       paIdxRef.current = (paIdxRef.current + 1) % pool.length;
       setPaText(pool[paIdxRef.current]);
-      playSound("paChime");
+      // Full PA moment: chime → ceiling-speaker murmur → click.
+      // The banner's speaker icon pulses while the voice speaks.
+      let ms = 4200;
+      try {
+        ms = paAnnouncement();
+      } catch {
+        playSound("paChime");
+      }
+      setPaSpeaking(true);
+      setTimeout(() => setPaSpeaking(false), ms);
     };
     const first = setTimeout(show, 10000);
     const loop = setInterval(show, 32000);
@@ -385,6 +399,35 @@ export default function CheckOutGame() {
     freezerHum.stop();
     return undefined;
   }, [screen, run?.nodeId]);
+
+  // Creepy music: a detuned music box over a sub drone that
+  // frays with sanity. Plays during the shift (play + email),
+  // stops at title/ending and on unmount. The ♪ toggle in
+  // the HUD is separate from the global mute and persists
+  // in the game save. Starts land after a click (New Shift /
+  // Continue), so autoplay rules are satisfied.
+  const musicOn = gameSave.musicOn !== false;
+  useEffect(() => {
+    if ((screen === "play" || screen === "email") && musicOn) {
+      try {
+        checkoutMusic.start();
+      } catch {
+        /* audio wakes on first gesture */
+      }
+    } else {
+      checkoutMusic.stop();
+    }
+  }, [screen, musicOn]);
+
+  useEffect(() => {
+    setCheckoutMusicStage(stageIdx);
+  }, [stageIdx]);
+
+  useEffect(() => () => checkoutMusic.stop(), []);
+
+  const toggleMusic = useCallback(() => {
+    setGameSave((g) => ({ ...g, musicOn: g.musicOn === false }));
+  }, []);
 
   const finishRun = useCallback(
     (id, finalRun) => {
@@ -840,6 +883,16 @@ export default function CheckOutGame() {
         <button type="button" className="cog-mini-btn" onClick={() => setShowLog((v) => !v)}>
           logbook ({run.log.length})
         </button>
+        <button
+          type="button"
+          className="cog-mini-btn"
+          onClick={toggleMusic}
+          aria-pressed={musicOn}
+          aria-label={musicOn ? "Turn the store music off" : "Turn the store music on"}
+          title={musicOn ? "store music: on" : "store music: off"}
+        >
+          {musicOn ? "♪ music" : "♪̸ music"}
+        </button>
         <button type="button" className="cog-mini-btn" onClick={() => setScreen("title")}>
           pause
         </button>
@@ -854,7 +907,9 @@ export default function CheckOutGame() {
 
           {paText && (
             <div className="cog-pa" role="status" aria-live="polite">
-              <span className="cog-pa-tag" aria-hidden="true">♪ PA</span>
+              <span className={`cog-pa-tag${paSpeaking ? " is-speaking" : ""}`} aria-hidden="true">
+                <span className="cog-pa-speaker">🔊</span> PA
+              </span>
               <p>
                 <span className="cog-pa-who">overhead, a voice nobody can place:</span> “{fill(paText)}”
               </p>
