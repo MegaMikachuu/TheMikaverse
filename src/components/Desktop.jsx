@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { LOCATIONS, RADIO, MAP, EXE } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
+import { iconBlip } from "../audio/sound.js";
 
 // The desktop itself: a grid of location icons over the starfield.
 // Single click opens the location window (double-click energy, single-click reality).
@@ -14,6 +15,7 @@ export default function Desktop({ onOpenRadio }) {
           to={EXE.path}
           state={{ boot: true }}
           className="desktop-icon"
+          onClick={iconBlip}
           aria-label="Run Mikaverse.exe — enter the world"
         >
           <span className="desktop-icon-tile is-exe">
@@ -25,7 +27,7 @@ export default function Desktop({ onOpenRadio }) {
           </span>
         </Link>
 
-        <Link to="/" className="desktop-icon" aria-label="Open the Mikaverse Map">
+        <Link to="/" className="desktop-icon" onClick={iconBlip} aria-label="Open the Mikaverse Map">
           <span className="desktop-icon-tile is-map">
             <PixelIcon glyph={MAP.glyph} />
           </span>
@@ -37,6 +39,7 @@ export default function Desktop({ onOpenRadio }) {
             key={loc.path}
             to={loc.path}
             className={`desktop-icon${pathname === loc.path ? " is-open" : ""}`}
+            onClick={iconBlip}
             aria-current={pathname === loc.path ? "page" : undefined}
           >
             <span className="desktop-icon-tile">
@@ -46,7 +49,7 @@ export default function Desktop({ onOpenRadio }) {
           </Link>
         ))}
 
-        <button type="button" className="desktop-icon" onClick={onOpenRadio}>
+        <button type="button" className="desktop-icon" onClick={() => { iconBlip(); onOpenRadio(); }}>
           <span className="desktop-icon-tile is-radio">
             <PixelIcon glyph={RADIO.glyph} />
           </span>

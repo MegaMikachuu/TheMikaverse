@@ -183,7 +183,7 @@ export const LOCATIONS = [
     glyph: "store",
     landmark: "store",
     blurb:
-      "The Check Out — a haunted, liminal corner store in the Hexchange District. Mikachu's favorite place she's built. Come in. Poke around. Stay a while. (Its deeper story is still loading.)",
+      "The Check Out — a supernatural convenience store in the Hexchange District that simply appeared one day. The store is alive; its manager has never been seen. You can find anything inside The Check Out. Everything has a price.",
     x: 30,
     y: 40,
     wx: 30,
@@ -444,8 +444,12 @@ export const HEXCHANGE = {
   name: "Hexchange District",
   status: "Official Canon",
   blurb:
-    "A shifting cobblestone shopping district with an emotional, supernatural atmosphere — tied to Threadlight's grief and the district's origin. Shops, unusual merchants, magical businesses, and strange discoveries.",
-  storyNote: "the district's full story is loading… Mikachu's still writing this one.",
+    "A supernatural shopping district tucked between dimensions — haunted shopping arcade meets dark academia meets retail therapy and supernatural nonsense. The district is alive in its own way: buildings shift, shops appear and disappear, objects have personalities. It isn't inherently evil. It's simply… off. There is a manager, but nobody has actually seen them.",
+  origin:
+    "Threadlight, the Seamwalker — a genderfluid astral tailor who once created garments for gods, nightmares, and celestial beings — fell in love with Velrix, a mysterious dream-thief. Threadlight wove a cloak from the threads of every possible future they had imagined together. Velrix disappeared with the cloak. Threadlight's grief split dimensions — and that split became the Hexchange District. Threadlight still exists somewhere within the district, sometimes appearing through mirrors, clothing, and mysterious occurrences. Velrix's whereabouts remain unknown.",
+  aesthetic:
+    "deep purple, black, antique gold, emerald, candlelight, velvet, old architecture, neon magical signage, vintage oddities, pixel-art fantasy",
+  storyNote: "Threadlight's full story and Velrix's whereabouts are open for expansion — Mikachu's still writing this one.",
   spots: [
     {
       id: "rift-cafe",
@@ -503,7 +507,29 @@ export const HEXCHANGE = {
       wx: 44,
       wy: 15,
       status: "Established Record",
-      blurb: "A Hexchange storefront. Story loading… Mikachu's still writing this one.",
+      blurb:
+        "A magical retail shop specializing in petty enchantments, emotional recovery, and supernatural beauty products.",
+      staff: [
+        {
+          name: "Petty LaBelle",
+          role: "Floating skull manager. Dramatic, hilarious, and perpetually correct.",
+        },
+        {
+          name: "Hexa / Intern #17",
+          role: "Accident-prone witch intern who constantly causes magical workplace incidents.",
+        },
+        {
+          name: "Snappy",
+          role: "Sentient cash register that reads customers' aura credit scores and gives unsolicited advice.",
+        },
+      ],
+      products: [
+        "Malice Mauve lipstick",
+        "Return to Sender hoodie",
+        "Crybaby Choker",
+        "$4.44 Receipt Spell Kit",
+        "Pentacle Press-On Nails",
+      ],
     },
     {
       id: "velvet-hexchange",
@@ -512,7 +538,7 @@ export const HEXCHANGE = {
       wx: 53,
       wy: 30,
       status: "Established Record",
-      blurb: "A Hexchange storefront. Story loading… Mikachu's still writing this one.",
+      blurb: "Elegant, mysterious, romantic supernatural fashion. Story loading… Mikachu's still writing this one.",
     },
     {
       id: "hex-and-dagger",
@@ -538,9 +564,65 @@ export const HEXCHANGE = {
 export const CHECKOUT = {
   name: "The Check Out",
   status: "Official Location · Hexchange District",
+  // Foundational lore (Mikachu's Check Out handoff, Dec 17, 2026):
+  // a supernatural convenience store that simply appeared one day.
+  // The store is alive and runs itself; its unseen manager is known
+  // only through overhead announcements. Not evil — strange,
+  // unpredictable, and not aligned with reality.
+  promise: "You can find anything inside The Check Out. Everything has a price.",
   intro:
-    "A haunted, liminal corner store. The bell over the door rings like it knows you. Mikachu built this place to get lost in — hours, days. Poke around, Glitch.",
-  note: "placeholder shell — the real layout, rules, staff, and inventory are Mikachu's to document.",
+    "Nobody knows where it came from. One day it simply appeared — no construction, no announcement, no explanation — operating as though it had always belonged. The store is alive. It runs itself. Somewhere overhead, a manager nobody has ever seen is watching the aisles. Stay a while, Glitch. It gets stranger the longer you stay.",
+  note: "layout, rules, staff, and inventory are Mikachu's to document — the store keeps its own counsel.",
+  // The unseen manager speaks only through the PA system.
+  // Announcement texts are placeholder flavor in Mikachu's voice —
+  // hers to expand. Per her lore they rotate strange / unsettling /
+  // nonsensical / unexpectedly useful, and grow more bizarre the
+  // longer a Glitch stays inside (see distortion stages).
+  announcements: [
+    { kind: "strange", text: "Attention, shoppers: Aisle 2 is longer than it was this morning. Management is aware. Management is unbothered." },
+    { kind: "useful", text: "Reminder: the freezer case is colder on the inside. Mind your fingers, and your reflections." },
+    { kind: "nonsensical", text: "Would the owner of a silver moon please report to the counter. Your moon is double-parked." },
+    { kind: "unsettling", text: "The store would like to thank you for staying. The store would like to thank you for staying. The store would like—" },
+    { kind: "useful", text: "If you cannot find what you came for, check the aisle you already checked. It changes its mind." },
+    { kind: "strange", text: "Today's special: everything. Everything has a price. The price is also a special." },
+    { kind: "nonsensical", text: "Please do not feed the security cameras. They are on a strict diet of almost-events." },
+    { kind: "unsettling", text: "Checkout is not guaranteed. But then again, neither is leaving the way you came in." },
+    { kind: "useful", text: "Lost Glitches may follow the sound of the door bell. It rings before you touch it. It knows." },
+    { kind: "strange", text: "Management has never been seen. Management has excellent posture. That is all." },
+  ],
+  // Reality distortion (her lore): the longer someone remains
+  // inside, the stranger things become — screens distort, displays
+  // show impossible information, aisles change, exits relocate.
+  // Stages are playful and never trap the Glitch: the Hexchange
+  // exit always works; only the "out to the world" door gets ideas.
+  distortion: {
+    stages: [
+      { at: 0, id: "calm", label: "the store is behaving. mostly." },
+      {
+        at: 45,
+        id: "stirring",
+        label: "the security screen is… doing something",
+        announcement: "Please disregard the security monitor. It is showing last Tuesday. Or next one.",
+      },
+      {
+        at: 90,
+        id: "warping",
+        label: "the aisles have opinions now",
+        announcement: "Aisle signage has been updated for your convenience. Your convenience was not consulted.",
+      },
+      {
+        at: 150,
+        id: "unstable",
+        label: "time and space are being casual about it",
+        announcement: "Exits may now deposit shoppers elsewhere in the Mikaverse. Management calls this a feature.",
+      },
+    ],
+    // At the "unstable" stage, the world exit routes somewhere
+    // completely different from where the Glitch entered.
+    exitRoutes: ["/grudge-library", "/shop", "/lore", "/miko", "/adhd", "/codex"],
+    registerDisplays: ["TOTAL: $∞.44", "CHANGE DUE: YESTERDAY", "TOTAL: 1 MEMORY", "THANK YOU FOR SHOPPING(?)"],
+    clockDisplays: ["25:61", "13:13", "∞:00", "NOW-ISH"],
+  },
   spots: [
     {
       id: "door-bell",
@@ -585,7 +667,7 @@ export const CHECKOUT = {
       x: 82,
       y: 42,
       heading: "the freezer case ✦",
-      body: "Something in here is frosted over from the inside. Story loading… Mikachu's still writing this one.",
+      body: "Something in here is frosted over from the inside, and the hum changes pitch when you lean closer. The store contains things that should not exist in an ordinary convenience store. Story loading… Mikachu's still writing what's actually in there.",
     },
     {
       id: "counter",
@@ -594,7 +676,7 @@ export const CHECKOUT = {
       x: 78,
       y: 72,
       heading: "the counter ✦",
-      body: "The register hums. Nobody's standing here. Probably. Story loading… Mikachu's still writing who works this counter.",
+      body: "The register hums. Nobody is standing here — the manager has never been seen; their presence is only ever the voice overhead. Reaching the checkout, the store reminds you, is not guaranteed. Story loading… Mikachu's still writing who (or what) rings you up.",
     },
     {
       id: "back-door",
@@ -603,7 +685,7 @@ export const CHECKOUT = {
       x: 12,
       y: 74,
       heading: "the back door ✦",
-      body: "Employees only? The sign is… unclear. Story loading… Mikachu's still writing what's back there.",
+      body: "Employees only? The sign is… unclear. Customers have left this store somewhere completely different from where they entered. Story loading… Mikachu's still writing what's back there.",
     },
     {
       id: "window",

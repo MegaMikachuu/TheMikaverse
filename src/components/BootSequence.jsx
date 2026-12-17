@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import DigitalRain from "./DigitalRain.jsx";
 import PortalsLogo from "./PortalsLogo.jsx";
 import { LOCATIONS } from "../data/locations.js";
+import { pcBeep, diskBlip, readyChime, modemHandshake } from "../audio/sound.js";
 import "./BootSequence.css";
 
 // Mikaverse.exe boot sequence: a retro BIOS loads Mikachu's mind,
@@ -14,6 +15,8 @@ const BOOT_LINES = [
   "allocating stars… OK",
   "tuning VRFM 112.9… signal found",
   "watering the Velvet Rift… OK",
+  "checking the locks on the Grudge Library… OK",
+  "waking the dachshund… OK",
   `loading locations… ${LOCATIONS.length + 1} found`,
   "Glitch detected: welcome",
 ];
@@ -38,6 +41,7 @@ export default function BootSequence({ onDone }) {
   }, [onDone]);
 
   const jackIn = useCallback(() => {
+    modemHandshake();
     if (reducedRef.current) {
       finish();
       return;
@@ -45,7 +49,12 @@ export default function BootSequence({ onDone }) {
     setPhase("rain");
   }, [finish]);
 
-  // Type out the BIOS lines.
+  // Retro PC beep as the BIOS wakes.
+  useEffect(() => {
+    pcBeep();
+  }, []);
+
+  // Type out the BIOS lines, disk chatter and all.
   useEffect(() => {
     if (phase !== "bios") return;
     if (reducedRef.current) {
@@ -54,10 +63,16 @@ export default function BootSequence({ onDone }) {
       return;
     }
     if (lineCount >= BOOT_LINES.length) {
-      const t = setTimeout(() => setReady(true), 250);
+      const t = setTimeout(() => {
+        setReady(true);
+        readyChime();
+      }, 250);
       return () => clearTimeout(t);
     }
-    const t = setTimeout(() => setLineCount((c) => c + 1), LINE_MS);
+    const t = setTimeout(() => {
+      diskBlip();
+      setLineCount((c) => c + 1);
+    }, LINE_MS);
     return () => clearTimeout(t);
   }, [phase, lineCount]);
 

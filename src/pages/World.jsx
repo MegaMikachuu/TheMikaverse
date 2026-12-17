@@ -5,6 +5,15 @@ import PixelIcon from "../components/PixelIcon.jsx";
 import WindowFrame from "../components/WindowFrame.jsx";
 import RadioWindow from "../components/RadioWindow.jsx";
 import BootSequence from "../components/BootSequence.jsx";
+import SoundToggle from "../components/SoundToggle.jsx";
+import {
+  hoverTick,
+  discoveryChime,
+  bark,
+  iconBlip,
+  uiClick,
+  ambience,
+} from "../audio/sound.js";
 import "./World.css";
 
 // ============================================================
@@ -364,6 +373,7 @@ export default function World() {
     (egg) => {
       setFound((prev) => {
         if (prev.has(egg.id)) return prev;
+        discoveryChime();
         const next = new Set(prev);
         next.add(egg.id);
         saveFound(next);
@@ -397,9 +407,21 @@ export default function World() {
   );
 
   const [verdictIndex, setVerdictIndex] = useState(0);
+  const [ambienceOn, setAmbienceOn] = useState(false);
+
+  const toggleAmbience = useCallback(() => {
+    setAmbienceOn((on) => {
+      if (on) ambience.stop();
+      else ambience.start();
+      return !on;
+    });
+  }, []);
+
+  useEffect(() => () => ambience.stop(), []);
 
   // Luna judges the Glitch. She can sense lies; the badge is real.
   const faceLuna = useCallback(() => {
+    bark();
     const verdict = LUNA.verdicts[verdictIndex % LUNA.verdicts.length];
     setVerdictIndex((v) => v + 1);
     discover({
@@ -488,10 +510,20 @@ export default function World() {
           <button
             type="button"
             className="world-hud-btn"
-            onClick={() => setBooting(true)}
+            onClick={() => { uiClick(); setBooting(true); }}
           >
             ↻ reboot
           </button>
+          <button
+            type="button"
+            className="world-hud-btn"
+            onClick={toggleAmbience}
+            aria-pressed={ambienceOn}
+            title="Toggle the soft starfield hum"
+          >
+            {ambienceOn ? "♪ hum: on" : "♪ hum: off"}
+          </button>
+          <SoundToggle className="is-hud" />
           <Link to="/" className="world-hud-btn is-exit">
             ← desktop
           </Link>
@@ -778,7 +810,8 @@ export default function World() {
                 className="landmark"
                 style={{ left: `${loc.wx}%`, top: `${loc.wy}%` }}
                 aria-label={`Open ${loc.label}`}
-                onMouseEnter={() => setReadout(loc)}
+                onClick={iconBlip}
+                onMouseEnter={() => { hoverTick(); setReadout(loc); }}
                 onMouseLeave={() => setReadout(null)}
                 onFocus={() => setReadout(loc)}
                 onBlur={() => setReadout(null)}
@@ -797,10 +830,11 @@ export default function World() {
               className="landmark is-radio"
               style={{ left: `${RADIO.wx}%`, top: `${RADIO.wy}%` }}
               aria-label={`Open ${RADIO.label} ${RADIO.sublabel}`}
-              onClick={() => setRadioOpen(true)}
-              onMouseEnter={() =>
-                setReadout({ label: `${RADIO.label} ${RADIO.sublabel}`, blurb: RADIO.blurb })
-              }
+              onClick={() => { iconBlip(); setRadioOpen(true); }}
+              onMouseEnter={() => {
+                hoverTick();
+                setReadout({ label: `${RADIO.label} ${RADIO.sublabel}`, blurb: RADIO.blurb });
+              }}
               onMouseLeave={() => setReadout(null)}
               onFocus={() =>
                 setReadout({ label: `${RADIO.label} ${RADIO.sublabel}`, blurb: RADIO.blurb })
@@ -823,12 +857,13 @@ export default function World() {
                 className={`world-character${found.has(character.id) ? " is-found" : ""}`}
                 style={{ left: `${character.wx}%`, top: `${character.wy}%` }}
                 onClick={() => meetCharacter(character)}
-                onMouseEnter={() =>
+                onMouseEnter={() => {
+                  hoverTick();
                   setReadout({
                     label: character.name,
                     blurb: character.aka,
-                  })
-                }
+                  });
+                }}
                 onMouseLeave={() => setReadout(null)}
                 onFocus={() =>
                   setReadout({
@@ -858,12 +893,13 @@ export default function World() {
               className={`world-luna${found.has(LUNA.id) ? " is-found" : ""}`}
               style={{ left: `${LUNA.wx}%`, top: `${LUNA.wy}%` }}
               onClick={faceLuna}
-              onMouseEnter={() =>
+              onMouseEnter={() => {
+                hoverTick();
                 setReadout({
                   label: "Luna",
                   blurb: "Detective Sho's dachshund mix. She has a badge. She is judging you.",
-                })
-              }
+                });
+              }}
               onMouseLeave={() => setReadout(null)}
               onFocus={() =>
                 setReadout({
@@ -885,16 +921,19 @@ export default function World() {
                 type="button"
                 className="district-spot"
                 style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
-                onClick={() =>
+                onClick={() => {
+                  uiClick();
                   setCard({
-                    title: `C:\\Mikaverse\\Hexchange\\${spot.name.replace(/[^A-Za-z]+/g, "")}.txt`,
+                    title: `C:\\Mikaverse\\Hexchange\\${spot.id}.txt`,
                     heading: `${spot.name} ✦`,
                     body: `${spot.blurb} (Hexchange District · ${spot.status})`,
-                  })
-                }
-                onMouseEnter={() =>
-                  setReadout({ label: spot.name, blurb: spot.blurb })
-                }
+                    spot,
+                  });
+                }}
+                onMouseEnter={() => {
+                  hoverTick();
+                  setReadout({ label: spot.name, blurb: spot.blurb });
+                }}
                 onMouseLeave={() => setReadout(null)}
                 onFocus={() =>
                   setReadout({ label: spot.name, blurb: spot.blurb })
@@ -954,6 +993,30 @@ export default function World() {
                   >
                     visit {card.character.homeLabel}
                   </Link>
+                </>
+              ) : card.spot ? (
+                <>
+                  <p className="world-card-body">{card.body}</p>
+                  {card.spot.staff && (
+                    <div className="world-card-staff">
+                      <p className="world-card-subhead">on staff</p>
+                      {card.spot.staff.map((member) => (
+                        <p key={member.name} className="world-card-line">
+                          <strong>{member.name}</strong> — {member.role}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                  {card.spot.products && (
+                    <div className="world-card-staff">
+                      <p className="world-card-subhead">on the shelves</p>
+                      {card.spot.products.map((product) => (
+                        <p key={product} className="world-card-line">
+                          ✦ {product}
+                        </p>
+                      ))}
+                    </div>
+                  )}
                 </>
               ) : (
                 <p className="world-card-body">{card.body}</p>

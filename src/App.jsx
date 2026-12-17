@@ -23,6 +23,7 @@ import RadioWindow from "./components/RadioWindow.jsx";
 import MikaverseMap from "./components/MikaverseMap.jsx";
 import { LOCATIONS, EXE, locationForPath } from "./data/locations.js";
 import PixelIcon from "./components/PixelIcon.jsx";
+import { unlockAudio, windowOpen, iconBlip, uiClick } from "./audio/sound.js";
 
 import "./App.css";
 
@@ -36,7 +37,7 @@ function StoryPanel({ current }) {
       </p>
       <p className="story-panel-blurb">{current.blurb}</p>
       {current.path !== "/" && (
-        <Link to="/" className="story-panel-maplink">
+        <Link to="/world" className="story-panel-maplink" onClick={uiClick}>
           ← back to the map
         </Link>
       )}
@@ -49,7 +50,7 @@ function WelcomePanel({ onOpenRadio }) {
   return (
     <div className="welcome-panel">
       <p className="welcome-panel-title">choose your location — choices matter here</p>
-      <Link to={EXE.path} state={{ boot: true }} className="welcome-exe">
+      <Link to={EXE.path} state={{ boot: true }} className="welcome-exe" onClick={iconBlip}>
         <PixelIcon glyph={EXE.glyph} size={26} />
         <span>
           {EXE.label}
@@ -58,7 +59,7 @@ function WelcomePanel({ onOpenRadio }) {
       </Link>
       <div className="welcome-grid">
         {LOCATIONS.filter((loc) => loc.path !== "/").map((loc) => (
-          <Link key={loc.path} to={loc.path} className="welcome-btn">
+          <Link key={loc.path} to={loc.path} className="welcome-btn" onClick={iconBlip}>
             <PixelIcon glyph={loc.glyph} size={20} />
             {loc.shortLabel || loc.label}
           </Link>
@@ -86,10 +87,18 @@ function DesktopShell() {
   const bodyRef = useRef(null);
 
   // Fresh window state on every location change; scroll content back to top.
+  // A window-open blip marks the new window (skipped on first paint,
+  // and silent until the first user gesture unlocks audio).
+  const firstPathRef = useRef(true);
   useEffect(() => {
     setMinimized(false);
     setMaximized(false);
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
+    if (firstPathRef.current) {
+      firstPathRef.current = false;
+    } else {
+      windowOpen();
+    }
   }, [pathname]);
 
   return (
@@ -171,6 +180,18 @@ function DesktopShell() {
 
 // The desktop is the beginning — Mikaverse.exe opens the world beyond it.
 export default function App() {
+  // Browsers require a user gesture before audio; unlock on the
+  // first pointer/key interaction anywhere in the app.
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
   return (
     <Routes>
       <Route path="/world" element={<World />} />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import WindowFrame from "./WindowFrame.jsx";
 import { RADIO } from "../data/locations.js";
+import { staticBurst, cassetteClick, radioLoop } from "../audio/sound.js";
 
 const NOW_PLAYING = [
   "static & stardust",
@@ -24,6 +25,22 @@ export default function RadioWindow({ onClose }) {
     );
     return () => clearInterval(id);
   }, [playing]);
+
+  // Tune in: static burst, then the lo-fi loop settles in.
+  // Closing the window (unmount) stops the signal.
+  useEffect(() => {
+    if (playing) {
+      staticBurst();
+      const t = setTimeout(() => radioLoop.start(), 450);
+      return () => {
+        clearTimeout(t);
+        radioLoop.stop();
+      };
+    }
+    radioLoop.stop();
+  }, [playing]);
+
+  useEffect(() => () => radioLoop.stop(), []);
 
   return (
     <div className="radio-dock">
@@ -79,6 +96,7 @@ export default function RadioWindow({ onClose }) {
               href={RADIO.kitUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={cassetteClick}
             >
               Get the Mixtape Kit
             </a>

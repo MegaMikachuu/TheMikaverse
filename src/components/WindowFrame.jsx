@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PixelIcon from "./PixelIcon.jsx";
+import { windowClose, uiClick } from "../audio/sound.js";
 
 // A retro window frame: gradient title bar, beveled borders, working
 // minimize / maximize / close buttons, and title-bar dragging on desktop.
@@ -74,7 +75,10 @@ export default function WindowFrame({
             <button
               type="button"
               className="window-btn"
-              onClick={onMinimize}
+              onClick={() => {
+                windowClose();
+                onMinimize();
+              }}
               aria-label="Minimize window"
             >
               _
@@ -84,7 +88,10 @@ export default function WindowFrame({
             <button
               type="button"
               className="window-btn"
-              onClick={onToggleMax}
+              onClick={() => {
+                uiClick();
+                onToggleMax();
+              }}
               aria-label={maximized ? "Restore window size" : "Maximize window"}
             >
               {maximized ? "❐" : "▢"}
@@ -93,7 +100,10 @@ export default function WindowFrame({
           <button
             type="button"
             className="window-btn is-close"
-            onClick={onClose}
+            onClick={() => {
+              windowClose();
+              onClose();
+            }}
             aria-label="Close window"
           >
             ×

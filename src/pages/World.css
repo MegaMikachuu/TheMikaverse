@@ -812,3 +812,17 @@
     transition: none;
   }
 }
+
+/* ---------- Phase 3: district card staff/products ---------- */
+
+.world-card-subhead {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.58rem;
+  line-height: 1.8;
+  color: var(--os-emerald);
+  margin: 12px 0 6px;
+}
+
+.world-card-staff .world-card-line strong {
+  color: var(--os-gold);
+}

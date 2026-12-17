@@ -75,6 +75,21 @@
   color: var(--os-emerald);
   margin: 0;
   text-shadow: 0 0 6px rgba(46, 230, 168, 0.45);
+  /* Long lines wrap inside the panel instead of clipping at the edge */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 560px) {
+  .boot-terminal {
+    padding: 20px 16px 24px;
+  }
+  .boot-line {
+    font-size: 1.15rem;
+  }
+  .boot-log {
+    min-height: 0;
+  }
 }
 
 .boot-line:last-child {

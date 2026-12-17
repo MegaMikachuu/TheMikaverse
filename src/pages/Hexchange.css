@@ -127,3 +127,50 @@
   font-size: 1.2rem;
   color: var(--os-gold);
 }
+
+/* ---------- Phase 3: origin + staff ---------- */
+
+.hex-aesthetic {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #cdbcf0;
+  margin: 4px 0 14px;
+}
+
+.hex-origin {
+  max-width: 640px;
+  margin: 0 auto 18px;
+  padding: 14px 18px;
+  text-align: left;
+  background: #1d0f38;
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+
+.hex-origin p {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: #f3ecff;
+  margin: 0 0 10px;
+}
+
+.hex-subhead {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.58rem;
+  line-height: 1.8;
+  color: var(--os-emerald);
+  margin: 12px 0 6px;
+}
+
+.hex-staff-line {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #e8dcff;
+  margin: 0 0 6px;
+}
+
+.hex-staff-line strong {
+  color: var(--os-gold);
+}

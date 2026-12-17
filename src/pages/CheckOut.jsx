@@ -1,20 +1,38 @@
-import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import PixelIcon from "../components/PixelIcon.jsx";
 import WindowFrame from "../components/WindowFrame.jsx";
-import { CHECKOUT } from "../data/locations.js";
+import { CHECKOUT, LOCATIONS } from "../data/locations.js";
+import {
+  doorBell,
+  chaChing,
+  paChime,
+  freezerThunk,
+  glitchZap,
+  uiClick,
+  freezerHum,
+} from "../audio/sound.js";
 import "./CheckOut.css";
 
 // ============================================================
-// THE CHECK OUT — a haunted, liminal corner store in the
+// THE CHECK OUT — a supernatural convenience store in the
 // Hexchange District. Mikachu's favorite place she's built:
 // "a game I made with a crazy ass backstory... I can spend
 // hours and days in there and I want other ppl to too."
 //
-// This is the explorable shell: aisles, freezer, counter,
-// back door — all poke-able. Discoveries are placeholders
-// clearly marked as hers to write; her real layout, rules,
-// staff, and inventory drop into CHECKOUT in locations.js.
+// Foundational lore (her Check Out handoff): the store simply
+// appeared one day; it is alive and runs itself; its unseen
+// manager is known only through overhead announcements; the
+// longer a Glitch stays inside, the stranger things become.
+// "You can find anything inside The Check Out. Everything
+// has a price."
+//
+// Phase 3 wires that lore in: door bell, freezer hum, register,
+// PA announcements from the unseen manager, and a playful
+// reality-distortion escalation (sign flicker, security-screen
+// glitch, aisle label swap, impossible displays, wandering
+// exits). Layout/rules/staff/inventory remain hers to document
+// in CHECKOUT data (locations.js).
 // ============================================================
 
 const FOUND_KEY = "mikaverse-checkout-discoveries";
@@ -35,6 +53,13 @@ function saveFound(set) {
     /* private mode — discoveries just won't persist */
   }
 }
+
+const SPOT_SOUNDS = {
+  "door-bell": doorBell,
+  freezer: freezerThunk,
+  counter: chaChing,
+  "back-door": glitchZap,
+};
 
 // Pixel shelf rows for the aisles (placeholder stock).
 function ShelfRows({ seed }) {
@@ -62,10 +87,105 @@ function ShelfRows({ seed }) {
 }
 
 export default function CheckOut() {
+  const navigate = useNavigate();
   const [found, setFound] = useState(loadFound);
   const [card, setCard] = useState(null);
+  const [announcement, setAnnouncement] = useState(null);
+  const [stage, setStage] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const [aisleSwapped, setAisleSwapped] = useState(false);
+  const [registerDisplay, setRegisterDisplay] = useState("TOTAL: $0.00");
+  const [clockDisplay, setClockDisplay] = useState("OPEN");
+  const announceIndex = useRef(0);
+  const reducedMotion = useRef(
+    typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+
+  const stages = CHECKOUT.distortion.stages;
+
+  const announce = useCallback((text) => {
+    paChime();
+    setAnnouncement(text);
+  }, []);
+
+  // The bell rings a half-second before you touch the door.
+  // The freezer hums the whole time you're inside.
+  useEffect(() => {
+    const bell = setTimeout(doorBell, 350);
+    freezerHum.start();
+    return () => {
+      clearTimeout(bell);
+      freezerHum.stop();
+    };
+  }, []);
+
+  // Time inside drives the distortion (her lore: the longer
+  // someone remains, the stranger things become).
+  useEffect(() => {
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    let next = 0;
+    stages.forEach((st, i) => {
+      if (seconds >= st.at) next = i;
+    });
+    if (next !== stage) {
+      setStage(next);
+      const st = stages[next];
+      if (st.announcement) announce(st.announcement);
+      if (st.id === "warping") {
+        setAisleSwapped(true);
+        setRegisterDisplay(
+          CHECKOUT.distortion.registerDisplays[
+            Math.floor(Math.random() * CHECKOUT.distortion.registerDisplays.length)
+          ]
+        );
+        setClockDisplay(
+          CHECKOUT.distortion.clockDisplays[
+            Math.floor(Math.random() * CHECKOUT.distortion.clockDisplays.length)
+          ]
+        );
+        if (!reducedMotion.current) glitchZap();
+      }
+      if (st.id === "stirring" && !reducedMotion.current) glitchZap();
+    }
+  }, [seconds, stage, stages, announce]);
+
+  // The unseen manager, on the PA: first announcement soon after
+  // entry, then rotating. Announcements grow more bizarre as the
+  // distortion deepens (later list entries lean stranger).
+  useEffect(() => {
+    const first = setTimeout(() => {
+      const a = CHECKOUT.announcements[announceIndex.current % CHECKOUT.announcements.length];
+      announceIndex.current += 1;
+      announce(a.text);
+    }, 12000);
+    const rotate = setInterval(() => {
+      const pool = CHECKOUT.announcements;
+      const offset = stage >= 2 ? Math.floor(pool.length / 2) : 0;
+      const a = pool[(announceIndex.current + offset) % pool.length];
+      announceIndex.current += 1;
+      announce(a.text);
+    }, 34000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(rotate);
+    };
+  }, [announce, stage]);
+
+  // Announcements dismiss themselves; the manager never waits.
+  useEffect(() => {
+    if (!announcement) return;
+    const t = setTimeout(() => setAnnouncement(null), 9000);
+    return () => clearTimeout(t);
+  }, [announcement]);
 
   const poke = useCallback((spot) => {
+    const sfx = SPOT_SOUNDS[spot.id] || uiClick;
+    sfx();
     setFound((prev) => {
       if (prev.has(spot.id)) return prev;
       const next = new Set(prev);
@@ -76,7 +196,7 @@ export default function CheckOut() {
           setCard({
             title: "C:\\Mikaverse\\TheCheckOut\\Receipt.txt",
             heading: "you poked everything in the store ✦",
-            body: "The register prints a receipt nobody asked for. Mikachu is still writing what it says. Come back when the store grows, Glitch.",
+            body: "The register prints a receipt nobody asked for. Everything has a price — yours reads: one (1) story, still loading. Come back when the store grows, Glitch.",
           });
         }, 400);
       }
@@ -89,8 +209,34 @@ export default function CheckOut() {
     });
   }, []);
 
+  // At the unstable stage the world door gets ideas: it may
+  // deposit the Glitch somewhere completely different. The
+  // Hexchange exit below always behaves. Never trapped.
+  const unstable = stages[stage]?.id === "unstable";
+  function leaveToWorld() {
+    uiClick();
+    if (unstable) {
+      const routes = CHECKOUT.distortion.exitRoutes;
+      const dest = routes[Math.floor(Math.random() * routes.length)];
+      const destLabel =
+        LOCATIONS.find((l) => l.path === dest)?.shortLabel ||
+        LOCATIONS.find((l) => l.path === dest)?.label ||
+        "somewhere else";
+      setCard({
+        title: "C:\\Mikaverse\\TheCheckOut\\Exit.txt",
+        heading: "the door had other plans ✦",
+        body: `You push out into the night and arrive at ${destLabel} — not where you entered. The store does that sometimes. (The Hexchange exit still behaves, if you'd rather walk.)`,
+        exitTo: dest,
+      });
+      return;
+    }
+    navigate("/world");
+  }
+
+  const stageClass = `is-stage-${stages[stage]?.id || "calm"}`;
+
   return (
-    <div className="CheckOut">
+    <div className={`CheckOut ${stageClass}`}>
       <div className="checkout-sign" aria-hidden="true">
         <span className="checkout-sign-text">THE CHECK OUT</span>
         <span className="checkout-sign-open">open (probably)</span>
@@ -99,7 +245,28 @@ export default function CheckOut() {
       <p className="checkout-status">
         ✦ {CHECKOUT.status} · discoveries {found.size}/{CHECKOUT.spots.length}
       </p>
+      <p className="checkout-promise">{CHECKOUT.promise}</p>
       <p className="checkout-intro">{CHECKOUT.intro}</p>
+
+      {announcement && (
+        <div className="checkout-pa" role="status" aria-live="polite">
+          <span className="checkout-pa-tag" aria-hidden="true">
+            ♪ PA
+          </span>
+          <p>
+            <span className="checkout-pa-who">overhead, a voice nobody can place:</span>{" "}
+            “{announcement}”
+          </p>
+          <button
+            type="button"
+            className="checkout-pa-dismiss"
+            onClick={() => setAnnouncement(null)}
+            aria-label="Dismiss announcement"
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       <div
         className="checkout-scene"
@@ -130,6 +297,34 @@ export default function CheckOut() {
           {/* door + bell */}
           <rect x="360" y="46" width="80" height="110" fill="#0c1614" stroke="#2ee6a8" strokeWidth="3" />
           <circle cx="400" cy="40" r="7" fill="#ffd94d" />
+          {/* security monitor — distorts as the store stirs */}
+          <g className="checkout-monitor">
+            <rect x="636" y="44" width="120" height="82" fill="#0a1210" stroke="#3a4a4a" strokeWidth="3" />
+            <rect x="644" y="52" width="104" height="58" fill="#123a2e" />
+            <g className="checkout-monitor-feed">
+              <rect x="652" y="60" width="40" height="30" fill="#2ee6a8" opacity="0.35" />
+              <rect x="700" y="66" width="34" height="24" fill="#ffd94d" opacity="0.3" />
+              <circle cx="672" cy="96" r="5" fill="#eafff6" opacity="0.6" />
+            </g>
+            <text x="648" y="122" fill="#9ff5dd" fontSize="11" fontFamily="monospace">
+              CAM 01
+            </text>
+          </g>
+          {/* wall clock — shows impossible info when warping */}
+          <g>
+            <circle cx="150" cy="78" r="26" fill="#0c1614" stroke="#ffd94d" strokeWidth="3" />
+            <text
+              x="150"
+              y="84"
+              textAnchor="middle"
+              fill="#ffd94d"
+              fontSize="13"
+              fontFamily="monospace"
+              className="checkout-clock-text"
+            >
+              {clockDisplay}
+            </text>
+          </g>
           {/* aisles */}
           <g transform="translate(60,150)">
             <rect x="-6" y="-8" width="112" height="108" fill="#101d1b" stroke="#3a4a4a" strokeWidth="2" />
@@ -175,32 +370,48 @@ export default function CheckOut() {
           </g>
         </svg>
 
-        {CHECKOUT.spots.map((spot) => (
-          <button
-            key={spot.id}
-            type="button"
-            className={`checkout-spot${found.has(spot.id) ? " is-found" : ""}`}
-            style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-            onClick={() => poke(spot)}
-            aria-label={`Poke around: ${spot.label}`}
-          >
-            <span className="checkout-spot-badge" aria-hidden="true">
-              <PixelIcon glyph={spot.glyph} size={22} />
-            </span>
-            <span className="checkout-spot-name">{spot.label}</span>
-          </button>
-        ))}
+        <p className="checkout-register-display" aria-hidden="true">
+          {registerDisplay}
+        </p>
+
+        {CHECKOUT.spots.map((spot) => {
+          const label =
+            aisleSwapped && spot.id === "aisle-2"
+              ? "Aisle 3?"
+              : aisleSwapped && spot.id === "aisle-3"
+                ? "Aisle 2?"
+                : spot.label;
+          return (
+            <button
+              key={spot.id}
+              type="button"
+              className={`checkout-spot${found.has(spot.id) ? " is-found" : ""}`}
+              style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+              onClick={() => poke(spot)}
+              aria-label={`Poke around: ${spot.label}`}
+            >
+              <span className="checkout-spot-badge" aria-hidden="true">
+                <PixelIcon glyph={spot.glyph} size={22} />
+              </span>
+              <span className="checkout-spot-name">{label}</span>
+            </button>
+          );
+        })}
       </div>
 
+      <p className="checkout-distortion" role="status">
+        {stages[stage]?.label}
+        {stage > 0 ? ` · inside for ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` : ""}
+      </p>
       <p className="checkout-note">{CHECKOUT.note}</p>
 
       <div className="checkout-exits">
-        <Link to="/hexchange" className="retro-btn">
+        <Link to="/hexchange" className="retro-btn" onClick={uiClick}>
           ← back to Hexchange District
         </Link>
-        <Link to="/world" state={{ boot: true }} className="retro-btn is-gold">
-          ✦ out to the world
-        </Link>
+        <button type="button" className="retro-btn is-gold" onClick={leaveToWorld}>
+          ✦ out to the world{unstable ? " (probably)" : ""}
+        </button>
       </div>
 
       {card && (
@@ -214,14 +425,25 @@ export default function CheckOut() {
             <div className="checkout-card">
               <p className="checkout-card-heading">{card.heading}</p>
               <p className="checkout-card-body">{card.body}</p>
-              <button
-                type="button"
-                className="retro-btn is-gold"
-                onClick={() => setCard(null)}
-                autoFocus
-              >
-                keep poking around
-              </button>
+              {card.exitTo ? (
+                <button
+                  type="button"
+                  className="retro-btn is-gold"
+                  onClick={() => navigate(card.exitTo)}
+                  autoFocus
+                >
+                  step out anyway
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="retro-btn is-gold"
+                  onClick={() => setCard(null)}
+                  autoFocus
+                >
+                  keep poking around
+                </button>
+              )}
             </div>
           </WindowFrame>
         </div>

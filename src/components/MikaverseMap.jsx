@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { hoverTick, iconBlip } from "../audio/sound.js";
 import { LOCATIONS, RADIO } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 
@@ -84,6 +85,9 @@ export default function MikaverseMap({ onOpenRadio }) {
           key={loc.path}
           to={loc.path}
           className="map-marker"
+          onClick={iconBlip}
+          onMouseEnter={hoverTick}
+          onFocus={hoverTick}
           style={{ left: `${loc.x}%`, top: `${loc.y}%` }}
           aria-label={`Open ${loc.label}`}
         >
@@ -98,7 +102,9 @@ export default function MikaverseMap({ onOpenRadio }) {
         type="button"
         className="map-marker is-radio"
         style={{ left: `${RADIO.x}%`, top: `${RADIO.y}%` }}
-        onClick={onOpenRadio}
+        onClick={() => { iconBlip(); onOpenRadio(); }}
+        onMouseEnter={hoverTick}
+        onFocus={hoverTick}
         aria-label={`Open ${RADIO.label} ${RADIO.sublabel}`}
       >
         <span className="map-marker-pin">

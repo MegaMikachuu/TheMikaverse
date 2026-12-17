@@ -210,3 +210,166 @@
     animation: none !important;
   }
 }
+
+/* ---------- Phase 3: promise, PA announcements, distortion ---------- */
+
+.checkout-promise {
+  font-family: "VT323", monospace;
+  font-size: 1.35rem;
+  color: var(--os-gold);
+  margin: 2px 0 10px;
+  text-shadow: 0 0 10px rgba(255, 217, 77, 0.35);
+}
+
+/* The unseen manager, overhead */
+.checkout-pa {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 10px 36px 10px 14px;
+  text-align: left;
+  background: #0c1614;
+  border: 2px solid #2ee6a8;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 0 18px rgba(46, 230, 168, 0.25);
+  animation: pa-in 0.25s ease both;
+}
+
+@keyframes pa-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.checkout-pa-tag {
+  display: inline-block;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.58rem;
+  color: #0c1614;
+  background: #2ee6a8;
+  padding: 3px 6px;
+  margin-bottom: 6px;
+}
+
+.checkout-pa p {
+  margin: 0;
+  font-family: "VT323", monospace;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: #eafff6;
+}
+
+.checkout-pa-who {
+  color: #9ff5dd;
+}
+
+.checkout-pa-dismiss {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  font: inherit;
+  font-weight: bold;
+  color: #0c1614;
+  background: #9ff5dd;
+  border: 2px solid;
+  border-color: #eafff6 #0e5c46 #0e5c46 #eafff6;
+  cursor: pointer;
+  padding: 0;
+}
+
+.checkout-distortion {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #9ff5dd;
+  margin: 12px 0 2px;
+}
+
+/* Register display — starts showing impossible info when warping */
+.checkout-register-display {
+  position: absolute;
+  right: 6%;
+  bottom: 31%;
+  z-index: 3;
+  margin: 0;
+  padding: 2px 8px;
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  color: #2ee6a8;
+  background: rgba(6, 14, 12, 0.85);
+  border: 1px solid #2ee6a8;
+  pointer-events: none;
+}
+
+/* Distortion escalation (her lore): the longer inside, the stranger. */
+.CheckOut.is-stage-stirring .checkout-sign,
+.CheckOut.is-stage-warping .checkout-sign,
+.CheckOut.is-stage-unstable .checkout-sign {
+  animation-duration: 1.1s;
+}
+
+.CheckOut.is-stage-warping .checkout-flicker,
+.CheckOut.is-stage-unstable .checkout-flicker {
+  animation-duration: 1.6s;
+}
+
+@keyframes monitor-glitch {
+  0%,
+  86%,
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  88% {
+    transform: translateX(-3px);
+    opacity: 0.4;
+  }
+  90% {
+    transform: translateX(3px);
+    opacity: 0.8;
+  }
+  92% {
+    transform: translateX(-1px);
+    opacity: 0.55;
+  }
+  94% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.CheckOut.is-stage-stirring .checkout-monitor-feed,
+.CheckOut.is-stage-warping .checkout-monitor-feed,
+.CheckOut.is-stage-unstable .checkout-monitor-feed {
+  animation: monitor-glitch 2.4s steps(1) infinite;
+}
+
+.CheckOut.is-stage-warping .checkout-clock-text,
+.CheckOut.is-stage-unstable .checkout-clock-text {
+  fill: #ff4fd8;
+}
+
+.CheckOut.is-stage-unstable .checkout-scene {
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45), 0 0 30px rgba(255, 79, 216, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-pa {
+    animation: none;
+  }
+  .CheckOut .checkout-monitor-feed {
+    animation: none !important;
+  }
+  .CheckOut.is-stage-stirring .checkout-sign,
+  .CheckOut.is-stage-warping .checkout-sign,
+  .CheckOut.is-stage-unstable .checkout-sign,
+  .CheckOut.is-stage-warping .checkout-flicker,
+  .CheckOut.is-stage-unstable .checkout-flicker {
+    animation: none !important;
+  }
+}

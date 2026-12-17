@@ -15,6 +15,13 @@ export default function Hexchange() {
       <h1>Hexchange District</h1>
       <p className="hex-status">✦ {HEXCHANGE.status} ✦</p>
       <p className="hex-blurb">{HEXCHANGE.blurb}</p>
+      <p className="hex-aesthetic">{HEXCHANGE.aesthetic}</p>
+
+      <div className="hex-origin">
+        <h2 className="hex-heading">the origin — Threadlight, the Seamwalker</h2>
+        <p>{HEXCHANGE.origin}</p>
+        <p className="hex-note">{HEXCHANGE.storyNote}</p>
+      </div>
 
       <div className="hex-flagships">
         <Link to={checkout.path} className="hex-flagship is-checkout">
@@ -55,11 +62,30 @@ export default function Hexchange() {
             </h3>
             <p className="hex-card-status">{spot.status}</p>
             <p>{spot.blurb}</p>
+            {spot.staff && (
+              <div className="hex-staff">
+                <p className="hex-subhead">on staff</p>
+                {spot.staff.map((member) => (
+                  <p key={member.name} className="hex-staff-line">
+                    <strong>{member.name}</strong> — {member.role}
+                  </p>
+                ))}
+              </div>
+            )}
+            {spot.products && (
+              <div className="hex-staff">
+                <p className="hex-subhead">on the shelves</p>
+                {spot.products.map((product) => (
+                  <p key={product} className="hex-staff-line">
+                    ✦ {product}
+                  </p>
+                ))}
+              </div>
+            )}
           </article>
         ))}
       </div>
 
-      <p className="hex-note">{HEXCHANGE.storyNote}</p>
       <Link to="/world" state={{ boot: true }} className="hex-world-link">
         ✦ walk the cobblestones in the world
       </Link>
