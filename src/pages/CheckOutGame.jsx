@@ -1,0 +1,957 @@
+// ============================================================
+// THE CHECK OUT — the night shift game (Phase 6 rebuild).
+// Mikachu's visual novel, rebuilt clean inside the Mikaverse:
+// her V.2 loop (title → exterior → Don's rules → aisle hub →
+// nodes + encounters → stats → hub) merged with her lore
+// (living store, unseen manager PA, distortion, prices) and
+// the sketchy break-room inbox V.2 lost.
+//
+// Story lives in src/data/checkoutGame.js — this file is the
+// engine. Progress saves on-device; endings + discoveries
+// also fold into the Mikaverse profile save (Phase 4).
+// ============================================================
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  NODES,
+  ENCOUNTERS,
+  TASKS,
+  EMAILS,
+  ENDINGS,
+  ENDING_ORDER,
+  ITEMS,
+  MIKACHU_POOL,
+  GAME_META,
+  sanityStage,
+  levelFor,
+  tierFor,
+  alignLabel,
+} from "../data/checkoutGame.js";
+import { CHECKOUT } from "../data/locations.js";
+import GameScene from "../components/game/GameScenes.jsx";
+import { useSave } from "../save/SaveContext.jsx";
+import {
+  doorBell,
+  chaChing,
+  paChime,
+  glitchZap,
+  discoveryChime,
+  freezerHum,
+  dialBlip,
+} from "../audio/sound.js";
+import "./CheckOutGame.css";
+
+const GAME_SAVE_KEY = "mikaverse-checkout-game-v1";
+const DAWN_AT = 480; // 06:00 — eight hours after 22:00
+const DAWN_SOON_AT = 420; // 05:00
+
+const SPEAKERS = {
+  narrator: "",
+  mikachu: "Mikachu ✦",
+  don: "Don Esteban",
+  rosa: "Rosa",
+  nurse: "The Nurse",
+  products: "The Products",
+  collector: "The Collector",
+  shadow: "The Shadow Entity",
+  watcher: "The Watcher",
+  voice: "The Voice",
+};
+
+const ICONS = { heart: "♥", skull: "💀", lock: "🔒", sparkle: "✦", plain: "▸" };
+const GLITCH_CHARS = "▓▒░#@$%&*+=<>~^";
+
+function freshRun() {
+  return {
+    nodeId: "exterior",
+    lineIdx: 0,
+    xp: 0,
+    sanity: 100,
+    align: 0,
+    items: [],
+    flags: {},
+    clock: 0,
+    log: [],
+    readEmails: [],
+    repliedEmails: {},
+    tasksSeen: [],
+    encSeen: [],
+    pendingGoto: null,
+    lastWasEncounter: false,
+    maxDistortion: 0,
+    startedAt: Date.now(),
+  };
+}
+
+function loadGameSave() {
+  try {
+    const raw = window.localStorage.getItem(GAME_SAVE_KEY);
+    if (!raw) return { run: null, endings: [], shifts: 0, bestXp: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      run: parsed.run && typeof parsed.run === "object" ? { ...freshRun(), ...parsed.run } : null,
+      endings: Array.isArray(parsed.endings) ? parsed.endings.filter((e) => ENDINGS[e]) : [],
+      shifts: Number.isFinite(parsed.shifts) ? parsed.shifts : 0,
+      bestXp: Number.isFinite(parsed.bestXp) ? parsed.bestXp : 0,
+    };
+  } catch {
+    return { run: null, endings: [], shifts: 0, bestXp: 0 };
+  }
+}
+
+function clockLabel(elapsed, glitchy) {
+  if (glitchy) {
+    const pool = CHECKOUT.distortion.clockDisplays;
+    return pool[Math.floor(elapsed / 7) % pool.length];
+  }
+  const total = 22 * 60 + elapsed;
+  const h = Math.floor(total / 60) % 24;
+  const m = total % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+// Sanity corruption: the worse it gets, the worse the text
+// behaves. Deterministic per line so it doesn't shimmer.
+function corruptText(text, stageIdx, reducedMotion) {
+  const stage = reducedMotion ? Math.min(stageIdx, 2) : stageIdx;
+  if (stage <= 0) return text;
+  const seed = hashCode(text);
+  let out = text;
+  if (stage === 1) {
+    const words = out.split(" ");
+    if (words.length > 6) {
+      const i = seed % words.length;
+      words.splice(i, 0, words[i]);
+      out = words.join(" ");
+    }
+    return out;
+  }
+  const rate = stage === 2 ? 0.05 : stage === 3 ? 0.1 : 0.17;
+  out = out
+    .split("")
+    .map((ch, i) => {
+      if (ch === " " || ch === "\n") return ch;
+      const roll = ((seed + i * 7919) % 100) / 100;
+      return roll < rate ? GLITCH_CHARS[(seed + i) % GLITCH_CHARS.length] : ch;
+    })
+    .join("");
+  if (stage >= 3) {
+    const words = out.split(" ");
+    if (words.length > 8) {
+      const i = seed % words.length;
+      words.splice(i, 0, words[i]);
+      out = words.join(" ");
+    }
+  }
+  return out;
+}
+
+function meetsRequires(req, run, level) {
+  if (!req) return true;
+  if (req.item && !run.items.includes(req.item)) return false;
+  if (req.flag && !run.flags[req.flag]) return false;
+  if (req.notFlag && run.flags[req.notFlag]) return false;
+  if (req.level && level < req.level) return false;
+  if (req.ability === "shadowSight" && level < 3) return false;
+  if (req.ability === "bloodlightVision" && level < 5) return false;
+  if (req.flagGte && (run.flags[req.flagGte[0]] || 0) < req.flagGte[1]) return false;
+  if (req.clockAfter && run.clock < req.clockAfter) return false;
+  if (req.sanityBelow && run.sanity >= req.sanityBelow) return false;
+  if (req.alignGte !== undefined && run.align < req.alignGte) return false;
+  if (req.alignLte !== undefined && run.align > req.alignLte) return false;
+  return true;
+}
+
+function applyEffects(run, effects) {
+  if (!effects) return run;
+  const next = { ...run, flags: { ...run.flags }, items: [...run.items], log: [...run.log] };
+  if (effects.xp) next.xp = Math.max(0, next.xp + effects.xp);
+  if (effects.sanity) next.sanity = Math.max(0, Math.min(100, next.sanity + effects.sanity));
+  if (effects.align) next.align = Math.max(-12, Math.min(12, next.align + effects.align));
+  if (effects.minutes) next.clock = next.clock + effects.minutes;
+  if (effects.item && !next.items.includes(effects.item)) next.items.push(effects.item);
+  if (effects.removeItem) next.items = next.items.filter((i) => i !== effects.removeItem);
+  if (effects.flags) {
+    Object.entries(effects.flags).forEach(([k, v]) => {
+      if (typeof v === "string" && v.startsWith("+")) {
+        next.flags[k] = (next.flags[k] || 0) + Number(v.slice(1) || 0);
+      } else {
+        next.flags[k] = v;
+      }
+    });
+  }
+  if (effects.log) {
+    const id = `log-${hashCode(effects.log)}-${next.clock}`;
+    if (!next.log.some((e) => e.id === id)) {
+      next.log.push({ id, text: effects.log, at: clockLabel(next.clock, false) });
+    }
+  }
+  return next;
+}
+
+function playSound(name) {
+  try {
+    if (name === "doorBell") doorBell();
+    else if (name === "chaChing") chaChing();
+    else if (name === "paChime") paChime();
+    else if (name === "glitchZap") glitchZap();
+    else if (name === "discoveryChime") discoveryChime();
+    else if (name === "dialBlip") dialBlip();
+  } catch {
+    /* audio unlocks on first gesture; silence is fine */
+  }
+}
+
+export default function CheckOutGame() {
+  const { profile, recordCheckoutDiscovery, recordCheckoutVisit, recordCheckoutStage } = useSave();
+  const glitchName = profile?.name || "Glitch";
+  const [reducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+
+  const [gameSave, setGameSave] = useState(loadGameSave);
+  const [screen, setScreen] = useState("title"); // title | play | email | ending | gallery
+  const [run, setRun] = useState(() => gameSave.run);
+  const [endingId, setEndingId] = useState(null);
+  const [openEmailId, setOpenEmailId] = useState(null);
+  const [emailResponse, setEmailResponse] = useState(null);
+  const [paText, setPaText] = useState(null);
+  const [task, setTask] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const [showLog, setShowLog] = useState(false);
+  const [clockTick, setClockTick] = useState(0);
+  const paIdxRef = useRef(0);
+  const taskTimerRef = useRef(null);
+  const visitedRef = useRef(false);
+  const knownMailRef = useRef(new Set());
+
+  const fill = useCallback(
+    (text) => String(text || "").replaceAll("{name}", glitchName),
+    [glitchName]
+  );
+
+  const toast = useCallback((text) => {
+    const id = `${Date.now()}-${Math.random()}`;
+    setToasts((t) => [...t.slice(-3), { id, text }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
+  }, []);
+
+  // Persist game save (run + endings) on every change.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(gameSave));
+    } catch {
+      /* private mode */
+    }
+  }, [gameSave]);
+
+  useEffect(() => {
+    if (run) setGameSave((g) => ({ ...g, run, bestXp: Math.max(g.bestXp, run.xp) }));
+  }, [run]);
+
+  useEffect(() => {
+    if (!visitedRef.current) {
+      visitedRef.current = true;
+      recordCheckoutVisit();
+      recordCheckoutDiscovery("game:clocked-in");
+    }
+  }, [recordCheckoutVisit, recordCheckoutDiscovery]);
+
+  const level = run ? levelFor(run.xp) : 1;
+  const tier = tierFor(level);
+  const stage = run ? sanityStage(run.sanity) : sanityStage(100);
+  const stageIdx = run ? 4 - ["stable", "unsettled", "fractured", "distorted", "shattered"].indexOf(stage.id) : 0;
+  const distortion = stageIdx; // 0 calm … 4 shattered
+
+  const node = useMemo(() => {
+    if (!run) return null;
+    const base = NODES[run.nodeId] || ENCOUNTERS.find((e) => e.id === run.nodeId) || NODES.hub;
+    if (base.hub && run.nodeId === "hub") {
+      const pool = MIKACHU_POOL[stage.id] || MIKACHU_POOL.stable;
+      const line = pool[Math.floor(run.clock / 30) % pool.length];
+      return { ...base, lines: [...base.lines, { who: "mikachu", text: line }] };
+    }
+    return base;
+  }, [run, stage.id]);
+
+  const unlockedEmails = useMemo(() => {
+    if (!run) return [];
+    return EMAILS.filter((e) => meetsRequires(e.unlock, run, level));
+  }, [run, level]);
+
+  const unreadCount = unlockedEmails.filter((e) => run && !run.readEmails.includes(e.id)).length;
+
+  // New-mail toast when an email unlocks mid-run.
+  useEffect(() => {
+    if (!run || screen !== "play") return;
+    unlockedEmails.forEach((e) => {
+      if (!knownMailRef.current.has(e.id)) {
+        knownMailRef.current.add(e.id);
+        if (run.clock > 0) {
+          toast(`✉ new mail — ${fill(e.from)}: “${fill(e.subject)}”`);
+          playSound("paChime");
+        }
+      }
+    });
+  }, [unlockedEmails, run, screen, fill, toast]);
+
+  // In-game clock: 1 game-minute every 3 real seconds.
+  useEffect(() => {
+    if (screen !== "play" && screen !== "email") return;
+    const t = setInterval(() => {
+      setClockTick((n) => n + 1);
+      setRun((r) => (r ? { ...r, clock: r.clock + 1 } : r));
+    }, 3000);
+    return () => clearInterval(t);
+  }, [screen]);
+
+  // PA announcements: first at ~10s, then every ~30s. The
+  // unseen manager grows more bizarre as sanity frays.
+  useEffect(() => {
+    if (screen !== "play") return;
+    const show = () => {
+      const stageAnnouncements = CHECKOUT.distortion.stages
+        .slice(1, Math.min(distortion, 3) + 1)
+        .map((s) => s.announcement)
+        .filter(Boolean);
+      const pool = [
+        ...CHECKOUT.announcements.map((a) => a.text),
+        ...stageAnnouncements,
+      ];
+      paIdxRef.current = (paIdxRef.current + 1) % pool.length;
+      setPaText(pool[paIdxRef.current]);
+      playSound("paChime");
+    };
+    const first = setTimeout(show, 10000);
+    const loop = setInterval(show, 32000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(loop);
+    };
+  }, [screen, distortion]);
+
+  // Shift Tasks: first at ~40s, then every ~80s. Accept works.
+  useEffect(() => {
+    if (screen !== "play") return;
+    const offer = () => {
+      setRun((r) => {
+        if (!r) return r;
+        const unseen = TASKS.filter((t) => !r.tasksSeen.includes(t.id));
+        const pick = unseen.length ? unseen[Math.floor(Math.random() * unseen.length)] : TASKS[Math.floor(Math.random() * TASKS.length)];
+        setTask(pick);
+        return { ...r, tasksSeen: [...new Set([...r.tasksSeen, pick.id])] };
+      });
+    };
+    taskTimerRef.current = setTimeout(offer, 40000);
+    const loop = setInterval(offer, 80000);
+    return () => {
+      clearTimeout(taskTimerRef.current);
+      clearInterval(loop);
+    };
+  }, [screen]);
+
+  // Freezer hum while in the freezer.
+  useEffect(() => {
+    if (screen === "play" && run?.nodeId === "freezer") {
+      freezerHum.start();
+      return () => freezerHum.stop();
+    }
+    freezerHum.stop();
+    return undefined;
+  }, [screen, run?.nodeId]);
+
+  const finishRun = useCallback(
+    (id, finalRun) => {
+      setEndingId(id);
+      setScreen("ending");
+      setTask(null);
+      setPaText(null);
+      setGameSave((g) => ({
+        ...g,
+        run: null,
+        endings: [...new Set([...g.endings, id])],
+        bestXp: Math.max(g.bestXp, finalRun?.xp || 0),
+      }));
+      recordCheckoutDiscovery(`game:ending-${id}`);
+      if (finalRun) recordCheckoutStage(finalRun.maxDistortion, stage.id, Math.floor((Date.now() - finalRun.startedAt) / 1000));
+    },
+    [recordCheckoutDiscovery, recordCheckoutStage, stage.id]
+  );
+
+  // Dawn + sanity-zero endings watch the run state.
+  useEffect(() => {
+    if (!run || screen !== "play") return;
+    if (run.sanity <= 0) finishRun("store", run);
+    else if (run.clock >= DAWN_AT) finishRun("dawn", run);
+  }, [run, screen, finishRun]);
+
+  const goTo = useCallback(
+    (target, currentRun) => {
+      let next = { ...currentRun };
+      if (target === "@hub") target = "hub";
+      if (target === "@email") {
+        setRun(next);
+        setScreen("email");
+        setOpenEmailId(null);
+        setEmailResponse(null);
+        playSound("dialBlip");
+        return;
+      }
+      if (target === "@gum" || target === "@gumCoin") {
+        const good = target === "@gumCoin" ? true : Math.random() < 0.5;
+        if (target === "@gumCoin") {
+          next = applyEffects(next, { removeItem: "strange-coin", xp: 5 });
+        }
+        next.nodeId = good ? "gum_good" : "gum_bad";
+        next.lineIdx = 0;
+        setRun(next);
+        return;
+      }
+      if (target.startsWith("@ending:")) {
+        finishRun(target.slice("@ending:".length), next);
+        return;
+      }
+      if (target === "@return") {
+        target = next.pendingGoto || "hub";
+        next.pendingGoto = null;
+        next.lastWasEncounter = true;
+      } else {
+        // Random encounter roll when leaving a hub node.
+        const fromNode = NODES[currentRun.nodeId];
+        const isEncounterTarget = ENCOUNTERS.some((e) => e.id === target);
+        if (fromNode?.hub && !isEncounterTarget && !currentRun.lastWasEncounter && target !== "hub") {
+          const chance = 0.13 + (100 - currentRun.sanity) / 500 + (currentRun.clock >= 120 ? 0.05 : 0);
+          if (Math.random() < chance) {
+            const pool = ENCOUNTERS.filter((e) => !currentRun.encSeen.slice(-2).includes(e.id));
+            const enc = pool[Math.floor(Math.random() * pool.length)] || ENCOUNTERS[0];
+            next.pendingGoto = target;
+            next.encSeen = [...currentRun.encSeen, enc.id];
+            next.nodeId = enc.id;
+            next.lineIdx = 0;
+            next.lastWasEncounter = true;
+            playSound("glitchZap");
+            setRun(next);
+            return;
+          }
+        }
+        next.lastWasEncounter = false;
+      }
+      next.nodeId = target;
+      next.lineIdx = 0;
+      setRun(next);
+    },
+    [finishRun]
+  );
+
+  const choose = useCallback(
+    (choice) => {
+      if (!run) return;
+      let next = applyEffects(run, choice.effects);
+      if (choice.once) next = applyEffects(next, { flags: { [`chose:${choice.id}`]: true } });
+      next.maxDistortion = Math.max(next.maxDistortion, distortion);
+      if (choice.effects?.sound) playSound(choice.effects.sound);
+      if (choice.effects?.xp) toast(`+${choice.effects.xp} XP`);
+      if (choice.effects?.item) {
+        toast(`got: ${ITEMS[choice.effects.item]?.label || choice.effects.item}`);
+        playSound("discoveryChime");
+      }
+      if (choice.effects?.sanity) {
+        toast(choice.effects.sanity > 0 ? `sanity +${choice.effects.sanity}` : `sanity ${choice.effects.sanity}`);
+      }
+      const lvlAfter = levelFor(next.xp);
+      if (lvlAfter > level) {
+        toast(`LEVEL ${lvlAfter} — ${tierFor(lvlAfter)} tier${lvlAfter === 3 ? " · Shadow Sight unlocked" : lvlAfter === 5 ? " · Bloodlight Vision unlocked" : ""}`);
+        playSound("discoveryChime");
+      }
+      if (next.sanity <= 0) {
+        finishRun("store", next);
+        return;
+      }
+      if (next.clock >= DAWN_AT && !String(choice.goto).startsWith("@ending:")) {
+        finishRun("dawn", next);
+        return;
+      }
+      goTo(choice.goto, next);
+    },
+    [run, distortion, level, toast, finishRun, goTo]
+  );
+
+  const startShift = useCallback(() => {
+    const fresh = freshRun();
+    knownMailRef.current = new Set();
+    setRun(fresh);
+    setGameSave((g) => ({ ...g, run: fresh, shifts: g.shifts + 1 }));
+    setScreen("play");
+    setEndingId(null);
+    setTask(null);
+    setPaText(null);
+    playSound("doorBell");
+  }, []);
+
+  const continueShift = useCallback(() => {
+    if (!gameSave.run) return;
+    setRun(gameSave.run);
+    setScreen("play");
+    playSound("dialBlip");
+  }, [gameSave.run]);
+
+  const resolveTask = useCallback(
+    (accepted) => {
+      if (!task || !run) return;
+      const effects = accepted ? task.accept : task.ignore;
+      const next = applyEffects(run, { ...effects, minutes: accepted ? 10 : 2 });
+      if (accepted) {
+        toast(`shift task done +${task.accept.xp || 0} XP`);
+        playSound("chaChing");
+      }
+      setTask(null);
+      if (next.sanity <= 0) finishRun("store", next);
+      else setRun(next);
+    },
+    [task, run, toast, finishRun]
+  );
+
+  const openEmail = useCallback(
+    (email) => {
+      setOpenEmailId(email.id);
+      setEmailResponse(null);
+      if (run && !run.readEmails.includes(email.id)) {
+        const next = applyEffects(
+          { ...run, readEmails: [...run.readEmails, email.id] },
+          email.onRead
+        );
+        if (next.sanity <= 0) finishRun("store", next);
+        else setRun(next);
+      }
+    },
+    [run, finishRun]
+  );
+
+  const replyEmail = useCallback(
+    (email, reply) => {
+      if (!run) return;
+      let next = applyEffects(
+        { ...run, repliedEmails: { ...run.repliedEmails, [email.id]: reply.id } },
+        reply.effects
+      );
+      if (reply.effects?.xp) toast(`+${reply.effects.xp} XP`);
+      if (next.sanity <= 0) {
+        finishRun("store", next);
+        return;
+      }
+      if (reply.goto) {
+        setScreen("play");
+        goTo(reply.goto, { ...next, lastWasEncounter: true });
+        return;
+      }
+      setRun(next);
+      setEmailResponse(fill(reply.response));
+    },
+    [run, toast, finishRun, goTo, fill]
+  );
+
+  const useItem = useCallback(
+    (itemId) => {
+      if (!run) return;
+      const item = ITEMS[itemId];
+      if (!item?.usable) return;
+      const next = applyEffects(run, { ...item.useEffects, removeItem: itemId });
+      toast(`used: ${item.label}`);
+      setRun(next);
+    },
+    [run, toast]
+  );
+
+  const visibleChoices = useMemo(() => {
+    if (!node || !run) return [];
+    return node.choices
+      .filter((c) => !(c.once && run.flags[`chose:${c.id}`]))
+      .map((c) => ({ ...c, locked: !meetsRequires(c.requires, run, level) }))
+      .filter((c) => !c.locked || c.showLocked);
+  }, [node, run, level]);
+
+  const linesShown = node ? node.lines.slice(0, run.lineIdx + 1) : [];
+  const allLinesShown = node ? run.lineIdx >= node.lines.length - 1 : false;
+  const clockGlitchy = distortion >= 3 && clockTick % 3 === 0;
+
+  // ------------------------------------------------ title
+  if (screen === "title") {
+    return (
+      <div className="cog cog-title-screen">
+        <div className="cog-title-sign" aria-hidden="true">
+          <span className="cog-title-neon">THE CHECK OUT</span>
+          <span className="cog-title-open">open (probably)</span>
+        </div>
+        <p className="cog-tagline">{GAME_META.tagline}</p>
+        <p className="cog-promise">{GAME_META.promise}</p>
+        <p className="cog-title-sub">
+          {GAME_META.subtitle} · a night shift visual novel · rebuilt from Mikachu's V.2
+        </p>
+        <div className="cog-title-actions">
+          <button type="button" className="cog-btn is-gold" onClick={startShift}>
+            ▶ New Shift
+          </button>
+          {gameSave.run && (
+            <button type="button" className="cog-btn" onClick={continueShift}>
+              Continue Shift — {clockLabel(gameSave.run.clock, false)}, Lv.{levelFor(gameSave.run.xp)}
+            </button>
+          )}
+          <button type="button" className="cog-btn" onClick={() => setScreen("gallery")}>
+            Endings ({gameSave.endings.length}/{ENDING_ORDER.length})
+          </button>
+        </div>
+        <div className="cog-howto">
+          <p className="cog-howto-head">how to work this shift</p>
+          {GAME_META.howTo.map((line, i) => (
+            <p key={i}>{fill(line)}</p>
+          ))}
+          <p className="cog-howto-note">
+            {profile
+              ? `clocking in as ${profile.sigil} ${profile.name} — your progress saves on this device.`
+              : "tip: set your Glitch name on the desktop and the store will use it. It already knows it, but manners matter."}
+          </p>
+        </div>
+        <div className="cog-title-links">
+          <Link to="/check-out" className="cog-link">← back to The Check Out</Link>
+          <Link to="/world" className="cog-link">← back to the map</Link>
+        </div>
+        {gameSave.shifts > 0 && (
+          <p className="cog-title-stats">
+            shifts worked: {gameSave.shifts} · best XP: {gameSave.bestXp}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  // ------------------------------------------------ gallery
+  if (screen === "gallery") {
+    return (
+      <div className="cog">
+        <h2 className="cog-heading">Endings Gallery</h2>
+        <p className="cog-sub">Dawn is earned, not sold. {gameSave.endings.length} of {ENDING_ORDER.length} endings found.</p>
+        <div className="cog-endings-grid">
+          {ENDING_ORDER.map((id) => {
+            const found = gameSave.endings.includes(id);
+            return (
+              <div key={id} className={`cog-ending-card${found ? " is-found" : ""}`}>
+                <p className="cog-ending-glyph" aria-hidden="true">{found ? ENDINGS[id].glyph : "?"}</p>
+                <p className="cog-ending-name">{found ? ENDINGS[id].title : "ENDING — ???"}</p>
+                <p className="cog-ending-hint">
+                  {found
+                    ? ENDINGS[id].lines[0].slice(0, 110) + "…"
+                    : id === "dawn"
+                      ? "Survive until 06:00."
+                      : id === "rosa"
+                        ? "Somebody else deserves a sunrise too."
+                        : id === "ritual-light"
+                          ? "Chalk, salt, and a kind heart."
+                          : id === "ritual-shadow"
+                            ? "Chalk, salt, and the pen."
+                            : "Let the hum win."}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+        <button type="button" className="cog-btn" onClick={() => setScreen("title")}>
+          ← back
+        </button>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------ ending
+  if (screen === "ending" && endingId) {
+    const ending = ENDINGS[endingId];
+    const finalRun = run || gameSave.run;
+    const variants = (ending.variants || []).filter((v) =>
+      finalRun ? meetsRequires(v.when, finalRun, levelFor(finalRun.xp)) : false
+    );
+    return (
+      <div className="cog cog-ending-screen">
+        <p className="cog-ending-big-glyph" aria-hidden="true">{ending.glyph}</p>
+        <h2 className="cog-heading">{ending.title}</h2>
+        {ending.lines.map((line, i) => (
+          <p key={i} className="cog-ending-line">{fill(line)}</p>
+        ))}
+        {variants.map((v, i) => (
+          <p key={i} className="cog-ending-line is-variant">{fill(v.text)}</p>
+        ))}
+        {finalRun && (
+          <div className="cog-final-stats">
+            <span>XP {finalRun.xp}</span>
+            <span>Lv.{levelFor(finalRun.xp)} · {tierFor(levelFor(finalRun.xp))}</span>
+            <span>{alignLabel(finalRun.align)}</span>
+            <span>sanity {sanityStage(finalRun.sanity).label}</span>
+            <span>clocked out {clockLabel(finalRun.clock, false)}</span>
+            <span>mail read {finalRun.readEmails.length}/{EMAILS.length}</span>
+          </div>
+        )}
+        <div className="cog-title-actions">
+          <button type="button" className="cog-btn is-gold" onClick={startShift}>
+            ▶ New Shift
+          </button>
+          <button type="button" className="cog-btn" onClick={() => setScreen("gallery")}>
+            Endings ({gameSave.endings.length}/{ENDING_ORDER.length})
+          </button>
+          <Link to="/check-out" className="cog-btn">Back to The Check Out</Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!run || !node) return null;
+
+  // ------------------------------------------------ email
+  if (screen === "email") {
+    const openEmail = EMAILS.find((e) => e.id === openEmailId);
+    return (
+      <div className="cog">
+        <div className="cog-mail-head">
+          <p className="cog-chip">CORNER PROVISIONS EMPLOYEE MAIL</p>
+          <p className="cog-mail-sub">
+            terminal: BREAK-ROOM-01 · {unreadCount} unread · this mailbox is monitored by the building
+          </p>
+        </div>
+        {!openEmail && (
+          <div className="cog-mail-list">
+            {unlockedEmails.length === 0 && (
+              <p className="cog-mail-empty">No mail yet. The store is composing itself.</p>
+            )}
+            {unlockedEmails.map((e) => {
+              const unread = !run.readEmails.includes(e.id);
+              const replied = Boolean(run.repliedEmails[e.id]);
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  className={`cog-mail-row${unread ? " is-unread" : ""}`}
+                  onClick={() => openEmail(e)}
+                >
+                  <span className="cog-mail-dot" aria-hidden="true">{unread ? "✉" : "✉︎"}</span>
+                  <span className="cog-mail-meta">
+                    <strong>{fill(e.from)}</strong>
+                    <span>{fill(e.subject)}</span>
+                  </span>
+                  <span className="cog-mail-date">{e.date}{replied ? " · replied" : ""}</span>
+                </button>
+              );
+            })}
+            <p className="cog-mail-note">
+              More mail arrives as the night deepens. Some of it is from 1987. Some of it is from you.
+            </p>
+          </div>
+        )}
+        {openEmail && (
+          <div className="cog-mail-open">
+            <p className="cog-mail-from">From: {fill(openEmail.from)}</p>
+            <p className="cog-mail-subject">{fill(openEmail.subject)}</p>
+            <p className="cog-mail-date-line">{openEmail.date}</p>
+            {openEmail.body.map((para, i) => (
+              <p key={i} className="cog-mail-body">{fill(para)}</p>
+            ))}
+            {emailResponse ? (
+              <div className="cog-mail-response">
+                <p>{emailResponse}</p>
+                <button type="button" className="cog-btn" onClick={() => { setOpenEmailId(null); setEmailResponse(null); }}>
+                  ← inbox
+                </button>
+              </div>
+            ) : run.repliedEmails[openEmail.id] ? (
+              <div className="cog-mail-response">
+                <p>Replied. The building has noted your reply. The building notes everything.</p>
+                <button type="button" className="cog-btn" onClick={() => setOpenEmailId(null)}>
+                  ← inbox
+                </button>
+              </div>
+            ) : (
+              <div className="cog-choices">
+                {openEmail.replies.map((r) => (
+                  <button key={r.id} type="button" className="cog-choice" onClick={() => replyEmail(openEmail, r)}>
+                    <span aria-hidden="true">{ICONS[r.icon] || ICONS.plain}</span> {fill(r.label)}
+                  </button>
+                ))}
+                <button type="button" className="cog-choice is-quiet" onClick={() => setOpenEmailId(null)}>
+                  ← inbox
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        <div className="cog-mail-foot">
+          <button type="button" className="cog-btn" onClick={() => setScreen("play")}>
+            ← back to the break room
+          </button>
+          <span className="cog-clock-inline">{clockLabel(run.clock, clockGlitchy)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------ play
+  const xpToNext = level * 60 - run.xp;
+  return (
+    <div className={`cog cog-play stage-${stage.id}`}>
+      <div className="cog-topbar">
+        <span className="cog-chip">{node.chip}</span>
+        <span className={`cog-clock${clockGlitchy ? " is-glitching" : ""}`} aria-label="in-game clock">
+          {clockLabel(run.clock, clockGlitchy)}
+        </span>
+        <span className="cog-topbar-stats">
+          Lv.{level} {tier} · {alignLabel(run.align)}
+        </span>
+        <button type="button" className="cog-mini-btn" onClick={() => setShowLog((v) => !v)}>
+          logbook ({run.log.length})
+        </button>
+        <button type="button" className="cog-mini-btn" onClick={() => setScreen("title")}>
+          pause
+        </button>
+      </div>
+
+      <div className="cog-layout">
+        <div className="cog-main">
+          <div className="cog-scene-wrap">
+            <GameScene scene={node.scene} sprite={node.sprite} distortion={distortion} reducedMotion={reducedMotion} />
+            <span className="cog-scene-chip">{node.chip}</span>
+          </div>
+
+          {paText && (
+            <div className="cog-pa" role="status" aria-live="polite">
+              <span className="cog-pa-tag" aria-hidden="true">♪ PA</span>
+              <p>
+                <span className="cog-pa-who">overhead, a voice nobody can place:</span> “{fill(paText)}”
+              </p>
+              <button type="button" className="cog-pa-dismiss" onClick={() => setPaText(null)} aria-label="Dismiss announcement">
+                ×
+              </button>
+            </div>
+          )}
+
+          <div className="cog-dialogue" aria-live="polite">
+            {linesShown.map((line, i) => (
+              <div key={i} className={`cog-line who-${line.who}`}>
+                {SPEAKERS[line.who] && <p className="cog-speaker">{SPEAKERS[line.who]}</p>}
+                <p className="cog-line-text">
+                  {corruptText(fill(line.text), distortion, reducedMotion)}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {!allLinesShown ? (
+            <button
+              type="button"
+              className="cog-btn is-gold cog-continue"
+              onClick={() => setRun((r) => ({ ...r, lineIdx: r.lineIdx + 1 }))}
+            >
+              Continue ▸
+            </button>
+          ) : (
+            <div className="cog-choices">
+              {visibleChoices.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`cog-choice icon-${c.icon}${c.locked ? " is-locked" : ""}`}
+                  disabled={c.locked}
+                  onClick={() => choose(c)}
+                >
+                  <span aria-hidden="true">{ICONS[c.icon] || ICONS.plain}</span>{" "}
+                  {c.locked && c.lockedLabel ? fill(c.lockedLabel) : fill(c.label)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {run.clock >= DAWN_SOON_AT && run.clock < DAWN_AT && (
+            <p className="cog-dawn-note">The sky is thinking about lightening. Dawn at 06:00 — head for the entrance.</p>
+          )}
+        </div>
+
+        <aside className="cog-sidebar">
+          <div className="cog-stat">
+            <p className="cog-stat-label">XP · Lv.{level} · {tier} tier</p>
+            <div className="cog-bar"><span style={{ width: `${Math.min(100, ((run.xp % 60) / 60) * 100)}%` }} /></div>
+            <p className="cog-stat-note">{run.xp} XP · {xpToNext} to Lv.{level + 1}</p>
+          </div>
+          <div className="cog-stat">
+            <p className="cog-stat-label">Sanity · {stage.label}</p>
+            <div className="cog-bar is-sanity"><span style={{ width: `${run.sanity}%` }} /></div>
+            <p className="cog-stat-note">
+              {level >= 3 ? "Shadow Sight ✓" : "Shadow Sight at Lv.3"} · {level >= 5 ? "Bloodlight Vision ✓" : "Bloodlight Vision at Lv.5"}
+            </p>
+          </div>
+          <div className="cog-stat">
+            <p className="cog-stat-label">Alignment · {alignLabel(run.align)}</p>
+            <div className="cog-align-track">
+              <span className="cog-align-dot" style={{ left: `${((run.align + 12) / 24) * 100}%` }} />
+            </div>
+            <p className="cog-stat-note">💀 Shadow ←→ Light ♥</p>
+          </div>
+          <div className="cog-stat">
+            <p className="cog-stat-label">Inventory</p>
+            {run.items.length === 0 && <p className="cog-stat-note">empty pockets, full shift.</p>}
+            {run.items.map((id) => (
+              <div key={id} className="cog-item">
+                <span aria-hidden="true">{ITEMS[id]?.glyph}</span>
+                <span className="cog-item-name">{ITEMS[id]?.label || id}</span>
+                {ITEMS[id]?.usable && (
+                  <button type="button" className="cog-mini-btn" onClick={() => useItem(id)}>
+                    use
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="cog-stat">
+            <p className="cog-stat-label">Mail</p>
+            <p className="cog-stat-note">
+              {unreadCount > 0 ? `${unreadCount} unread in the break room ✉` : "inbox quiet. for now."}
+            </p>
+          </div>
+          {showLog && (
+            <div className="cog-logbook">
+              <p className="cog-stat-label">Logbook</p>
+              {run.log.length === 0 && <p className="cog-stat-note">Nothing yet. The night is young and lying about it.</p>}
+              {[...run.log].reverse().map((entry) => (
+                <p key={entry.id} className="cog-log-entry">
+                  <span className="cog-log-at">{entry.at}</span> {fill(entry.text)}
+                </p>
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {task && (
+        <div className="cog-task" role="alertdialog" aria-label="Shift task">
+          <p className="cog-task-tag">⏰ SHIFT TASK</p>
+          <p className="cog-task-text">{fill(task.text)}</p>
+          <div className="cog-task-actions">
+            <button type="button" className="cog-btn is-gold" onClick={() => resolveTask(true)}>
+              Accept
+            </button>
+            <button type="button" className="cog-btn" onClick={() => resolveTask(false)}>
+              Ignore
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="cog-toasts" aria-live="polite">
+        {toasts.map((t) => (
+          <p key={t.id} className="cog-toast">{t.text}</p>
+        ))}
+      </div>
+    </div>
+  );
+}

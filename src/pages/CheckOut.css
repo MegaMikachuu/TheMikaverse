@@ -373,3 +373,28 @@
     animation: none !important;
   }
 }
+
+/* Phase 6: night-shift game entry card */
+.checkout-game-cta {
+  border: 2px solid #b8912f;
+  border-radius: 10px;
+  background: #17102b;
+  padding: 14px 16px;
+  margin: 14px 0;
+  text-align: center;
+}
+
+.checkout-game-cta-head {
+  color: #ffd94d;
+  letter-spacing: 1.5px;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.checkout-game-cta-body {
+  color: #d9cdf5;
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0 auto 12px;
+  max-width: 520px;
+}

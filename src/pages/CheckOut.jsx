@@ -271,6 +271,18 @@ export default function CheckOut() {
       <p className="checkout-promise">{CHECKOUT.promise}</p>
       <p className="checkout-intro">{CHECKOUT.intro}</p>
 
+      <div className="checkout-game-cta">
+        <p className="checkout-game-cta-head">🛎 now hiring: night shift, 22:00 → dawn</p>
+        <p className="checkout-game-cta-body">
+          The store is taking applications. Work the shift in the visual
+          novel: Don's three rules, Rosa, the Nurse, sketchy employee mail,
+          and a dawn you have to earn. Everything has a price.
+        </p>
+        <Link to="/apps/the-check-out" className="retro-btn is-gold" onClick={uiClick}>
+          ▶ clock in — play The Check Out
+        </Link>
+      </div>
+
       {announcement && (
         <div className="checkout-pa" role="status" aria-live="polite">
           <span className="checkout-pa-tag" aria-hidden="true">

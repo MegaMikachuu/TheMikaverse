@@ -342,6 +342,14 @@ export const SCENE_ROUTES = [
       "Rift Café — candlelight, warm cups, and the Rift humming under the floorboards. Sit a while, Glitch.",
   },
   {
+    path: "/apps/the-check-out",
+    label: "The Check Out — Night Shift",
+    title: "C:\\Mikaverse\\Apps\\TheCheckOutGame.exe",
+    glyph: "store",
+    blurb:
+      "The Check Out: a night shift visual novel. Clock in at 22:00, mind Don's three rules, check the sketchy mail, and earn the dawn. You can find anything inside The Check Out. Everything has a price.",
+  },
+  {
     path: "/radio",
     label: "Velvet Rift Radio 112.9 FM",
     title: "C:\\Mikaverse\\VelvetRiftRadio\\Studio.exe",
