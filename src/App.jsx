@@ -16,6 +16,10 @@ import GrudgeLibrary from "./pages/GrudgeLibrary.jsx";
 import Hexchange from "./pages/Hexchange.jsx";
 import CheckOut from "./pages/CheckOut.jsx";
 import World from "./pages/World.jsx";
+import WitchHex from "./pages/scenes/WitchHex.jsx";
+import RiftCafe from "./pages/scenes/RiftCafe.jsx";
+import RadioStudio from "./pages/scenes/RadioStudio.jsx";
+import SpawnScene from "./pages/scenes/SpawnScene.jsx";
 import Desktop from "./components/Desktop.jsx";
 import WindowFrame from "./components/WindowFrame.jsx";
 import Taskbar from "./components/Taskbar.jsx";
@@ -179,6 +183,9 @@ function DesktopShell({ onOpenProfile }) {
                 <Route path="/featureMe" element={<FeatureMe />} />
                 <Route path="/grudge-library" element={<GrudgeLibrary />} />
                 <Route path="/hexchange" element={<Hexchange />} />
+                <Route path="/hexchange/witch-better-have-my-hex" element={<WitchHex />} />
+                <Route path="/hexchange/rift-cafe" element={<RiftCafe />} />
+                <Route path="/radio" element={<RadioStudio />} />
                 <Route path="/check-out" element={<CheckOut />} />
                 <Route
                   path="*"

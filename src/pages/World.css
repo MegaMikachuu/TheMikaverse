@@ -50,6 +50,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font: inherit;
   font-family: "VT323", monospace;
   font-size: 1.1rem;
   padding: 4px 10px;
@@ -58,6 +59,18 @@
   border: 2px solid;
   border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
     var(--os-panel-dark);
+  cursor: pointer;
+  max-width: 240px;
+}
+
+.world-glitch-chip:hover,
+.world-glitch-chip:focus-visible {
+  background: #241047;
+}
+
+.world-glitch-sigil {
+  font-size: 1.15rem;
+  color: var(--glitch-accent, #c9a7ff);
 }
 
 .world-glitch-dot {
