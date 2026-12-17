@@ -196,6 +196,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Decorative only — never intercept landmark clicks. */
+  pointer-events: none;
 }
 
 .world-parallax {
@@ -263,7 +265,9 @@
   color: #fff;
   text-decoration: none;
   cursor: pointer;
-  z-index: 5;
+  /* Primary navigation: landmarks win hit-tests over the
+     district spots (z 7) wherever their boxes might touch. */
+  z-index: 8;
 }
 
 .landmark-art {

@@ -457,6 +457,20 @@ export default function World({ onOpenProfile }) {
   }
 
   const eggByKind = (kind) => WORLD.easterEggs.find((e) => e.kind === kind);
+
+  // Landmark navigation: navigate explicitly on plain clicks so
+  // entering a place never depends on default anchor behavior
+  // surviving the pan/scroll layer. Modified clicks (new tab
+  // etc.) keep native Link behavior.
+  const goToPlace = useCallback(
+    (e, path) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      iconBlip();
+      navigate(path);
+    },
+    [navigate]
+  );
   const starEggs = WORLD.easterEggs.filter((e) => e.kind === "star");
 
   return (
@@ -817,7 +831,7 @@ export default function World({ onOpenProfile }) {
                 className="landmark"
                 style={{ left: `${loc.wx}%`, top: `${loc.wy}%` }}
                 aria-label={`Open ${loc.label}`}
-                onClick={iconBlip}
+                onClick={(e) => goToPlace(e, loc.path)}
                 onMouseEnter={() => { hoverTick(); setReadout(loc); }}
                 onMouseLeave={() => setReadout(null)}
                 onFocus={() => setReadout(loc)}
@@ -838,7 +852,7 @@ export default function World({ onOpenProfile }) {
               className="landmark is-radio"
               style={{ left: `${RADIO.wx}%`, top: `${RADIO.wy}%` }}
               aria-label={`Enter ${RADIO.label} ${RADIO.sublabel} studio`}
-              onClick={iconBlip}
+              onClick={(e) => goToPlace(e, RADIO.path)}
               onMouseEnter={() => {
                 hoverTick();
                 setReadout({ label: `${RADIO.label} ${RADIO.sublabel}`, blurb: RADIO.blurb });
@@ -932,7 +946,7 @@ export default function World({ onOpenProfile }) {
                   to={spot.path}
                   className="district-spot"
                   style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
-                  onClick={iconBlip}
+                  onClick={(e) => goToPlace(e, spot.path)}
                   onMouseEnter={() => {
                     hoverTick();
                     setReadout({ label: spot.name, blurb: spot.blurb });
@@ -1028,6 +1042,7 @@ export default function World({ onOpenProfile }) {
                     to={card.character.home}
                     className="retro-btn is-gold"
                     style={{ marginRight: 8 }}
+                    onClick={(e) => goToPlace(e, card.character.home)}
                   >
                     visit {card.character.homeLabel}
                   </Link>

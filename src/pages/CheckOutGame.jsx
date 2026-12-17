@@ -509,8 +509,12 @@ export default function CheckOutGame() {
       const effects = accepted ? task.accept : task.ignore;
       const next = applyEffects(run, { ...effects, minutes: accepted ? 10 : 2 });
       if (accepted) {
-        toast(`shift task done +${task.accept.xp || 0} XP`);
+        const bits = [`+${task.accept.xp || 0} XP`];
+        if (task.accept.sanity) bits.push(`sanity ${task.accept.sanity > 0 ? "+" : ""}${task.accept.sanity}`);
+        toast(`⏰ shift task done: ${bits.join(" · ")} — logged in your logbook`);
         playSound("chaChing");
+      } else {
+        toast("⏰ shift task ignored — the store noticed. Logged.");
       }
       setTask(null);
       if (next.sanity <= 0) finishRun("store", next);
@@ -713,7 +717,10 @@ export default function CheckOutGame() {
 
   // ------------------------------------------------ email
   if (screen === "email") {
-    const openEmail = EMAILS.find((e) => e.id === openEmailId);
+    // NOTE: this must not be named `openEmail` — that would shadow
+    // the openEmail() callback above and row clicks would call
+    // `undefined(email)` instead of opening the mail.
+    const currentEmail = EMAILS.find((e) => e.id === openEmailId);
     return (
       <div className="cog">
         <div className="cog-mail-head">
@@ -722,7 +729,7 @@ export default function CheckOutGame() {
             terminal: BREAK-ROOM-01 · {unreadCount} unread · this mailbox is monitored by the building
           </p>
         </div>
-        {!openEmail && (
+        {!currentEmail && (
           <div className="cog-mail-list">
             {unlockedEmails.length === 0 && (
               <p className="cog-mail-empty">No mail yet. The store is composing itself.</p>
@@ -751,12 +758,12 @@ export default function CheckOutGame() {
             </p>
           </div>
         )}
-        {openEmail && (
+        {currentEmail && (
           <div className="cog-mail-open">
-            <p className="cog-mail-from">From: {fill(openEmail.from)}</p>
-            <p className="cog-mail-subject">{fill(openEmail.subject)}</p>
-            <p className="cog-mail-date-line">{openEmail.date}</p>
-            {openEmail.body.map((para, i) => (
+            <p className="cog-mail-from">From: {fill(currentEmail.from)}</p>
+            <p className="cog-mail-subject">{fill(currentEmail.subject)}</p>
+            <p className="cog-mail-date-line">{currentEmail.date}</p>
+            {currentEmail.body.map((para, i) => (
               <p key={i} className="cog-mail-body">{fill(para)}</p>
             ))}
             {emailResponse ? (
@@ -766,7 +773,7 @@ export default function CheckOutGame() {
                   ← inbox
                 </button>
               </div>
-            ) : run.repliedEmails[openEmail.id] ? (
+            ) : run.repliedEmails[currentEmail.id] ? (
               <div className="cog-mail-response">
                 <p>Replied. The building has noted your reply. The building notes everything.</p>
                 <button type="button" className="cog-btn" onClick={() => setOpenEmailId(null)}>
@@ -775,8 +782,8 @@ export default function CheckOutGame() {
               </div>
             ) : (
               <div className="cog-choices">
-                {openEmail.replies.map((r) => (
-                  <button key={r.id} type="button" className="cog-choice" onClick={() => replyEmail(openEmail, r)}>
+                {currentEmail.replies.map((r) => (
+                  <button key={r.id} type="button" className="cog-choice" onClick={() => replyEmail(currentEmail, r)}>
                     <span aria-hidden="true">{ICONS[r.icon] || ICONS.plain}</span> {fill(r.label)}
                   </button>
                 ))}
