@@ -580,10 +580,12 @@ function duckCheckoutMusic(seconds) {
   g.setTargetAtTime(0.5, t + seconds, 0.5);
 }
 
-// The full PA moment: two-tone chime → the unseen manager's
-// muffled murmur through ceiling speakers → click-off.
-// Returns the total duration in ms so the banner's speaker
-// icon can pulse while the voice is "speaking".
+// The full PA moment: speaker key-up static ("zrsctchchhc")
+// → two-tone chime → the unseen manager's muffled murmur
+// through ceiling speakers, with tiny crackles under it →
+// static tail + click-off. Returns the total duration in ms
+// so the banner's speaker icon can pulse while the voice is
+// "speaking".
 export function paAnnouncement() {
   const totalMs = 4200;
   if (!ready()) return totalMs;
@@ -604,8 +606,56 @@ export function paAnnouncement() {
   paOut.connect(master);
   paOut.connect(echo);
 
-  // 1) Two-tone chime (bing-bong), slightly detuned pair —
+  // Speaker static: broadband noise with random crackle pops
+  // and sputter dropouts, squeezed through cheap-speaker
+  // filters. This is the squelch burst when the PA keys up —
+  // Mikachu's "zrsctchchhc" — plus the shorter tail when it
+  // keys off and tiny pops under the murmur.
+  const paStatic = (start, dur, vol, { tail = false } = {}) => {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let pop = 0;
+    for (let i = 0; i < len; i++) {
+      if (Math.random() < 0.012) pop = 0.7 + Math.random() * 0.8;
+      pop *= 0.82;
+      const sputter = Math.random() < 0.08 ? 0.25 : 1;
+      data[i] = (Math.random() * 2 - 1) * (0.35 + pop) * sputter;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1700;
+    bp.Q.value = 0.65;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 2600;
+    const g = ctx.createGain();
+    const attack = Math.min(0.012, dur * 0.3);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(vol, start + attack);
+    if (tail) {
+      g.gain.setTargetAtTime(vol * 0.45, start + dur * 0.45, 0.03);
+    } else {
+      g.gain.setValueAtTime(vol, start + dur * 0.55);
+    }
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    src.connect(bp).connect(g);
+    src.connect(hp).connect(g);
+    g.connect(paOut);
+    src.start(start);
+    src.stop(start + dur + 0.03);
+  };
+
+  // 1) Key-up static: the speaker wakes with a squelch burst
+  //    before the chime, like a walkie-talkie keying open.
+  const keyUpDur = 0.38;
+  paStatic(t0, keyUpDur, 0.11);
+
+  // 2) Two-tone chime (bing-bong), slightly detuned pair —
   //    ceiling speakers are never quite in tune.
+  const chimeStart = t0 + keyUpDur;
   [659.25, 523.25].forEach((f, i) => {
     [0, 5].forEach((cents) => {
       const osc = ctx.createOscillator();
@@ -613,7 +663,7 @@ export function paAnnouncement() {
       osc.frequency.value = f;
       osc.detune.value = cents;
       const g = ctx.createGain();
-      const start = t0 + i * 0.24;
+      const start = chimeStart + i * 0.24;
       g.gain.setValueAtTime(0.0001, start);
       g.gain.exponentialRampToValueAtTime(0.085, start + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
@@ -623,13 +673,13 @@ export function paAnnouncement() {
     });
   });
 
-  // 2) The murmur: a sawtooth "voice" at speaking pitch,
+  // 3) The murmur: a sawtooth "voice" at speaking pitch,
   //    squeezed through two sweeping formant bandpasses and a
   //    muffling lowpass, chopped into syllable-ish bursts.
   //    Unintelligible on purpose — the manager is just out of
   //    earshot, and somehow that is worse.
-  const voiceStart = t0 + 0.75;
-  const voiceDur = 2.6;
+  const voiceStart = t0 + 1.08;
+  const voiceDur = 2.42;
   const voice = ctx.createOscillator();
   voice.type = "sawtooth";
   voice.frequency.setValueAtTime(118, voiceStart);
@@ -665,11 +715,18 @@ export function paAnnouncement() {
   muffle.connect(voiceGain).connect(paOut);
   voice.start(voiceStart);
   voice.stop(voiceStart + voiceDur + 0.1);
-  // Speaker hiss under the voice.
-  noiseBurst({ dur: voiceDur, vol: 0.012, delay: 0.75, freq: 3200, q: 0.4, type: "highpass" });
+  // Speaker hiss under the voice, plus tiny crackle pops —
+  // the ceiling speaker is old, haunted, and doing its best.
+  noiseBurst({ dur: voiceDur, vol: 0.012, delay: voiceStart - t0, freq: 3200, q: 0.4, type: "highpass" });
+  for (let i = 0; i < 7; i++) {
+    const at = voiceStart + 0.18 + Math.random() * Math.max(0.1, voiceDur - 0.3);
+    paStatic(at, 0.018 + Math.random() * 0.025, 0.018 + Math.random() * 0.014);
+  }
 
-  // 3) Click-off: the relay letting go.
-  const clickAt = voiceStart + voiceDur + 0.15;
+  // 4) Key-off: a shorter static tail, then the relay click.
+  const tailAt = voiceStart + voiceDur + 0.04;
+  paStatic(tailAt, 0.16, 0.07, { tail: true });
+  const clickAt = tailAt + 0.18;
   noiseBurst({ dur: 0.03, vol: 0.14, delay: clickAt - t0, freq: 2400, q: 1 });
   tone({ freq: 210, end: 120, type: "sine", dur: 0.06, vol: 0.08, delay: clickAt - t0 });
   return totalMs;
