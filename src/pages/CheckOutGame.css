@@ -1818,3 +1818,233 @@
     min-height: 52px;
   }
 }
+
+/* ============================================================
+   CHOICES VISIBILITY + OVERLAP + SCENE FLOOR (Dec 17, 2026)
+   — live playtest at 1920x959 found three faults the banner
+   fix left behind:
+   (1) Choices failed visibility at max text: .cog-choices
+       was flex-shrinkable (0 1 auto, min-height ~52px*ts,
+       overflow-y auto), so when the column ran short the
+       pane crushed to about one visible choice with its own
+       scrollbar (zero visible on the 8-choice Aisles hub).
+       Choices now have priority space: they never shrink and
+       never scroll internally, lay out two-per-row when the
+       main column is wide enough, and the scene + dialogue
+       yield around them (dialogue scrolls internally). The
+       column budget is honest at max text: tighter play-
+       column margins/padding plus a squeeze state for the
+       both-banners + 8-choice worst case, so the sticky pin
+       stays a safety net instead of covering the dialogue.
+   (2) Narration painted over the PA banner: .cog-dialogue
+       used align-items:flex-end, so when the lines column
+       was taller than the shrunken dialogue box it overflowed
+       upward across the banner above it. Lines now stretch
+       to the dialogue box and scroll inside it; the sprite
+       keeps its bottom alignment on its own.
+   (3) Scene collapsed to a sliver (zero-height at max text
+       in the default window) with the scene-name chip
+       covering most of what was left. The scene now has a
+       real height floor, a height budget that reserves the
+       actual space choices/banners/dialogue need (via :has
+       reserve variables), and a smaller chip.
+   The banner fit-content rules, definite height chain, and
+   pinned Continue from the previous fix are untouched.
+   ============================================================ */
+
+/* --- (2) Dialogue internals: lines stretch + scroll inside
+   the box; nothing can paint outside it. --- */
+.cog-dialogue {
+  align-items: stretch;
+  overflow: hidden;
+  /* Basis 0: dialogue takes only the leftover height, so
+     flex shrink lands on the scene (down to its floor)
+     instead of being split proportionally against the
+     dialogue's tall content height. */
+  flex: 1 1 0;
+  min-height: calc(58px * var(--cog-ts));
+}
+.cog-dialogue-lines {
+  align-self: stretch;
+  min-height: 0;
+}
+.cog-dialogue-sprite {
+  align-self: flex-end;
+}
+
+/* --- (1) Choices get priority space: never shrink, never
+   scroll internally. The sticky bottom pin stays as the
+   last-resort safety net for screens too short for even the
+   minimums (the main column scrolls, choices stay put). --- */
+.cog-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+  order: 2;
+  margin-top: 8px;
+}
+.cog-whatdo {
+  grid-column: 1 / -1;
+  margin: 2px 0 4px;
+  font-size: calc(21px * var(--cog-ts));
+}
+.cog-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  overflow-wrap: break-word;
+  padding: calc(9px * var(--cog-ts)) 16px;
+}
+/* The dawn note rides above the choices so the sticky pin
+   can never paint over it. */
+.cog-dawn-note {
+  order: 1;
+}
+
+/* Two choices per row once the main column is wide enough
+   (halves the pane height: the 8-choice Aisles hub becomes
+   four rows). Container query on .cog-main (already a size
+   container); the media query is the no-container fallback. */
+@container (min-width: 560px) {
+  .cog-choices {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .cog-choices {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Play-column spacing tightens a touch so the max-text
+   budget fits the default window with room to spare. */
+.cog-play .cog-task {
+  margin-top: 8px;
+  padding: 10px 14px;
+}
+.cog-play .cog-pa {
+  margin-top: 8px;
+  padding: 10px 14px;
+}
+.cog-play .cog-dialogue {
+  margin-top: 8px;
+}
+
+/* --- (3) Scene: real height floor + a height budget that
+   reserves what the rest of the column actually needs.
+   Reserve variables grow when choices (4 vs 8+) and the
+   PA / Shift Task banners are present, so the scene yields
+   first, dialogue second, choices never. --- */
+.cog-scene-wrap {
+  flex: 0 2 auto;
+  aspect-ratio: 16 / 9;
+  min-height: 110px;
+}
+.cog-scene-frame,
+.cog-scene-svg {
+  height: 100%;
+}
+
+/* Scene-name chip: small enough to label the art without
+   covering it, even on a squeezed scene. */
+.cog-scene-chip {
+  font-size: calc(10px * var(--cog-ts));
+  line-height: 1.25;
+  padding: 1px 6px;
+  letter-spacing: 1px;
+  max-width: 62%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 641px) {
+  .cog-main {
+    --cog-r-dialogue: calc(58px * var(--cog-ts));
+    --cog-r-footer: calc(30px * var(--cog-ts) + 36px);
+    --cog-r-pa: 0px;
+    --cog-r-task: 0px;
+  }
+  .cog-main:has(.cog-choices) {
+    --cog-r-footer: calc(120px * var(--cog-ts) + 80px);
+  }
+  .cog-main:has(.cog-choice:nth-of-type(5)) {
+    --cog-r-footer: calc(160px * var(--cog-ts) + 80px);
+  }
+  .cog-main:has(.cog-pa) {
+    --cog-r-pa: calc(58px * var(--cog-ts) + 30px);
+  }
+  .cog-main:has(.cog-task) {
+    --cog-r-task: calc(48px * var(--cog-ts) + 28px);
+  }
+  .cog-scene-wrap {
+    width: min(100%, calc(42vh * 16 / 9));
+  }
+  @supports (container-type: size) {
+    /* Same selectors as the previous fix's :has width rules
+       (equal specificity, later in the file) so this budget
+       replaces theirs in every banner combination. */
+    .cog-scene-wrap,
+    .cog-main:has(.cog-pa) .cog-scene-wrap,
+    .cog-main:has(.cog-task) .cog-scene-wrap,
+    .cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap {
+      width: min(
+        100%,
+        74.7cqh,
+        max(
+          140px,
+          calc(
+            (100cqh - var(--cog-r-dialogue) - var(--cog-r-footer) - var(--cog-r-pa) - var(--cog-r-task) - 26px) * 16 / 9
+          )
+        )
+      );
+    }
+  }
+}
+
+/* Both banners up: scene/dialogue floors ease and choice
+   rows tighten so banners + dialogue + choices still fit
+   the default window at max text. */
+.cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap {
+  min-height: 84px;
+}
+.cog-main:has(.cog-task):has(.cog-pa) .cog-dialogue {
+  min-height: calc(52px * var(--cog-ts));
+}
+.cog-main:has(.cog-task):has(.cog-pa) .cog-choice {
+  padding: calc(7px * var(--cog-ts)) 14px;
+}
+
+/* Triple worst case (both banners + 8 choices at max text):
+   scene and dialogue floors ease further so everything
+   still fits without the main column scrolling or the
+   sticky pin covering dialogue. */
+.cog-main:has(.cog-task):has(.cog-pa):has(.cog-choice:nth-of-type(5)) .cog-scene-wrap {
+  min-height: 64px;
+}
+.cog-main:has(.cog-task):has(.cog-pa):has(.cog-choice:nth-of-type(5)) .cog-dialogue {
+  min-height: calc(46px * var(--cog-ts));
+}
+
+/* Very short screens: keep a visible scene (never zero)
+   while easing floors and padding so banners + choices
+   still fit (or nearly — the sticky pin covers the rest). */
+@media (max-height: 800px) {
+  .cog-scene-wrap {
+    min-height: 64px;
+  }
+  .cog-dialogue {
+    min-height: calc(46px * var(--cog-ts));
+  }
+  .cog-choice {
+    padding: calc(7px * var(--cog-ts)) 14px;
+  }
+  .cog-play .cog-task,
+  .cog-play .cog-pa {
+    padding: 8px 12px;
+  }
+}
