@@ -1192,3 +1192,206 @@
     animation: none;
   }
 }
+
+/* ---------- Glitch profile chip (taskbar) ---------- */
+
+.glitch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  font: inherit;
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--os-ink);
+  background: #12081f;
+  color: #f3ecff;
+  border: 2px solid var(--os-panel-dark);
+  cursor: pointer;
+  max-width: 180px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.glitch-chip:hover,
+.glitch-chip:focus-visible {
+  background: #241047;
+}
+
+.glitch-chip-sigil {
+  font-size: 1.15rem;
+  color: var(--glitch-accent, #c9a7ff);
+}
+
+.glitch-chip-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .glitch-chip {
+    max-width: 110px;
+    padding: 6px 8px;
+  }
+}
+
+/* ---------- Welcome-panel login offer ---------- */
+
+.welcome-login-offer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  color: #f3ecff;
+  background: linear-gradient(180deg, #3b1470, #241047);
+  border: 2px solid;
+  border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+}
+
+.welcome-login-offer:hover,
+.welcome-login-offer:focus-visible {
+  background: linear-gradient(180deg, #4a1f8f, #2e1557);
+}
+
+.welcome-login-offer span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: bold;
+}
+
+.welcome-login-offer small {
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  font-weight: normal;
+  color: #cdbcf0;
+}
+
+/* ---------- Save indicator (the blinking floppy) ---------- */
+
+.save-indicator {
+  position: fixed;
+  right: 14px;
+  bottom: 64px;
+  z-index: 350;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  background: #1b1030;
+  color: #ffd75e;
+  border: 2px outset #7a5fd0;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.save-indicator.is-saving {
+  animation: save-blink 0.28s steps(2) infinite;
+}
+
+@keyframes save-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-indicator.is-saving {
+    animation: none;
+  }
+}
+
+/* ---------- Radio mixtape drafts ---------- */
+
+.radio-draft {
+  margin: 12px 4px 4px;
+  text-align: left;
+}
+
+.radio-draft-label {
+  display: block;
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #cdbcf0;
+  margin-bottom: 5px;
+}
+
+.radio-draft-row {
+  display: flex;
+  gap: 7px;
+}
+
+.radio-draft-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 9px;
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: #eafff5;
+  background: #0a0518;
+  border: 2px solid;
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+  outline: none;
+}
+
+.radio-draft-input:focus {
+  border-color: var(--os-gold);
+}
+
+.radio-drafts {
+  list-style: none;
+  margin: 10px 4px 4px;
+  padding: 0;
+  text-align: left;
+}
+
+.radio-draft-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  margin-bottom: 5px;
+  background: #1d0f38;
+  border: 1px solid #4a2d85;
+  font-size: 0.88rem;
+  color: #f3ecff;
+}
+
+.radio-draft-item span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.radio-draft-item small {
+  font-family: "VT323", monospace;
+  font-size: 0.95rem;
+  color: #8f7cc4;
+}
+
+.radio-draft-remove {
+  flex: none;
+  font: inherit;
+  font-size: 1rem;
+  color: #ff8fb3;
+  background: none;
+  border: 1px solid #4a2d85;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.radio-draft-remove:hover,
+.radio-draft-remove:focus-visible {
+  border-color: #ff8fb3;
+}

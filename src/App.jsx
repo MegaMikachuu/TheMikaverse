@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
@@ -23,6 +23,10 @@ import RadioWindow from "./components/RadioWindow.jsx";
 import MikaverseMap from "./components/MikaverseMap.jsx";
 import { LOCATIONS, EXE, locationForPath } from "./data/locations.js";
 import PixelIcon from "./components/PixelIcon.jsx";
+import StartupSequence from "./components/StartupSequence.jsx";
+import GlitchLogin from "./components/GlitchLogin.jsx";
+import SaveIndicator from "./components/SaveIndicator.jsx";
+import { SaveProvider, useSave } from "./save/SaveContext.jsx";
 import { unlockAudio, onUnlock, isMuted, mouseClick, windowOpen, iconBlip, uiClick } from "./audio/sound.js";
 
 import "./App.css";
@@ -46,10 +50,31 @@ function StoryPanel({ current }) {
 }
 
 // The Spawn Point welcome panel: Mikaverse.exe first, then quick-launch shortcuts.
-function WelcomePanel({ onOpenRadio }) {
+function WelcomePanel({ onOpenRadio, onOpenProfile }) {
+  const { profile, save } = useSave();
+  const discoveries =
+    save.progress.worldDiscoveries.length +
+    save.progress.sceneDiscoveries.length +
+    save.progress.checkoutDiscoveries.length;
   return (
     <div className="welcome-panel">
-      <p className="welcome-panel-title">choose your location — choices matter here</p>
+      {profile ? (
+        <p className="welcome-panel-title">
+          welcome back, {profile.sigil} {profile.name} — {discoveries}{" "}
+          discoveries saved ✦
+        </p>
+      ) : (
+        <p className="welcome-panel-title">choose your location — choices matter here</p>
+      )}
+      {!profile && (
+        <button type="button" className="welcome-login-offer" onClick={onOpenProfile}>
+          <PixelIcon glyph="id" size={20} />
+          <span>
+            new Glitch? set your name to save your progress
+            <small>name + color + sigil — saves on this device</small>
+          </span>
+        </button>
+      )}
       <Link to={EXE.path} state={{ boot: true }} className="welcome-exe" onClick={iconBlip}>
         <PixelIcon glyph={EXE.glyph} size={26} />
         <span>
@@ -76,10 +101,11 @@ function WelcomePanel({ onOpenRadio }) {
   );
 }
 
-function DesktopShell() {
+function DesktopShell({ onOpenProfile }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const current = locationForPath(pathname);
+  const { recordVisit } = useSave();
 
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -97,18 +123,20 @@ function DesktopShell() {
   useEffect(() => {
     setMinimized(false);
     setMaximized(false);
+    recordVisit(current.path);
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
     if (firstPathRef.current) {
       firstPathRef.current = false;
     } else {
       windowOpen();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   return (
     <div className="os">
       <Stars />
-      <Desktop onOpenRadio={() => setRadioOpen(true)} />
+      <Desktop />
 
       <div className="window-stage">
         <WindowFrame
@@ -130,9 +158,13 @@ function DesktopShell() {
                   path="/"
                   element={
                     <>
+                      <SpawnScene />
                       <Home />
                       <MikaverseMap onOpenRadio={() => setRadioOpen(true)} />
-                      <WelcomePanel onOpenRadio={() => setRadioOpen(true)} />
+                      <WelcomePanel
+                        onOpenRadio={() => setRadioOpen(true)}
+                        onOpenProfile={onOpenProfile}
+                      />
                     </>
                   }
                 />
@@ -184,14 +216,36 @@ function DesktopShell() {
         radioOpen={radioOpen}
         onOpenRadio={() => setRadioOpen(true)}
         onCloseRadio={() => setRadioOpen(false)}
+        onOpenProfile={onOpenProfile}
       />
     </div>
   );
 }
 
 // The desktop is the beginning — Mikaverse.exe opens the world beyond it.
-export default function App() {
+// Startup runs once per page load: full BIOS → splash → login
+// when landing on the desktop, a brief splash on deep links.
+function AppInner() {
   const [soundToast, setSoundToast] = useState(false);
+  const [startupDone, setStartupDone] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const { hasProfile } = useSave();
+  const initialPathRef = useRef(
+    typeof window !== "undefined" ? window.location.pathname : "/"
+  );
+  const startupMode = initialPathRef.current === "/" ? "full" : "brief";
+
+  const openProfile = useCallback(() => setProfileOpen(true), []);
+  const closeProfile = useCallback(() => setProfileOpen(false), []);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function onKey(e) {
+      if (e.key === "Escape") closeProfile();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [profileOpen, closeProfile]);
 
   // Browsers require a user gesture before audio; unlock on the
   // first pointer/key interaction anywhere in the app. Every
@@ -234,14 +288,58 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route path="/world" element={<World />} />
-        <Route path="*" element={<DesktopShell />} />
+        <Route path="/world" element={<World onOpenProfile={openProfile} />} />
+        <Route path="*" element={<DesktopShell onOpenProfile={openProfile} />} />
       </Routes>
+
+      {!startupDone && (
+        <StartupSequence
+          mode={startupMode}
+          onDone={() => setStartupDone(true)}
+        />
+      )}
+
+      {profileOpen && (
+        <div
+          className="profile-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Glitch profile"
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) closeProfile();
+          }}
+        >
+          <div className="profile-overlay-card">
+            <button
+              type="button"
+              className="profile-overlay-close"
+              onClick={closeProfile}
+            >
+              close ×
+            </button>
+            <GlitchLogin
+              mode={hasProfile ? "edit" : "create"}
+              onDone={closeProfile}
+            />
+          </div>
+        </div>
+      )}
+
+      <SaveIndicator />
+
       {soundToast && (
         <div className="sound-toast" role="status">
           ♪ sound on — click around, Glitch
         </div>
       )}
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <SaveProvider>
+      <AppInner />
+    </SaveProvider>
   );
 }

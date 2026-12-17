@@ -1,0 +1,581 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { isMuted, onMuteChange, setMuted } from "../audio/sound.js";
+
+// ============================================================
+// Mikaverse save file — one Glitch, one device, one save.
+// Everything persists in localStorage under a versioned key:
+// who the Glitch is (name / color / sigil), what they've
+// found, where they've been, how deep The Check Out has
+// warped around them, their radio + mixtape drafts, and
+// their sound preference. No account, no password — the
+// name IS the save slot, like the old cartridge days.
+// ============================================================
+
+export const SAVE_KEY = "mikaverse-save-v1";
+const LEGACY_WORLD_KEY = "mikaverse-discoveries";
+const LEGACY_CHECKOUT_KEY = "mikaverse-checkout-discoveries";
+const LEGACY_MUTE_KEY = "mikaverse-sound-muted";
+
+export const GLITCH_COLORS = [
+  { id: "purple", label: "Glitch Purple", swatch: "#9b4dff", accent: "#c9a7ff" },
+  { id: "gold", label: "Portal Gold", swatch: "#ffd94d", accent: "#ffd94d" },
+  { id: "emerald", label: "Emerald Moon", swatch: "#2ee6a8", accent: "#2ee6a8" },
+  { id: "black", label: "Midnight Black", swatch: "#171221", accent: "#e8dcff" },
+];
+
+export const GLITCH_SIGILS = ["☾", "★", "⚡", "✦"];
+
+export function colorById(id) {
+  return GLITCH_COLORS.find((c) => c.id === id) || GLITCH_COLORS[0];
+}
+
+// Plain-text names only: strip control characters, collapse
+// whitespace, cap the length. React escapes on render, so a
+// name can never become markup.
+export function cleanGlitchName(raw) {
+  return String(raw ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 24);
+}
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function defaultSave() {
+  const now = nowIso();
+  return {
+    version: 1,
+    profile: null,
+    progress: {
+      worldDiscoveries: [],
+      sceneDiscoveries: [],
+      checkoutDiscoveries: [],
+      checkoutVisits: 0,
+      checkoutMaxStage: 0,
+      checkoutMaxStageId: "calm",
+      checkoutTotalSeconds: 0,
+      visitedLocations: [],
+      radio: { tuned: false, track: 0, lastTunedAt: null },
+      mixtapeDrafts: [],
+    },
+    preferences: { soundMuted: false },
+    meta: { createdAt: now, updatedAt: now, lastSavedAt: null, saveCount: 0 },
+  };
+}
+
+function readJson(key) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function asStringArray(value) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((v) => typeof v === "string"))];
+}
+
+function sanitizeProfile(profile) {
+  if (!profile || typeof profile !== "object") return null;
+  const name = cleanGlitchName(profile.name);
+  if (!name) return null;
+  return {
+    name,
+    color: GLITCH_COLORS.some((c) => c.id === profile.color)
+      ? profile.color
+      : "purple",
+    sigil: GLITCH_SIGILS.includes(profile.sigil) ? profile.sigil : "☾",
+    createdAt: typeof profile.createdAt === "string" ? profile.createdAt : nowIso(),
+    lastLoginAt:
+      typeof profile.lastLoginAt === "string" ? profile.lastLoginAt : nowIso(),
+    loginCount:
+      Number.isFinite(profile.loginCount) && profile.loginCount > 0
+        ? Math.floor(profile.loginCount)
+        : 1,
+  };
+}
+
+// Load + migrate: fold the pre-Phase-4 discovery/mute keys
+// into the save so nobody loses progress they already made.
+// Scene discoveries (Phase 5 LocationScene) share the legacy
+// world key with `scene:` ids — partition them out so the
+// World's own counter stays honest, and mirror back on write
+// (see writeSave) so both systems stay in sync.
+function partitionDiscoveries(ids) {
+  const scene = [];
+  const world = [];
+  ids.forEach((id) => {
+    if (id.startsWith("scene:")) scene.push(id);
+    else world.push(id);
+  });
+  return { scene, world };
+}
+
+function loadSave() {
+  const base = defaultSave();
+  const stored = readJson(SAVE_KEY);
+  const legacy = partitionDiscoveries(asStringArray(readJson(LEGACY_WORLD_KEY)));
+  const legacyCheckout = asStringArray(readJson(LEGACY_CHECKOUT_KEY));
+
+  let legacyMuted = false;
+  try {
+    legacyMuted = window.localStorage.getItem(LEGACY_MUTE_KEY) === "1";
+  } catch {
+    legacyMuted = false;
+  }
+
+  if (!stored || typeof stored !== "object") {
+    base.progress.worldDiscoveries = legacy.world;
+    base.progress.sceneDiscoveries = legacy.scene;
+    base.progress.checkoutDiscoveries = legacyCheckout;
+    base.preferences.soundMuted = legacyMuted;
+    return base;
+  }
+
+  const progress = stored.progress && typeof stored.progress === "object"
+    ? stored.progress
+    : {};
+  const radio = progress.radio && typeof progress.radio === "object"
+    ? progress.radio
+    : {};
+  // Phase 5's defensive mirror may have parked discoveries at
+  // the top level; fold those in too.
+  const mirrored = partitionDiscoveries(
+    asStringArray(stored.discoveries || stored.found)
+  );
+
+  return {
+    version: 1,
+    profile: sanitizeProfile(stored.profile),
+    progress: {
+      worldDiscoveries: [
+        ...new Set([
+          ...asStringArray(progress.worldDiscoveries),
+          ...legacy.world,
+          ...mirrored.world,
+        ]),
+      ],
+      sceneDiscoveries: [
+        ...new Set([
+          ...asStringArray(progress.sceneDiscoveries),
+          ...legacy.scene,
+          ...mirrored.scene,
+        ]),
+      ],
+      checkoutDiscoveries: [
+        ...new Set([
+          ...asStringArray(progress.checkoutDiscoveries),
+          ...legacyCheckout,
+        ]),
+      ],
+      checkoutVisits:
+        Number.isFinite(progress.checkoutVisits) && progress.checkoutVisits > 0
+          ? Math.floor(progress.checkoutVisits)
+          : 0,
+      checkoutMaxStage:
+        Number.isFinite(progress.checkoutMaxStage) && progress.checkoutMaxStage > 0
+          ? Math.floor(progress.checkoutMaxStage)
+          : 0,
+      checkoutMaxStageId:
+        typeof progress.checkoutMaxStageId === "string"
+          ? progress.checkoutMaxStageId
+          : "calm",
+      checkoutTotalSeconds:
+        Number.isFinite(progress.checkoutTotalSeconds) &&
+        progress.checkoutTotalSeconds > 0
+          ? Math.floor(progress.checkoutTotalSeconds)
+          : 0,
+      visitedLocations: asStringArray(progress.visitedLocations),
+      radio: {
+        tuned: Boolean(radio.tuned),
+        track:
+          Number.isFinite(radio.track) && radio.track > 0
+            ? Math.floor(radio.track)
+            : 0,
+        lastTunedAt:
+          typeof radio.lastTunedAt === "string" ? radio.lastTunedAt : null,
+      },
+      mixtapeDrafts: Array.isArray(progress.mixtapeDrafts)
+        ? progress.mixtapeDrafts
+            .filter((d) => d && typeof d === "object" && typeof d.title === "string")
+            .map((d) => ({
+              id: typeof d.id === "string" ? d.id : `draft-${Math.random().toString(36).slice(2, 9)}`,
+              title: cleanGlitchName(d.title).slice(0, 40) || "untitled mixtape",
+              track: Number.isFinite(d.track) ? Math.floor(d.track) : 0,
+              createdAt: typeof d.createdAt === "string" ? d.createdAt : nowIso(),
+            }))
+            .slice(0, 12)
+        : [],
+    },
+    preferences: {
+      soundMuted: Boolean(stored.preferences?.soundMuted),
+    },
+    meta: {
+      createdAt:
+        typeof stored.meta?.createdAt === "string"
+          ? stored.meta.createdAt
+          : base.meta.createdAt,
+      updatedAt:
+        typeof stored.meta?.updatedAt === "string"
+          ? stored.meta.updatedAt
+          : base.meta.updatedAt,
+      lastSavedAt:
+        typeof stored.meta?.lastSavedAt === "string"
+          ? stored.meta.lastSavedAt
+          : null,
+      saveCount:
+        Number.isFinite(stored.meta?.saveCount) && stored.meta.saveCount > 0
+          ? Math.floor(stored.meta.saveCount)
+          : 0,
+    },
+  };
+}
+
+const SaveContext = createContext(null);
+
+export function SaveProvider({ children }) {
+  const [save, setSave] = useState(loadSave);
+  const [savePulse, setSavePulse] = useState(0);
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  const writeSave = useCallback((next, { pulse = true } = {}) => {
+    const now = nowIso();
+    const stamped = {
+      ...next,
+      meta: {
+        ...next.meta,
+        updatedAt: now,
+        lastSavedAt: now,
+        saveCount: (next.meta?.saveCount || 0) + 1,
+      },
+    };
+    try {
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify(stamped));
+      // Mirror discoveries into the legacy keys so Phase 5's
+      // LocationScene (which reads them directly) stays in
+      // sync with the profile save, and vice versa.
+      window.localStorage.setItem(
+        LEGACY_WORLD_KEY,
+        JSON.stringify([
+          ...stamped.progress.worldDiscoveries,
+          ...stamped.progress.sceneDiscoveries,
+        ])
+      );
+      window.localStorage.setItem(
+        LEGACY_CHECKOUT_KEY,
+        JSON.stringify(stamped.progress.checkoutDiscoveries)
+      );
+    } catch {
+      /* private mode — progress just won't persist */
+    }
+    saveRef.current = stamped;
+    setSave(stamped);
+    if (pulse) setSavePulse((p) => p + 1);
+    return stamped;
+  }, []);
+
+  const updateSave = useCallback(
+    (updater, opts) => {
+      const prev = saveRef.current;
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      if (!next || next === prev) return prev;
+      return writeSave(next, opts);
+    },
+    [writeSave]
+  );
+
+  // Sound preference lives in the save now: apply it on boot,
+  // and fold every mute-toggle change back into the save.
+  useEffect(() => {
+    if (isMuted() !== saveRef.current.preferences.soundMuted) {
+      setMuted(saveRef.current.preferences.soundMuted);
+    }
+    const off = onMuteChange((muted) => {
+      if (saveRef.current.preferences.soundMuted !== muted) {
+        updateSave((prev) => ({
+          ...prev,
+          preferences: { ...prev.preferences, soundMuted: muted },
+        }));
+      }
+    });
+    return off;
+  }, [updateSave]);
+
+  // The Glitch's chosen color tints their chips + sigil.
+  useEffect(() => {
+    const color = colorById(save.profile?.color);
+    document.documentElement.style.setProperty("--glitch-accent", color.accent);
+    document.documentElement.style.setProperty("--glitch-swatch", color.swatch);
+  }, [save.profile?.color]);
+
+  const createProfile = useCallback(
+    ({ name, color, sigil }) => {
+      const clean = cleanGlitchName(name);
+      if (!clean) return false;
+      const now = nowIso();
+      updateSave((prev) => ({
+        ...prev,
+        profile: {
+          name: clean,
+          color: GLITCH_COLORS.some((c) => c.id === color) ? color : "purple",
+          sigil: GLITCH_SIGILS.includes(sigil) ? sigil : "☾",
+          createdAt: now,
+          lastLoginAt: now,
+          loginCount: 1,
+        },
+      }));
+      return true;
+    },
+    [updateSave]
+  );
+
+  const continueProfile = useCallback(() => {
+    updateSave((prev) => {
+      if (!prev.profile) return prev;
+      return {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          lastLoginAt: nowIso(),
+          loginCount: (prev.profile.loginCount || 1) + 1,
+        },
+      };
+    });
+  }, [updateSave]);
+
+  const updateProfile = useCallback(
+    ({ name, color, sigil }) => {
+      const clean = cleanGlitchName(name);
+      if (!clean) return false;
+      updateSave((prev) => {
+        if (!prev.profile) return prev;
+        return {
+          ...prev,
+          profile: {
+            ...prev.profile,
+            name: clean,
+            color: GLITCH_COLORS.some((c) => c.id === color)
+              ? color
+              : prev.profile.color,
+            sigil: GLITCH_SIGILS.includes(sigil) ? sigil : prev.profile.sigil,
+          },
+        };
+      });
+      return true;
+    },
+    [updateSave]
+  );
+
+  // New Glitch on this device: wipe profile + progress, keep
+  // only the sound preference (that's the device talking).
+  const resetSave = useCallback(() => {
+    const fresh = defaultSave();
+    fresh.preferences.soundMuted = saveRef.current.preferences.soundMuted;
+    writeSave(fresh);
+  }, [writeSave]);
+
+  const recordWorldDiscovery = useCallback(
+    (id) => {
+      if (saveRef.current.progress.worldDiscoveries.includes(id)) return false;
+      updateSave((prev) => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          worldDiscoveries: [...prev.progress.worldDiscoveries, id],
+        },
+      }));
+      return true;
+    },
+    [updateSave]
+  );
+
+  const recordSceneDiscovery = useCallback(
+    (id) => {
+      if (saveRef.current.progress.sceneDiscoveries.includes(id)) return false;
+      updateSave((prev) => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          sceneDiscoveries: [...prev.progress.sceneDiscoveries, id],
+        },
+      }));
+      return true;
+    },
+    [updateSave]
+  );
+
+  const recordCheckoutDiscovery = useCallback(
+    (id) => {
+      if (saveRef.current.progress.checkoutDiscoveries.includes(id)) return false;
+      updateSave((prev) => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          checkoutDiscoveries: [...prev.progress.checkoutDiscoveries, id],
+        },
+      }));
+      return true;
+    },
+    [updateSave]
+  );
+
+  const recordVisit = useCallback(
+    (path) => {
+      if (!path || saveRef.current.progress.visitedLocations.includes(path)) {
+        return false;
+      }
+      updateSave((prev) => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          visitedLocations: [...prev.progress.visitedLocations, path],
+        },
+      }));
+      return true;
+    },
+    [updateSave]
+  );
+
+  const recordCheckoutVisit = useCallback(() => {
+    updateSave((prev) => ({
+      ...prev,
+      progress: {
+        ...prev.progress,
+        checkoutVisits: prev.progress.checkoutVisits + 1,
+      },
+    }));
+  }, [updateSave]);
+
+  const recordCheckoutStage = useCallback(
+    (stageIndex, stageId, seconds) => {
+      const prev = saveRef.current.progress;
+      const deeper = stageIndex > prev.checkoutMaxStage;
+      const longer = seconds > prev.checkoutTotalSeconds;
+      if (!deeper && !longer) return;
+      updateSave((p) => ({
+        ...p,
+        progress: {
+          ...p.progress,
+          checkoutMaxStage: Math.max(p.progress.checkoutMaxStage, stageIndex),
+          checkoutMaxStageId: deeper ? stageId : p.progress.checkoutMaxStageId,
+          checkoutTotalSeconds: Math.max(p.progress.checkoutTotalSeconds, seconds),
+        },
+      }));
+    },
+    [updateSave]
+  );
+
+  const setRadioState = useCallback(
+    (patch, opts) => {
+      updateSave(
+        (prev) => ({
+          ...prev,
+          progress: {
+            ...prev.progress,
+            radio: { ...prev.progress.radio, ...patch },
+          },
+        }),
+        opts
+      );
+    },
+    [updateSave]
+  );
+
+  const addMixtapeDraft = useCallback(
+    (title, track) => {
+      const clean = cleanGlitchName(title).slice(0, 40);
+      if (!clean) return false;
+      updateSave((prev) => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          mixtapeDrafts: [
+            {
+              id: `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+              title: clean,
+              track: Number.isFinite(track) ? Math.floor(track) : 0,
+              createdAt: nowIso(),
+            },
+            ...prev.progress.mixtapeDrafts,
+          ].slice(0, 12),
+        },
+      }));
+      return true;
+    },
+    [updateSave]
+  );
+
+  const removeMixtapeDraft = useCallback(
+    (id) => {
+      updateSave((prev) => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          mixtapeDrafts: prev.progress.mixtapeDrafts.filter((d) => d.id !== id),
+        },
+      }));
+    },
+    [updateSave]
+  );
+
+  const value = useMemo(
+    () => ({
+      save,
+      profile: save.profile,
+      hasProfile: Boolean(save.profile),
+      savePulse,
+      createProfile,
+      continueProfile,
+      updateProfile,
+      resetSave,
+      recordWorldDiscovery,
+      recordSceneDiscovery,
+      recordCheckoutDiscovery,
+      recordVisit,
+      recordCheckoutVisit,
+      recordCheckoutStage,
+      setRadioState,
+      addMixtapeDraft,
+      removeMixtapeDraft,
+    }),
+    [
+      save,
+      savePulse,
+      createProfile,
+      continueProfile,
+      updateProfile,
+      resetSave,
+      recordWorldDiscovery,
+      recordSceneDiscovery,
+      recordCheckoutDiscovery,
+      recordVisit,
+      recordCheckoutVisit,
+      recordCheckoutStage,
+      setRadioState,
+      addMixtapeDraft,
+      removeMixtapeDraft,
+    ]
+  );
+
+  return <SaveContext.Provider value={value}>{children}</SaveContext.Provider>;
+}
+
+export function useSave() {
+  const ctx = useContext(SaveContext);
+  if (!ctx) throw new Error("useSave must be used inside <SaveProvider>");
+  return ctx;
+}

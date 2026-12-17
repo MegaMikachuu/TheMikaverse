@@ -1,0 +1,400 @@
+/* ============================================================
+   LocationScene — visual locations (Phase 5).
+   A framed illustrated scene with tappable hotspots and a
+   dialogue card. Palette: deep purple / black / antique gold /
+   emerald / candlelight, pixel accents. Scenes render inside
+   the OS window chrome (on-theme) and scale to mobile.
+   ============================================================ */
+
+.scene {
+  margin: 0 0 18px;
+  border: 2px solid;
+  border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
+  background: #160833;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.scene-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px 10px;
+  background: linear-gradient(90deg, var(--os-purple-deep), #3b1470 60%, #123a4a);
+  border-bottom: 2px solid var(--os-gold);
+}
+
+.scene-name {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(0.85rem, 2.6vw, 1.15rem);
+  line-height: 1.5;
+  color: var(--os-gold);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scene-intro {
+  margin: 6px 0 0;
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: #e8dcff;
+  max-width: 56ch;
+}
+
+.scene-head-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.scene-discovery-chip {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: var(--os-ink);
+  background: var(--os-gold);
+  border: 2px solid #8a6d00;
+  padding: 1px 10px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.scene-backlink {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: var(--os-emerald);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.scene-backlink:hover,
+.scene-backlink:focus-visible {
+  text-decoration: underline;
+}
+
+/* ---------- Stage ---------- */
+
+.scene-stage {
+  position: relative;
+  /* Matches the SceneArt viewBox (800×550) so hotspot
+     percentages align with the art at every size. */
+  aspect-ratio: 16 / 11;
+  background: #0a0518;
+  overflow: hidden;
+}
+
+.scene-art {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Hotspots ---------- */
+
+.scene-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.scene-hotspot-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--os-gold);
+  background: rgba(18, 8, 31, 0.82);
+  border: 2px solid var(--os-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 217, 77, 0.18), 0 0 16px rgba(255, 217, 77, 0.45);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.scene-hotspot:hover .scene-hotspot-dot,
+.scene-hotspot:focus-visible .scene-hotspot-dot {
+  transform: scale(1.14);
+  background: rgba(123, 47, 247, 0.75);
+}
+
+.scene-hotspot.is-active .scene-hotspot-dot {
+  background: var(--os-purple);
+  color: #fff;
+  transform: scale(1.14);
+}
+
+.scene-hotspot.is-found .scene-hotspot-dot {
+  border-color: var(--os-emerald);
+  color: var(--os-emerald);
+  box-shadow: 0 0 0 3px rgba(46, 230, 168, 0.14), 0 0 12px rgba(46, 230, 168, 0.35);
+}
+
+.scene-hotspot-label {
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  line-height: 1.1;
+  padding: 1px 6px;
+  background: rgba(10, 5, 24, 0.85);
+  border: 1px solid rgba(255, 217, 77, 0.55);
+  color: #fff3d6;
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scene-hotspot-new {
+  position: absolute;
+  top: -2px;
+  right: 2px;
+  color: var(--os-pink);
+  font-size: 1rem;
+  text-shadow: 0 0 6px var(--os-pink);
+  animation: scene-sparkle 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes scene-sparkle {
+  from {
+    opacity: 0.45;
+    transform: scale(0.85) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15) rotate(8deg);
+  }
+}
+
+/* ---------- Dialogue card ---------- */
+
+.scene-dialogue {
+  padding: 12px 14px 14px;
+  background: linear-gradient(180deg, #1b0640, #12081f);
+  border-top: 2px solid #3b1470;
+  min-height: 92px;
+}
+
+.scene-dialogue-hint {
+  margin: 8px 0;
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  color: #cdbcf0;
+  text-align: center;
+}
+
+.scene-card {
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  background: var(--os-panel);
+  color: #241047;
+  padding: 10px 14px 12px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  animation: scene-card-in 0.18s ease-out;
+}
+
+@keyframes scene-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.scene-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scene-card-heading {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #3b1470;
+}
+
+.scene-card-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--os-panel);
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  color: #241047;
+  font: inherit;
+  cursor: pointer;
+}
+
+.scene-card-body {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.scene-card-action-result {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #12081f;
+  border: 2px solid var(--os-gold);
+  color: #ffe9a8;
+}
+
+.scene-card-action-title {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--os-emerald);
+}
+
+.scene-card-action-result .scene-card-body {
+  color: #f3ecff;
+}
+
+.scene-card-note {
+  margin: 8px 0 0;
+  font-family: "VT323", monospace;
+  font-size: 1.05rem;
+  color: #6b5b95;
+}
+
+.scene-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- Scene-art animation hooks (SVG classes) ---------- */
+
+.scene .art-flicker {
+  animation: scene-flicker 3.2s steps(1) infinite;
+}
+
+@keyframes scene-flicker {
+  0%, 100% { opacity: 1; }
+  8% { opacity: 0.55; }
+  10% { opacity: 1; }
+  46% { opacity: 0.8; }
+  48% { opacity: 1; }
+  72% { opacity: 0.6; }
+  74% { opacity: 1; }
+}
+
+.scene .art-float {
+  animation: scene-float 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes scene-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-7px); }
+}
+
+.scene .art-bob {
+  animation: scene-bob 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes scene-bob {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+.scene .art-glow-pulse {
+  animation: scene-glow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes scene-glow {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.scene .art-spin-slow {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: scene-spin 14s linear infinite;
+}
+
+@keyframes scene-spin {
+  to { transform: rotate(360deg); }
+}
+
+.scene .art-drift {
+  animation: scene-drift 9s ease-in-out infinite alternate;
+}
+
+@keyframes scene-drift {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 640px) {
+  .scene-hotspot-label {
+    font-size: 0.85rem;
+    max-width: 96px;
+  }
+
+  .scene-hotspot-dot {
+    width: 34px;
+    height: 34px;
+  }
+
+  .scene-head-side {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .scene-intro {
+    font-size: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-hotspot-new,
+  .scene .art-flicker,
+  .scene .art-float,
+  .scene .art-bob,
+  .scene .art-glow-pulse,
+  .scene .art-spin-slow,
+  .scene .art-drift,
+  .scene-card {
+    animation: none !important;
+  }
+
+  .scene-hotspot-dot {
+    transition: none;
+  }
+}

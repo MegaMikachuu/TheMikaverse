@@ -197,6 +197,7 @@ export const RADIO = {
   callsign: "VRFM", // station call sign from Mikachu's art: "VRFM 112.9 — The Velvet Rift"
   title: "C:\\Mikaverse\\VelvetRiftRadio.exe",
   glyph: "radio",
+  path: "/radio", // Phase 5 studio scene (mini radio window remains for quick tuning)
   x: 70,
   y: 14,
   wx: 72,
@@ -316,10 +317,46 @@ export const WORLD = {
   ],
 };
 
+// ============================================================
+// Phase 5 visual-location routes. These are real places with
+// scenes, reached from the Hexchange street, the world map,
+// and desktop icons. They aren't top-level LOCATIONS (no
+// extra desktop icons), but the window chrome still needs a
+// title/glyph/blurb for them — locationForPath checks here.
+// ============================================================
+export const SCENE_ROUTES = [
+  {
+    path: "/hexchange/witch-better-have-my-hex",
+    label: "Witch Better Have My Hex",
+    title: "C:\\Mikaverse\\Hexchange\\WitchBetterHaveMyHex.exe",
+    glyph: "sparkle",
+    blurb:
+      "Witch Better Have My Hex — petty enchantments, emotional recovery, supernatural beauty. Petty LaBelle is floating. Snappy is judging your aura.",
+  },
+  {
+    path: "/hexchange/rift-cafe",
+    label: "Rift Café",
+    title: "C:\\Mikaverse\\Hexchange\\RiftCafe.exe",
+    glyph: "cup",
+    blurb:
+      "Rift Café — candlelight, warm cups, and the Rift humming under the floorboards. Sit a while, Glitch.",
+  },
+  {
+    path: "/radio",
+    label: "Velvet Rift Radio 112.9 FM",
+    title: "C:\\Mikaverse\\VelvetRiftRadio\\Studio.exe",
+    glyph: "radio",
+    blurb:
+      "the Velvet Rift Radio Station, 112.9 FM — listen to radio from around the Mikaverse, or make a friend an old-school mixtape.",
+  },
+];
+
 export function locationForPath(pathname) {
   return (
     LOCATIONS.find((loc) => loc.path === pathname) ||
     LOCATIONS.find((loc) => loc.path.toLowerCase() === pathname.toLowerCase()) ||
+    SCENE_ROUTES.find((loc) => loc.path === pathname) ||
+    SCENE_ROUTES.find((loc) => loc.path.toLowerCase() === pathname.toLowerCase()) ||
     LOCATIONS[0]
   );
 }
@@ -356,7 +393,7 @@ export const CHARACTERS = [
       },
       {
         name: "Romeo",
-        blurb: "Bearded dragon, lil' desert king. Slow-burn truth detection: if Romeo blinks, you lied.",
+        blurb: "Bearded dragon, lil' desert king — beloved, and missed. In the Mikaverse his sunny spot stays warm.",
       },
     ],
     storyNote: "deeper story loading… Mikachu's still writing this one.",
@@ -382,7 +419,7 @@ export const CHARACTERS = [
     familiars: [
       {
         name: "Luna",
-        blurb: "Dachshund mix. Judgy. Loyal. Smarter than all of us. Definitely has her own detective badge. Definitely judging you.",
+        blurb: "Dachshund mix. Judgy. Loyal. Smarter than all of us. Definitely has her own detective badge. Definitely judging you — beloved, and missed; the badge stays on duty in the Mikaverse.",
       },
     ],
     storyNote: "deeper story loading… Mikachu's still writing this one.",
@@ -458,6 +495,7 @@ export const HEXCHANGE = {
       wx: 34,
       wy: 22,
       status: "Established Record",
+      path: "/hexchange/rift-cafe", // Phase 5 interior scene
       blurb: "A café on the Rift side of the district. Story loading… Mikachu's still writing this one.",
     },
     {
@@ -507,6 +545,7 @@ export const HEXCHANGE = {
       wx: 44,
       wy: 15,
       status: "Established Record",
+      path: "/hexchange/witch-better-have-my-hex", // Phase 5 interior scene
       blurb:
         "A magical retail shop specializing in petty enchantments, emotional recovery, and supernatural beauty products.",
       staff: [
@@ -548,6 +587,27 @@ export const HEXCHANGE = {
       wy: 49,
       status: "Established Record",
       blurb: "A Hexchange storefront. Story loading… Mikachu's still writing this one.",
+    },
+    {
+      // PRIVACY RENAME PENDING (Dec 17, 2026): the Blade Witch
+      // is based on a real friend of Mikachu's, so her real
+      // name does NOT appear on the public site. "The Blade
+      // Witch" is the placeholder title until Mikachu picks
+      // the character's new name. Do not restore the real name.
+      id: "snips-and-spells",
+      name: "Snips & Spells",
+      glyph: "sparkle",
+      wx: 40,
+      wy: 58,
+      status: "Established Record",
+      blurb:
+        "A salon where the trims tell the truth. Story loading… Mikachu's still writing this one.",
+      staff: [
+        {
+          name: "The Blade Witch",
+          role: "Head Stylist of Snips & Spells; her “Truth Trim” sees through lies. (New name coming — Mikachu is renaming her for privacy.)",
+        },
+      ],
     },
   ],
 };

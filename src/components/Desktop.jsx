@@ -5,7 +5,9 @@ import { iconBlip, doubleClick, hoverTick } from "../audio/sound.js";
 
 // The desktop itself: a grid of location icons over the starfield.
 // Single click opens the location window (double-click energy, single-click reality).
-export default function Desktop({ onOpenRadio }) {
+// Phase 5: the radio icon steps into the studio scene (/radio);
+// the mini radio window remains available from the taskbar.
+export default function Desktop() {
   const { pathname } = useLocation();
 
   return (
@@ -53,7 +55,7 @@ export default function Desktop({ onOpenRadio }) {
           </Link>
         ))}
 
-        <button type="button" className="desktop-icon" onClick={() => { iconBlip(); onOpenRadio(); }} onMouseEnter={hoverTick} onFocus={hoverTick}>
+        <Link to={RADIO.path} className="desktop-icon" onClick={iconBlip} onMouseEnter={hoverTick} onFocus={hoverTick} aria-label="Enter the Velvet Rift Radio studio">
           <span className="desktop-icon-tile is-radio">
             <PixelIcon glyph={RADIO.glyph} />
           </span>
@@ -61,7 +63,7 @@ export default function Desktop({ onOpenRadio }) {
             {RADIO.label}
             <span className="desktop-icon-sub">{RADIO.sublabel}</span>
           </span>
-        </button>
+        </Link>
       </div>
 
       <p className="desktop-hint">

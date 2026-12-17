@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PixelIcon from "../components/PixelIcon.jsx";
 import WindowFrame from "../components/WindowFrame.jsx";
+import { useSave } from "../save/SaveContext.jsx";
 import { CHECKOUT, LOCATIONS } from "../data/locations.js";
 import {
   doorBell,
@@ -35,25 +36,6 @@ import "./CheckOut.css";
 // exits). Layout/rules/staff/inventory remain hers to document
 // in CHECKOUT data (locations.js).
 // ============================================================
-
-const FOUND_KEY = "mikaverse-checkout-discoveries";
-
-function loadFound() {
-  try {
-    const raw = window.localStorage.getItem(FOUND_KEY);
-    return new Set(raw ? JSON.parse(raw) : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveFound(set) {
-  try {
-    window.localStorage.setItem(FOUND_KEY, JSON.stringify([...set]));
-  } catch {
-    /* private mode — discoveries just won't persist */
-  }
-}
 
 const SPOT_SOUNDS = {
   "door-bell": doorBell,
@@ -89,7 +71,14 @@ function ShelfRows({ seed }) {
 
 export default function CheckOut() {
   const navigate = useNavigate();
-  const [found, setFound] = useState(loadFound);
+  const {
+    save,
+    profile,
+    recordCheckoutDiscovery,
+    recordCheckoutVisit,
+    recordCheckoutStage,
+  } = useSave();
+  const found = new Set(save.progress.checkoutDiscoveries);
   const [card, setCard] = useState(null);
   const [announcement, setAnnouncement] = useState(null);
   const [stage, setStage] = useState(0);
@@ -111,8 +100,14 @@ export default function CheckOut() {
   }, []);
 
   // The bell rings a half-second before you touch the door.
-  // The freezer hums the whole time you're inside.
+  // The freezer hums the whole time you're inside. The store
+  // remembers every visit in the save file.
+  const visitRecordedRef = useRef(false);
   useEffect(() => {
+    if (!visitRecordedRef.current) {
+      visitRecordedRef.current = true;
+      recordCheckoutVisit();
+    }
     // The store connects to you first: a short dial-up chirp,
     // then the bell that rings before you touch the door.
     dialBlip();
@@ -122,6 +117,7 @@ export default function CheckOut() {
       clearTimeout(bell);
       freezerHum.stop();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Time inside drives the distortion (her lore: the longer
@@ -139,6 +135,7 @@ export default function CheckOut() {
     if (next !== stage) {
       setStage(next);
       const st = stages[next];
+      recordCheckoutStage(next, st.id, seconds);
       if (st.announcement) announce(st.announcement);
       if (st.id === "warping") {
         setAisleSwapped(true);
@@ -156,7 +153,20 @@ export default function CheckOut() {
       }
       if (st.id === "stirring" && !reducedMotion.current) glitchZap();
     }
-  }, [seconds, stage, stages, announce]);
+  }, [seconds, stage, stages, announce, recordCheckoutStage]);
+
+  // Leaving the store writes your longest stay to the save.
+  const secondsRef = useRef(0);
+  useEffect(() => {
+    secondsRef.current = seconds;
+  }, [seconds]);
+  useEffect(
+    () => () => {
+      recordCheckoutStage(stageRef.current, stages[stageRef.current]?.id || "calm", secondsRef.current);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   // The unseen manager, on the PA: first announcement ~10s
   // after entry, then rotating every ~30s. Timers run off a
@@ -193,31 +203,28 @@ export default function CheckOut() {
     return () => clearTimeout(t);
   }, [announcement]);
 
-  const poke = useCallback((spot) => {
-    const sfx = SPOT_SOUNDS[spot.id] || uiClick;
-    sfx();
-    setFound((prev) => {
-      if (prev.has(spot.id)) return prev;
-      const next = new Set(prev);
-      next.add(spot.id);
-      saveFound(next);
-      if (next.size === CHECKOUT.spots.length) {
+  const poke = useCallback(
+    (spot) => {
+      const sfx = SPOT_SOUNDS[spot.id] || uiClick;
+      sfx();
+      const isNew = recordCheckoutDiscovery(spot.id);
+      if (isNew && found.size + 1 === CHECKOUT.spots.length) {
         setTimeout(() => {
           setCard({
             title: "C:\\Mikaverse\\TheCheckOut\\Receipt.txt",
             heading: "you poked everything in the store ✦",
-            body: "The register prints a receipt nobody asked for. Everything has a price — yours reads: one (1) story, still loading. Come back when the store grows, Glitch.",
+            body: `The register prints a receipt nobody asked for. Everything has a price — yours reads: one (1) story, still loading. Come back when the store grows${profile ? `, ${profile.name}` : ", Glitch"}.`,
           });
         }, 400);
       }
-      return next;
-    });
-    setCard({
-      title: `C:\\Mikaverse\\TheCheckOut\\${spot.id}.txt`,
-      heading: spot.heading,
-      body: spot.body,
-    });
-  }, []);
+      setCard({
+        title: `C:\\Mikaverse\\TheCheckOut\\${spot.id}.txt`,
+        heading: spot.heading,
+        body: spot.body,
+      });
+    },
+    [recordCheckoutDiscovery, found.size, profile]
+  );
 
   // At the unstable stage the world door gets ideas: it may
   // deposit the Glitch somewhere completely different. The
@@ -254,6 +261,12 @@ export default function CheckOut() {
 
       <p className="checkout-status">
         ✦ {CHECKOUT.status} · discoveries {found.size}/{CHECKOUT.spots.length}
+        {save.progress.checkoutVisits > 0
+          ? ` · visit #${save.progress.checkoutVisits}`
+          : ""}
+        {save.progress.checkoutMaxStage > 0
+          ? ` · deepest warp: ${save.progress.checkoutMaxStageId}`
+          : ""}
       </p>
       <p className="checkout-promise">{CHECKOUT.promise}</p>
       <p className="checkout-intro">{CHECKOUT.intro}</p>

@@ -1,17 +1,27 @@
 import { Link } from "react-router-dom";
 import PixelIcon from "../components/PixelIcon.jsx";
+import LocationScene from "../components/LocationScene.jsx";
+import { HexchangeStreetArt } from "../components/scenes/SceneArt.jsx";
 import { HEXCHANGE, LOCATIONS } from "../data/locations.js";
+import { SCENES } from "../data/scenes.js";
 import "./Hexchange.css";
 
 // Hexchange District — Official Canon (Archive v2.1).
-// A shifting cobblestone shopping district. This window is
-// the district directory; the world scene holds the streets.
+// A shifting cobblestone shopping district. Phase 5: the
+// street itself is a visual scene — crooked storefronts with
+// glowing signs, the Grudge Library looming, The Check Out's
+// neon corner. Click a door to step inside. The directory
+// below keeps the district's records.
 const grudge = LOCATIONS.find((loc) => loc.path === "/grudge-library");
 const checkout = LOCATIONS.find((loc) => loc.path === "/check-out");
 
 export default function Hexchange() {
   return (
     <div className="Hexchange">
+      <LocationScene scene={SCENES.hexchange}>
+        <HexchangeStreetArt />
+      </LocationScene>
+
       <h1>Hexchange District</h1>
       <p className="hex-status">✦ {HEXCHANGE.status} ✦</p>
       <p className="hex-blurb">{HEXCHANGE.blurb}</p>
@@ -49,6 +59,11 @@ export default function Hexchange() {
             </h3>
             <p className="hex-card-status">{spot.status}</p>
             <p>{spot.blurb}</p>
+            {spot.path && (
+              <Link to={spot.path} className="retro-btn is-gold hex-enter">
+                step inside →
+              </Link>
+            )}
           </article>
         ))}
       </div>
@@ -81,6 +96,11 @@ export default function Hexchange() {
                   </p>
                 ))}
               </div>
+            )}
+            {spot.path && (
+              <Link to={spot.path} className="retro-btn is-gold hex-enter">
+                step inside →
+              </Link>
             )}
           </article>
         ))}

@@ -174,6 +174,13 @@ const GLYPHS = {
       <path d="M19 15l.9 2.4L22 18l-2.1.7L19 21l-.9-2.3L16 18l2.1-.6z" fill="currentColor" />
     </>
   ),
+  floppy: (
+    <>
+      <path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <path d="M8 3v6h8V3M8 21v-7h8v7" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M10 16h4" stroke="currentColor" strokeWidth="2" />
+    </>
+  ),
 };
 
 export default function PixelIcon({ glyph, size = 30 }) {

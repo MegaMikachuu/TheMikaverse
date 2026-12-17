@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LOCATIONS, RADIO, MAP, EXE } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 import SoundToggle from "./SoundToggle.jsx";
+import { useSave, colorById } from "../save/SaveContext.jsx";
 import { startPop, taskPress, iconBlip, hoverTick } from "../audio/sound.js";
 
 function useClock() {
@@ -22,10 +23,13 @@ export default function Taskbar({
   radioOpen,
   onOpenRadio,
   onCloseRadio,
+  onOpenProfile,
 }) {
   const [startOpen, setStartOpen] = useState(false);
   const clock = useClock();
   const barRef = useRef(null);
+  const { profile } = useSave();
+  const profileColor = colorById(profile?.color);
 
   useEffect(() => {
     if (!startOpen) return;
@@ -99,6 +103,16 @@ export default function Taskbar({
                 About this PC
               </Link>
             </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => { iconBlip(); setStartOpen(false); onOpenProfile?.(); }}
+                onMouseEnter={hoverTick} onFocus={hoverTick}
+              >
+                <PixelIcon glyph="floppy" size={20} />
+                {profile ? `Glitch profile — ${profile.name}` : "Log in as a Glitch"}
+              </button>
+            </li>
           </ul>
         </nav>
       )}
@@ -140,6 +154,24 @@ export default function Taskbar({
       )}
 
       <span className="taskbar-spacer" />
+
+      <button
+        type="button"
+        className="glitch-chip"
+        onClick={() => { taskPress(); onOpenProfile?.(); }}
+        onMouseEnter={hoverTick} onFocus={hoverTick}
+        style={profile ? { borderColor: profileColor.accent } : undefined}
+        title={profile ? `${profile.name}'s Glitch profile — progress saved on this device` : "Log in as a Glitch to save progress"}
+      >
+        <span
+          className="glitch-chip-sigil"
+          style={profile ? { color: profileColor.accent } : undefined}
+          aria-hidden="true"
+        >
+          {profile ? profile.sigil : "☾"}
+        </span>
+        <span className="glitch-chip-name">{profile ? profile.name : "guest Glitch"}</span>
+      </button>
 
       <span className="taskbar-tray" aria-label={`Current time ${clock}`}>
         <SoundToggle />

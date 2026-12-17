@@ -1,0 +1,386 @@
+/* Mikaverse OS startup — BIOS, splash, Glitch login. */
+
+.startup {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: #05020d;
+  overflow-y: auto;
+  padding: 24px 12px;
+}
+
+.startup-corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 3;
+}
+
+.startup-skip {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #cdbcf0;
+  background: rgba(18, 8, 31, 0.85);
+  border: 2px solid var(--os-panel-dark);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.startup-skip:hover,
+.startup-skip:focus-visible {
+  color: var(--os-gold);
+  border-color: var(--os-gold);
+}
+
+.startup-cursor {
+  animation: startup-blink 0.8s steps(1) infinite;
+}
+
+@keyframes startup-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- BIOS ---------- */
+
+.startup-bios {
+  width: min(680px, 94vw);
+  font-family: "VT323", monospace;
+  color: var(--os-emerald);
+  text-shadow: 0 0 6px rgba(46, 230, 168, 0.4);
+}
+
+.startup-bios-brand {
+  font-size: 1.5rem;
+  color: #eafff5;
+  margin: 0 0 18px;
+  letter-spacing: 1px;
+}
+
+.startup-bios-line {
+  font-size: 1.4rem;
+  line-height: 1.4;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.startup-bios-hint {
+  margin-top: 26px;
+  font-size: 1.2rem;
+  color: #8f7cc4;
+  text-shadow: none;
+}
+
+/* ---------- Splash ---------- */
+
+.startup-splash {
+  width: min(560px, 94vw);
+  text-align: center;
+}
+
+.startup-logo {
+  display: block;
+  width: min(460px, 86vw);
+  height: auto;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 0 20px rgba(255, 217, 77, 0.35));
+}
+
+.startup-logo.is-small {
+  width: min(320px, 76vw);
+  margin-bottom: 4px;
+}
+
+.startup-os-name {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(1rem, 4.5vw, 1.5rem);
+  color: var(--os-gold);
+  text-shadow: 3px 3px 0 var(--os-purple);
+  margin: 0 0 22px;
+}
+
+.startup-bar {
+  height: 24px;
+  background: #12081f;
+  border: 2px solid;
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+  overflow: hidden;
+}
+
+.startup-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--os-purple) 0 14px,
+    var(--os-pink) 14px 18px,
+    var(--os-purple) 18px 32px
+  );
+  transition: width 0.12s linear;
+}
+
+.startup-status {
+  font-family: "VT323", monospace;
+  font-size: 1.3rem;
+  color: #cdbcf0;
+  margin: 12px 0 0;
+}
+
+/* ---------- Login ---------- */
+
+.startup-login {
+  width: min(460px, 94vw);
+  text-align: center;
+}
+
+.glitch-login {
+  background: rgba(18, 8, 31, 0.94);
+  border: 2px solid var(--os-purple);
+  box-shadow: 0 0 0 2px #000, 0 0 42px rgba(123, 47, 247, 0.5);
+  padding: 24px 24px 20px;
+  text-align: center;
+  color: #f3ecff;
+}
+
+.glitch-login-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(0.85rem, 3.6vw, 1.05rem);
+  line-height: 1.7;
+  color: var(--os-gold);
+  text-shadow: 2px 2px 0 var(--os-purple);
+  margin: 0 0 16px;
+}
+
+.glitch-login-avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  font-size: 2.2rem;
+  background: #12081f;
+  border: 3px solid var(--glitch-accent, #c9a7ff);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55), 0 0 18px rgba(201, 167, 255, 0.3);
+}
+
+.glitch-login-label {
+  display: block;
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  color: #cdbcf0;
+  margin: 0 0 6px;
+  text-align: left;
+}
+
+.glitch-login-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-family: "VT323", monospace;
+  font-size: 1.5rem;
+  color: #eafff5;
+  background: #0a0518;
+  border: 2px solid;
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+  outline: none;
+}
+
+.glitch-login-input:focus {
+  border-color: var(--os-gold);
+  box-shadow: 0 0 12px rgba(255, 217, 77, 0.35);
+}
+
+.glitch-login-fieldset {
+  border: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.glitch-login-fieldset .glitch-login-label {
+  padding: 0;
+}
+
+.glitch-login-swatches,
+.glitch-login-sigils {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.glitch-login-swatch {
+  width: 44px;
+  height: 44px;
+  border: 3px solid;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.glitch-login-swatch.is-chosen {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  transform: translate(-1px, -1px);
+}
+
+.glitch-login-chosen {
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: var(--os-gold);
+  margin: 6px 0 0;
+}
+
+.glitch-login-sigil {
+  width: 48px;
+  height: 48px;
+  font-size: 1.5rem;
+  color: #cdbcf0;
+  background: #12081f;
+  border: 2px solid var(--os-panel-dark);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.glitch-login-sigil.is-chosen {
+  border-width: 3px;
+  background: #241047;
+}
+
+.glitch-login-error {
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  color: #ff8fb3;
+  margin: 14px 0 0;
+}
+
+.glitch-login-jackin {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.85rem;
+  color: var(--os-ink);
+  background: var(--os-gold);
+  border: 2px solid;
+  border-color: #fff3b0 #8a6d00 #8a6d00 #fff3b0;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+  animation: startup-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.glitch-login-jackin:hover {
+  background: #ffe97a;
+}
+
+.glitch-login-jackin:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+@keyframes startup-pulse {
+  from {
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6), 0 0 8px rgba(255, 217, 77, 0.35);
+  }
+  to {
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 217, 77, 0.75);
+  }
+}
+
+.glitch-login-note {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #cdbcf0;
+  margin: 14px 0 0;
+}
+
+.glitch-login-switch {
+  margin-top: 14px;
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  color: var(--os-gold);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.glitch-login-switch:hover,
+.glitch-login-switch:focus-visible {
+  color: #ffe97a;
+}
+
+.glitch-login-confirm {
+  margin-top: 16px;
+  padding: 12px;
+  background: #2a0f1e;
+  border: 2px solid #ff8fb3;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.glitch-login-confirm p {
+  margin: 0 0 10px;
+}
+
+.glitch-login-confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.retro-btn.is-danger {
+  background: #ff8fb3;
+}
+
+/* Profile overlay (opened from taskbar / HUD / desktop) */
+
+.profile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 290;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 2, 13, 0.78);
+  padding: 20px 12px;
+  overflow-y: auto;
+}
+
+.profile-overlay-card {
+  width: min(460px, 94vw);
+}
+
+.profile-overlay-close {
+  display: block;
+  margin: 0 0 8px auto;
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #cdbcf0;
+  background: rgba(18, 8, 31, 0.9);
+  border: 2px solid var(--os-panel-dark);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.profile-overlay-close:hover,
+.profile-overlay-close:focus-visible {
+  color: var(--os-gold);
+  border-color: var(--os-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startup-cursor,
+  .glitch-login-jackin {
+    animation: none;
+  }
+  .startup-bar-fill {
+    transition: none;
+  }
+}

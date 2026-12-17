@@ -1,17 +1,27 @@
 import ChaosShopLogo from "../components/ChaosShopLogo.jsx";
 import CharacterSpotlight from "../components/CharacterSpotlight.jsx";
+import LocationScene from "../components/LocationScene.jsx";
+import { ChaosShopArt } from "../components/scenes/SceneArt.jsx";
 import { LOCATIONS, CHARACTERS } from "../data/locations.js";
+import { SCENES } from "../data/scenes.js";
 import "./Shop.css";
 
 // Mikachu's Cosmic Chaos Shop of Wonders.
-// The real-world till lives on Gumroad; products are still
-// loading in, so this is the shop entrance — no fake listings.
+// Phase 5: step inside — storm cloud over the counter, Kat
+// the Money Witch, Zion and Romeo on duty, wonder shelves
+// and the book corner. The real-world till lives on Gumroad;
+// products are still loading in, so the shelves link out
+// honestly — no fake listings.
 const shop = LOCATIONS.find((loc) => loc.path === "/shop");
 const kat = CHARACTERS.find((c) => c.id === "kat");
 
 export default function Shop() {
   return (
     <div className="shop-page">
+      <LocationScene scene={SCENES.chaosShop}>
+        <ChaosShopArt />
+      </LocationScene>
+
       <div className="shop-overlay">
         {shop.image ? (
           <img

@@ -6,6 +6,7 @@ import WindowFrame from "../components/WindowFrame.jsx";
 import RadioWindow from "../components/RadioWindow.jsx";
 import BootSequence from "../components/BootSequence.jsx";
 import SoundToggle from "../components/SoundToggle.jsx";
+import { useSave, colorById } from "../save/SaveContext.jsx";
 import {
   hoverTick,
   discoveryChime,
@@ -28,24 +29,6 @@ import "./World.css";
 // ============================================================
 
 const { sceneWidth: SW, sceneHeight: SH } = WORLD;
-const FOUND_KEY = "mikaverse-discoveries";
-
-function loadFound() {
-  try {
-    const raw = window.localStorage.getItem(FOUND_KEY);
-    return new Set(raw ? JSON.parse(raw) : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveFound(set) {
-  try {
-    window.localStorage.setItem(FOUND_KEY, JSON.stringify([...set]));
-  } catch {
-    /* private mode etc. — discoveries just won't persist */
-  }
-}
 
 // Chunky pixel-art landmarks, one per location type.
 function LandmarkArt({ type }) {
@@ -297,13 +280,14 @@ function LunaArt() {
   );
 }
 
-export default function World() {
+export default function World({ onOpenProfile }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { save, profile, recordWorldDiscovery, recordVisit } = useSave();
+  const found = new Set(save.progress.worldDiscoveries);
   const [booting, setBooting] = useState(() => Boolean(location.state?.boot));
   const [card, setCard] = useState(null);
   const [readout, setReadout] = useState(null);
-  const [found, setFound] = useState(loadFound);
   const [radioOpen, setRadioOpen] = useState(false);
   const [fit, setFit] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 700
@@ -321,6 +305,12 @@ export default function World() {
     if (location.state?.boot) {
       navigate(location.pathname, { replace: true, state: null });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The world counts as a visited place in the save file.
+  useEffect(() => {
+    recordVisit("/world");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -371,27 +361,23 @@ export default function World() {
 
   const discover = useCallback(
     (egg) => {
-      setFound((prev) => {
-        if (prev.has(egg.id)) return prev;
+      const isNew = recordWorldDiscovery(egg.id);
+      if (isNew) {
         discoveryChime();
-        const next = new Set(prev);
-        next.add(egg.id);
-        saveFound(next);
-        if (next.size === TOTAL_DISCOVERIES) {
+        if (found.size + 1 === TOTAL_DISCOVERIES) {
           setTimeout(() => {
             setCard({
               title: "C:\\Mikaverse\\Secrets.txt",
               heading: "you found every secret… for now ✦",
-              body: "every hidden corner, poked. every character, met. Mikachu's hiding more as the world grows. nice exploring, Glitch.",
+              body: `every hidden corner, poked. every character, met. Mikachu's hiding more as the world grows. nice exploring${profile ? `, ${profile.name}` : ", Glitch"}.`,
             });
           }, 400);
         }
-        return next;
-      });
+      }
       setCard(egg);
       if (egg.opensRadio) setRadioOpen(true);
     },
-    [TOTAL_DISCOVERIES]
+    [TOTAL_DISCOVERIES, recordWorldDiscovery, found.size, profile]
   );
 
   const meetCharacter = useCallback(
@@ -419,7 +405,8 @@ export default function World() {
 
   useEffect(() => () => ambience.stop(), []);
 
-  // Luna judges the Glitch. She can sense lies; the badge is real.
+  // Luna judges the Glitch — by name, when she knows it.
+  // She can sense lies; the badge is real.
   const faceLuna = useCallback(() => {
     bark();
     const verdict = LUNA.verdicts[verdictIndex % LUNA.verdicts.length];
@@ -427,10 +414,12 @@ export default function World() {
     discover({
       id: LUNA.id,
       title: "C:\\Mikaverse\\Characters\\Luna.txt",
-      heading: "Luna has reviewed you ✦",
+      heading: profile
+        ? `Luna has reviewed you, ${profile.name} ✦`
+        : "Luna has reviewed you ✦",
       body: `${verdict} (${LUNA.note})`,
     });
-  }, [discover, verdictIndex]);
+  }, [discover, verdictIndex, profile]);
 
   // Drag-to-pan (mouse); touch uses native scroll.
   function onPointerDown(e) {
@@ -478,10 +467,28 @@ export default function World() {
       <header className="world-hud">
         <div className="world-hud-left">
           <span className="world-hud-title">MIKAVERSE.EXE</span>
-          <span className="world-glitch-chip" role="status">
+          <button
+            type="button"
+            className="world-glitch-chip"
+            onClick={() => onOpenProfile?.()}
+            title={profile ? `${profile.name}'s Glitch profile` : "Log in as a Glitch to save progress"}
+          >
             <span className="world-glitch-dot" aria-hidden="true" />
-            Glitch: online
-          </span>
+            {profile ? (
+              <>
+                <span
+                  className="world-glitch-sigil"
+                  style={{ color: colorById(profile.color).accent }}
+                  aria-hidden="true"
+                >
+                  {profile.sigil}
+                </span>
+                Glitch: {profile.name}
+              </>
+            ) : (
+              "Glitch: guest — log in"
+            )}
+          </button>
         </div>
 
         <p className="world-readout" role="status" aria-live="polite">
@@ -825,12 +832,13 @@ export default function World() {
               </Link>
             ))}
 
-            <button
-              type="button"
+            {/* Phase 5: the radio landmark steps into the studio scene */}
+            <Link
+              to={RADIO.path}
               className="landmark is-radio"
               style={{ left: `${RADIO.wx}%`, top: `${RADIO.wy}%` }}
-              aria-label={`Open ${RADIO.label} ${RADIO.sublabel}`}
-              onClick={() => { iconBlip(); setRadioOpen(true); }}
+              aria-label={`Enter ${RADIO.label} ${RADIO.sublabel} studio`}
+              onClick={iconBlip}
               onMouseEnter={() => {
                 hoverTick();
                 setReadout({ label: `${RADIO.label} ${RADIO.sublabel}`, blurb: RADIO.blurb });
@@ -847,7 +855,7 @@ export default function World() {
                 <PixelIcon glyph={RADIO.glyph} size={15} />
                 {RADIO.label} {RADIO.sublabel}
               </span>
-            </button>
+            </Link>
 
             {/* ---------- Canon characters ---------- */}
             {CHARACTERS.map((character) => (
@@ -897,14 +905,14 @@ export default function World() {
                 hoverTick();
                 setReadout({
                   label: "Luna",
-                  blurb: "Detective Sho's dachshund mix. She has a badge. She is judging you.",
+                  blurb: profile ? `Detective Sho's dachshund mix. She has a badge. She is judging you, ${profile.name}.` : "Detective Sho's dachshund mix. She has a badge. She is judging you.",
                 });
               }}
               onMouseLeave={() => setReadout(null)}
               onFocus={() =>
                 setReadout({
                   label: "Luna",
-                  blurb: "Detective Sho's dachshund mix. She has a badge. She is judging you.",
+                  blurb: profile ? `Detective Sho's dachshund mix. She has a badge. She is judging you, ${profile.name}.` : "Detective Sho's dachshund mix. She has a badge. She is judging you.",
                 })
               }
               onBlur={() => setReadout(null)}
@@ -914,41 +922,70 @@ export default function World() {
               <span className="world-luna-name">Luna ★</span>
             </button>
 
-            {/* ---------- Hexchange District spots ---------- */}
-            {[...HEXCHANGE.spots, ...HEXCHANGE.storefronts].map((spot) => (
-              <button
-                key={spot.id}
-                type="button"
-                className="district-spot"
-                style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
-                onClick={() => {
-                  uiClick();
-                  setCard({
-                    title: `C:\\Mikaverse\\Hexchange\\${spot.id}.txt`,
-                    heading: `${spot.name} ✦`,
-                    body: `${spot.blurb} (Hexchange District · ${spot.status})`,
-                    spot,
-                  });
-                }}
-                onMouseEnter={() => {
-                  hoverTick();
-                  setReadout({ label: spot.name, blurb: spot.blurb });
-                }}
-                onMouseLeave={() => setReadout(null)}
-                onFocus={() =>
-                  setReadout({ label: spot.name, blurb: spot.blurb })
-                }
-                onBlur={() => setReadout(null)}
-                aria-label={`${spot.name}, Hexchange District`}
-              >
-                <span className="district-spot-badge" aria-hidden="true">
-                  <PixelIcon glyph={spot.glyph} size={24} />
-                </span>
-                <span className="district-spot-name">
-                  {spot.shortName || spot.name}
-                </span>
-              </button>
-            ))}
+            {/* ---------- Hexchange District spots ----------
+                Spots with a Phase 5 interior scene step inside;
+                the rest open their story card. */}
+            {[...HEXCHANGE.spots, ...HEXCHANGE.storefronts].map((spot) =>
+              spot.path ? (
+                <Link
+                  key={spot.id}
+                  to={spot.path}
+                  className="district-spot"
+                  style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
+                  onClick={iconBlip}
+                  onMouseEnter={() => {
+                    hoverTick();
+                    setReadout({ label: spot.name, blurb: spot.blurb });
+                  }}
+                  onMouseLeave={() => setReadout(null)}
+                  onFocus={() =>
+                    setReadout({ label: spot.name, blurb: spot.blurb })
+                  }
+                  onBlur={() => setReadout(null)}
+                  aria-label={`${spot.name}, Hexchange District — step inside`}
+                >
+                  <span className="district-spot-badge" aria-hidden="true">
+                    <PixelIcon glyph={spot.glyph} size={24} />
+                  </span>
+                  <span className="district-spot-name">
+                    {spot.shortName || spot.name}
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  key={spot.id}
+                  type="button"
+                  className="district-spot"
+                  style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
+                  onClick={() => {
+                    uiClick();
+                    setCard({
+                      title: `C:\\Mikaverse\\Hexchange\\${spot.id}.txt`,
+                      heading: `${spot.name} ✦`,
+                      body: `${spot.blurb} (Hexchange District · ${spot.status})`,
+                      spot,
+                    });
+                  }}
+                  onMouseEnter={() => {
+                    hoverTick();
+                    setReadout({ label: spot.name, blurb: spot.blurb });
+                  }}
+                  onMouseLeave={() => setReadout(null)}
+                  onFocus={() =>
+                    setReadout({ label: spot.name, blurb: spot.blurb })
+                  }
+                  onBlur={() => setReadout(null)}
+                  aria-label={`${spot.name}, Hexchange District`}
+                >
+                  <span className="district-spot-badge" aria-hidden="true">
+                    <PixelIcon glyph={spot.glyph} size={24} />
+                  </span>
+                  <span className="district-spot-name">
+                    {spot.shortName || spot.name}
+                  </span>
+                </button>
+              )
+            )}
           </div>
         </div>
       </div>
