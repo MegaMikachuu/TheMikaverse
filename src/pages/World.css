@@ -1,0 +1,687 @@
+/* ============================================================
+   THE WORLD — explorable Mikaverse beyond the desktop.
+   Scrollable pixel scene, landmarks, HUD, discoveries.
+   ============================================================ */
+
+.world {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #05020d;
+  overflow: hidden;
+}
+
+/* ---------- HUD ---------- */
+
+.world-hud {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: var(--os-panel);
+  border-bottom: 2px solid var(--os-panel-light);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  color: var(--os-ink);
+}
+
+.world-hud-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.world-hud-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.72rem;
+  color: #fff;
+  background: linear-gradient(180deg, #9b4dff, var(--os-purple-deep));
+  border: 2px solid;
+  border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
+  padding: 8px 10px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.world-glitch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  padding: 4px 10px;
+  background: #12081f;
+  color: var(--os-emerald);
+  border: 2px solid;
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+}
+
+.world-glitch-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--os-emerald);
+  box-shadow: 0 0 8px var(--os-emerald);
+  animation: glitch-dot-pulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes glitch-dot-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.world-readout {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: var(--os-ink);
+}
+
+.world-readout strong {
+  display: block;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.66rem;
+  line-height: 1.7;
+  color: var(--os-purple-deep);
+}
+
+.world-hud-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.world-discoveries {
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  padding: 4px 10px;
+  background: #12081f;
+  color: var(--os-gold);
+  border: 2px solid;
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+}
+
+.world-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: bold;
+  color: var(--os-ink);
+  background: var(--os-panel);
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.world-hud-btn:hover {
+  background: #e2d4ff;
+}
+
+.world-hud-btn:active {
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+  box-shadow: none;
+  transform: translate(1px, 1px);
+}
+
+.world-hud-btn.is-exit {
+  background: var(--os-gold);
+}
+
+/* ---------- Scene ---------- */
+
+.world-viewport {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  cursor: grab;
+  background: #0a0518;
+  -webkit-overflow-scrolling: touch;
+}
+
+.world-viewport:active {
+  cursor: grabbing;
+}
+
+.world-viewport.is-fit {
+  overflow: hidden;
+  cursor: default;
+  display: grid;
+  place-items: center;
+}
+
+.world-sizer {
+  position: relative;
+  flex: none;
+}
+
+.world-scene {
+  position: relative;
+  overflow: hidden;
+  background: #160833;
+}
+
+.world-terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.world-parallax {
+  position: absolute;
+  inset: -60px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.world-sky-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.twinkle {
+  animation: twinkle 2.6s ease-in-out infinite alternate;
+}
+
+.twinkle-slow {
+  animation: twinkle 4.4s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.river-flow {
+  animation: river-dash 3.2s linear infinite;
+}
+
+@keyframes river-dash {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+.tower-blink {
+  animation: tower-blink 1.4s steps(1) infinite;
+}
+
+@keyframes tower-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ---------- Landmarks ---------- */
+
+.landmark {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: none;
+  border: none;
+  font: inherit;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.landmark-art {
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+  transition: transform 0.15s ease;
+}
+
+.landmark-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  width: 110px;
+  height: 34px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(255, 217, 77, 0.4), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.landmark:hover .landmark-art,
+.landmark:focus-visible .landmark-art {
+  transform: translateY(-5px) scale(1.06);
+}
+
+.landmark:hover .landmark-glow,
+.landmark:focus-visible .landmark-glow {
+  opacity: 1;
+}
+
+.landmark-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  padding: 2px 9px;
+  color: var(--os-gold);
+  background: rgba(10, 5, 24, 0.88);
+  border: 1px solid rgba(255, 217, 77, 0.55);
+  white-space: nowrap;
+}
+
+.landmark.is-radio .landmark-label {
+  color: var(--os-emerald);
+  border-color: rgba(46, 230, 168, 0.6);
+}
+
+/* ---------- Floating transmission orb ---------- */
+
+.world-orb {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 6;
+  animation: orb-float 3.4s ease-in-out infinite alternate;
+}
+
+.world-orb-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7d6, var(--os-gold) 55%, var(--os-pink));
+  box-shadow: 0 0 22px rgba(255, 217, 77, 0.8);
+}
+
+.world-orb-ring {
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed rgba(255, 217, 77, 0.6);
+  border-radius: 50%;
+  animation: orb-spin 9s linear infinite;
+}
+
+@keyframes orb-float {
+  from {
+    margin-top: -7px;
+  }
+  to {
+    margin-top: 7px;
+  }
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Easter eggs ---------- */
+
+.world-egg {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  z-index: 6;
+  color: var(--os-gold);
+}
+
+.world-egg.is-star svg {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 0 8px rgba(255, 217, 77, 0.8));
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+
+.world-egg.is-star:hover svg,
+.world-egg.is-star:focus-visible svg {
+  transform: scale(1.3);
+}
+
+.world-egg.is-star.is-found {
+  color: #8f7cc4;
+}
+
+.world-egg.is-moon {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.world-egg.is-dial {
+  color: var(--os-emerald);
+  filter: drop-shadow(0 0 7px rgba(46, 230, 168, 0.8));
+  animation: twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.world-egg.is-dial.is-found {
+  color: #5f8f7f;
+  animation: none;
+}
+
+.world-egg.is-glitchpatch span {
+  display: block;
+  width: 34px;
+  height: 24px;
+  background:
+    linear-gradient(90deg, var(--os-pink) 0 40%, transparent 40% 55%, var(--os-emerald) 55% 80%, transparent 80%),
+    linear-gradient(0deg, transparent 0 45%, var(--os-purple) 45% 70%, transparent 70%);
+  animation: glitch-flicker 0.9s steps(2) infinite;
+}
+
+.world-egg.is-glitchpatch.is-found span {
+  animation: none;
+  opacity: 0.5;
+}
+
+@keyframes glitch-flicker {
+  0% {
+    transform: translate(0, 0) skewX(0deg);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(2px, -1px) skewX(-6deg);
+    opacity: 0.7;
+  }
+  60% {
+    transform: translate(-2px, 1px) skewX(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) skewX(0deg);
+    opacity: 0.85;
+  }
+}
+
+/* Chica drifts across the sky on patrol */
+.world-chica {
+  position: absolute;
+  top: 9%;
+  left: -90px;
+  width: 84px;
+  padding: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 6;
+  animation: chica-drift 46s linear infinite;
+}
+
+.chica-art {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 10px rgba(255, 79, 216, 0.55));
+  animation: chica-bob 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes chica-drift {
+  from {
+    left: -90px;
+  }
+  to {
+    left: calc(100% + 10px);
+  }
+}
+
+@keyframes chica-bob {
+  from {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(4px) rotate(2deg);
+  }
+}
+
+/* ---------- Canon characters ---------- */
+
+.world-character {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  z-index: 7;
+}
+
+.world-character-badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--os-ink);
+  background: radial-gradient(circle at 35% 30%, #ffe97a, var(--os-gold) 60%, #ff9d5c);
+  border: 3px solid #fff3b0;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 217, 77, 0.65);
+  animation: character-bob 2.2s ease-in-out infinite alternate;
+  transition: transform 0.15s ease;
+}
+
+.world-character:hover .world-character-badge,
+.world-character:focus-visible .world-character-badge {
+  transform: scale(1.14);
+}
+
+.world-character.is-found .world-character-badge {
+  background: radial-gradient(circle at 35% 30%, #e2d4ff, #b98cff 60%, #7b2ff7);
+  border-color: #e2d4ff;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 16px rgba(155, 77, 255, 0.6);
+}
+
+.world-character-name {
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  padding: 2px 9px;
+  color: #fff7d6;
+  background: rgba(10, 5, 24, 0.9);
+  border: 1px solid var(--os-gold);
+  white-space: nowrap;
+}
+
+@keyframes character-bob {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+
+.world-card-aka {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #cdbcf0;
+  margin: 0 0 8px;
+}
+
+.world-card-quote {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  font-family: "VT323", monospace;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: #fff7d6;
+  background: #12081f;
+  border-left: 4px solid var(--os-gold);
+  text-align: left;
+}
+
+.world-card-line {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: #f3ecff;
+  margin: 0 0 7px;
+  text-align: left;
+}
+
+.world-card-line strong {
+  color: var(--os-emerald);
+}
+
+.world-card-note {
+  font-family: "VT323", monospace;
+  font-size: 1.05rem;
+  color: #8f7cc4;
+  margin: 8px 0 12px;
+}
+
+/* ---------- Hint bar + cards ---------- */
+
+.world-hintbar {
+  position: relative;
+  z-index: 30;
+  padding: 6px 12px;
+  background: var(--os-panel);
+  border-top: 2px solid var(--os-panel-light);
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: var(--os-ink);
+  text-align: center;
+}
+
+.world-card-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 60;
+}
+
+.world-card {
+  padding: 12px 14px 14px;
+  text-align: center;
+  color: #f3ecff;
+}
+
+.world-card-heading {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.72rem;
+  line-height: 1.8;
+  color: var(--os-gold);
+  margin: 2px 0 10px;
+}
+
+.world-card-body {
+  font-family: "VT323", monospace;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  margin: 0 0 14px;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 700px) {
+  .world-hud {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .world-readout {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 1.1rem;
+  }
+
+  .world-hud-title {
+    font-size: 0.6rem;
+    padding: 6px 8px;
+  }
+
+  .world-hud-btn {
+    padding: 6px 9px;
+    font-size: 0.82rem;
+  }
+
+  .landmark-art {
+    width: 88px;
+    height: 88px;
+  }
+
+  .landmark-label {
+    font-size: 1.05rem;
+  }
+
+  .world-card-dock {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    display: flex;
+    justify-content: center;
+  }
+
+  .world-hintbar {
+    font-size: 1.02rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle,
+  .twinkle-slow,
+  .river-flow,
+  .tower-blink,
+  .world-orb,
+  .world-orb-ring,
+  .world-egg.is-star svg,
+  .world-egg.is-dial,
+  .world-egg.is-glitchpatch span,
+  .world-chica,
+  .chica-art,
+  .world-character-badge,
+  .world-glitch-dot {
+    animation: none !important;
+  }
+
+  .world-chica {
+    left: 30%;
+  }
+
+  .landmark-art {
+    transition: none;
+  }
+}

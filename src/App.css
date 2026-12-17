@@ -72,6 +72,37 @@
   color: var(--os-emerald);
 }
 
+/* Mikaverse.exe — the hero icon */
+.desktop-icon-tile.is-exe {
+  width: 60px;
+  height: 60px;
+  color: var(--os-ink);
+  background: linear-gradient(180deg, #ffe97a, var(--os-gold));
+  border-color: #fff3b0 #8a6d00 #8a6d00 #fff3b0;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 217, 77, 0.55);
+  animation: exe-glow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes exe-glow {
+  from {
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 217, 77, 0.35);
+  }
+  to {
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), 0 0 26px rgba(255, 217, 77, 0.8);
+  }
+}
+
+.desktop-icon-label.is-exe {
+  font-weight: bold;
+  color: var(--os-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-icon-tile.is-exe {
+    animation: none;
+  }
+}
+
 .desktop-icon-label {
   font-size: 0.78rem;
   line-height: 1.25;
@@ -393,6 +424,134 @@
   margin: 12px 0 2px;
 }
 
+/* Mikaverse.exe — the big door into the world */
+.welcome-exe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--os-ink);
+  background: linear-gradient(180deg, #ffe97a, var(--os-gold));
+  border: 2px solid;
+  border-color: #fff3b0 #8a6d00 #8a6d00 #fff3b0;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 217, 77, 0.4);
+  text-decoration: none;
+  text-align: left;
+}
+
+.welcome-exe small {
+  display: block;
+  font-family: "VT323", monospace;
+  font-size: 1.05rem;
+  font-weight: normal;
+}
+
+.welcome-exe:hover {
+  background: linear-gradient(180deg, #fff3b0, #ffe97a);
+}
+
+.welcome-exe:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* ---------- Character spotlights (canon characters) ---------- */
+
+.character-spotlight {
+  margin: 18px auto 6px;
+  max-width: 560px;
+  padding: 16px 18px;
+  background: #1d0f38;
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+  text-align: left;
+}
+
+.character-spotlight-kicker {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.62rem;
+  line-height: 1.8;
+  color: var(--os-emerald);
+  margin: 0 0 8px;
+}
+
+.character-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--os-gold);
+}
+
+.character-aka {
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: #cdbcf0;
+  margin: 2px 0 10px;
+}
+
+.character-quote {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  font-family: "VT323", monospace;
+  font-size: 1.4rem;
+  line-height: 1.25;
+  color: #fff7d6;
+  background: #12081f;
+  border-left: 4px solid var(--os-gold);
+}
+
+.character-line {
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: #f3ecff;
+  margin: 0 0 8px;
+}
+
+.character-familiars {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  background: #12081f;
+  border: 2px solid;
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+}
+
+.character-familiar {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  color: #e8dcff;
+}
+
+.character-familiar:last-child {
+  margin-bottom: 0;
+}
+
+.character-familiar strong {
+  color: var(--os-emerald);
+}
+
+.character-story-note {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #8f7cc4;
+  margin: 10px 0 8px;
+}
+
+.character-world-link {
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: var(--os-gold);
+}
+
 /* ---------- Taskbar + Start menu ---------- */
 
 .taskbar {
@@ -564,6 +723,20 @@
   border-bottom: 2px solid var(--os-panel-light);
 }
 
+.start-menu-list a.start-menu-exe {
+  font-weight: bold;
+  background: linear-gradient(180deg, #ffe97a, var(--os-gold));
+  border: 2px solid;
+  border-color: #fff3b0 #8a6d00 #8a6d00 #fff3b0;
+  margin-bottom: 4px;
+}
+
+.start-menu-list a.start-menu-exe:hover,
+.start-menu-list a.start-menu-exe:focus-visible {
+  background: linear-gradient(180deg, #fff3b0, #ffe97a);
+  color: var(--os-ink);
+}
+
 /* ---------- Velvet Rift Radio ---------- */
 
 .radio-dock {
@@ -595,6 +768,13 @@
   color: var(--os-gold);
   margin: 2px 0 8px;
   text-shadow: 3px 3px 0 var(--os-purple);
+}
+
+.radio-callsign {
+  font-family: "VT323", monospace;
+  font-size: 1.05rem;
+  color: #cdbcf0;
+  margin: 2px 0 0;
 }
 
 .radio-dial {

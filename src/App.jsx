@@ -12,12 +12,14 @@ import Miko from "./pages/Miko.jsx";
 import ADHD from "./pages/Adhd.jsx";
 import Contact from "./pages/Contact.jsx";
 import FeatureMe from "./pages/FeatureMe.jsx";
+import GrudgeLibrary from "./pages/GrudgeLibrary.jsx";
+import World from "./pages/World.jsx";
 import Desktop from "./components/Desktop.jsx";
 import WindowFrame from "./components/WindowFrame.jsx";
 import Taskbar from "./components/Taskbar.jsx";
 import RadioWindow from "./components/RadioWindow.jsx";
 import MikaverseMap from "./components/MikaverseMap.jsx";
-import { LOCATIONS, locationForPath } from "./data/locations.js";
+import { LOCATIONS, EXE, locationForPath } from "./data/locations.js";
 import PixelIcon from "./components/PixelIcon.jsx";
 
 import "./App.css";
@@ -40,16 +42,23 @@ function StoryPanel({ current }) {
   );
 }
 
-// The Spawn Point welcome panel: quick-launch shortcuts under the home copy.
+// The Spawn Point welcome panel: Mikaverse.exe first, then quick-launch shortcuts.
 function WelcomePanel({ onOpenRadio }) {
   return (
     <div className="welcome-panel">
       <p className="welcome-panel-title">choose your location — choices matter here</p>
+      <Link to={EXE.path} state={{ boot: true }} className="welcome-exe">
+        <PixelIcon glyph={EXE.glyph} size={26} />
+        <span>
+          {EXE.label}
+          <small>{EXE.sublabel} — the desktop is just the beginning</small>
+        </span>
+      </Link>
       <div className="welcome-grid">
         {LOCATIONS.filter((loc) => loc.path !== "/").map((loc) => (
           <Link key={loc.path} to={loc.path} className="welcome-btn">
             <PixelIcon glyph={loc.glyph} size={20} />
-            {loc.label}
+            {loc.shortLabel || loc.label}
           </Link>
         ))}
         <button type="button" className="welcome-btn is-radio" onClick={onOpenRadio}>
@@ -64,7 +73,7 @@ function WelcomePanel({ onOpenRadio }) {
   );
 }
 
-function App() {
+function DesktopShell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const current = locationForPath(pathname);
@@ -119,6 +128,7 @@ function App() {
                 <Route path="/adhd" element={<ADHD />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/featureMe" element={<FeatureMe />} />
+                <Route path="/grudge-library" element={<GrudgeLibrary />} />
                 <Route
                   path="*"
                   element={
@@ -155,4 +165,12 @@ function App() {
   );
 }
 
-export default App;
+// The desktop is the beginning — Mikaverse.exe opens the world beyond it.
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/world" element={<World />} />
+      <Route path="*" element={<DesktopShell />} />
+    </Routes>
+  );
+}

@@ -58,6 +58,7 @@ export default function MikaverseMap({ onOpenRadio }) {
         {/* dashed story paths */}
         <g stroke="#ffd94d" strokeWidth="0.45" strokeDasharray="1.6 1.4" opacity="0.65" fill="none">
           <path d="M50 62 L33 47 L20 26" />
+          <path d="M33 47 L40 30 L55 20" />
           <path d="M50 62 L55 20 L70 14" />
           <path d="M50 62 L79 40" />
           <path d="M50 62 L16 68 L30 84" />
@@ -89,7 +90,7 @@ export default function MikaverseMap({ onOpenRadio }) {
           <span className="map-marker-pin">
             <PixelIcon glyph={loc.glyph} size={20} />
           </span>
-          <span className="map-marker-label">{loc.label}</span>
+          <span className="map-marker-label">{loc.shortLabel || loc.label}</span>
         </Link>
       ))}
 

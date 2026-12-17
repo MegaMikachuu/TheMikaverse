@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LOCATIONS, RADIO, MAP } from "../data/locations.js";
+import { LOCATIONS, RADIO, MAP, EXE } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 
 // The desktop itself: a grid of location icons over the starfield.
@@ -10,6 +10,21 @@ export default function Desktop({ onOpenRadio }) {
   return (
     <div className="desktop" aria-label="Mikaverse desktop">
       <div className="desktop-icons">
+        <Link
+          to={EXE.path}
+          state={{ boot: true }}
+          className="desktop-icon"
+          aria-label="Run Mikaverse.exe — enter the world"
+        >
+          <span className="desktop-icon-tile is-exe">
+            <PixelIcon glyph={EXE.glyph} size={34} />
+          </span>
+          <span className="desktop-icon-label is-exe">
+            {EXE.label}
+            <span className="desktop-icon-sub">{EXE.sublabel}</span>
+          </span>
+        </Link>
+
         <Link to="/" className="desktop-icon" aria-label="Open the Mikaverse Map">
           <span className="desktop-icon-tile is-map">
             <PixelIcon glyph={MAP.glyph} />
@@ -27,7 +42,7 @@ export default function Desktop({ onOpenRadio }) {
             <span className="desktop-icon-tile">
               <PixelIcon glyph={loc.glyph} />
             </span>
-            <span className="desktop-icon-label">{loc.label}</span>
+            <span className="desktop-icon-label">{loc.shortLabel || loc.label}</span>
           </Link>
         ))}
 
@@ -43,7 +58,8 @@ export default function Desktop({ onOpenRadio }) {
       </div>
 
       <p className="desktop-hint">
-        welcome to the Mikaverse — a safe place. pick a location, Glitch.
+        welcome to the Mikaverse — a safe place. run Mikaverse.exe to enter
+        the world, or pick a location, Glitch.
       </p>
     </div>
   );

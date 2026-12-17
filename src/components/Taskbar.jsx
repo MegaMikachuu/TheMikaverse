@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LOCATIONS, RADIO, MAP } from "../data/locations.js";
+import { LOCATIONS, RADIO, MAP, EXE } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 
 function useClock() {
@@ -52,6 +52,18 @@ export default function Taskbar({
           </div>
           <ul className="start-menu-list">
             <li>
+              <Link
+                to={EXE.path}
+                state={{ boot: true }}
+                onClick={() => setStartOpen(false)}
+                className="start-menu-exe"
+              >
+                <PixelIcon glyph={EXE.glyph} size={20} />
+                {EXE.label} — {EXE.sublabel}
+              </Link>
+            </li>
+            <li className="start-menu-sep" aria-hidden="true" />
+            <li>
               <Link to="/" onClick={() => setStartOpen(false)}>
                 <PixelIcon glyph={MAP.glyph} size={20} />
                 {MAP.label}
@@ -61,7 +73,7 @@ export default function Taskbar({
               <li key={loc.path}>
                 <Link to={loc.path} onClick={() => setStartOpen(false)}>
                   <PixelIcon glyph={loc.glyph} size={20} />
-                  {loc.label}
+                  {loc.shortLabel || loc.label}
                 </Link>
               </li>
             ))}
@@ -109,7 +121,7 @@ export default function Taskbar({
         title={minimized ? "Restore window" : "Minimize window"}
       >
         <PixelIcon glyph={current.glyph} size={16} />
-        <span className="task-btn-label">{current.label}</span>
+        <span className="task-btn-label">{current.shortLabel || current.label}</span>
       </button>
 
       {radioOpen && (
@@ -128,7 +140,7 @@ export default function Taskbar({
 
       <span className="taskbar-tray" aria-label={`Current time ${clock}`}>
         <span className="tray-station" aria-hidden="true">
-          112.9 FM
+          VRFM 112.9
         </span>
         <time>{clock}</time>
       </span>

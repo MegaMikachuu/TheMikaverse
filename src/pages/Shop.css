@@ -1,29 +1,109 @@
-.shop-page {
-  position: relative;
-  min-height: 100vh;
-  padding-top: 4rem; 
-  padding-bottom: 60rem; 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  overflow: hidden;
-  background-image: url('/public/image0.jpeg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-position: center top .1rem;
+/* Mikachu's Cosmic Chaos Shop of Wonders */
 
+.shop-page {
+  text-align: center;
 }
 
 .shop-overlay {
-  position: relative;
-  z-index: 1;
-  color: #fff;
-  font-size: 2rem;
-  padding: 2rem;
-  background-color: rgba(0, 0, 0, 0.4); 
-  border-radius: 12px;
-  max-width: 90%;
+  max-width: 560px;
   margin: 0 auto;
+  padding: 18px 16px 22px;
+  background: rgba(18, 8, 31, 0.88);
+}
+
+.chaos-logo {
+  display: block;
+  width: min(440px, 88vw);
+  height: auto;
+  margin: 0 auto 14px;
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 122, 26, 0.3);
+}
+
+.shop-overlay h1 {
+  font-size: clamp(1.5rem, 4.5vw, 2.1rem);
+  margin: 0.2em 0;
+  color: #ff7ac3;
+  text-shadow: 2px 2px 0 rgba(255, 122, 26, 0.55);
+}
+
+.shop-tagline {
+  font-family: "VT323", monospace;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: #f3ecff;
+  margin: 6px 0 16px;
+}
+
+.shop-enter {
+  font-size: 1.05rem;
+  padding: 12px 22px;
+}
+
+.shop-note {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #cdbcf0;
+  margin: 16px 0 2px;
+}
+
+/* Book corner — silly little feelings by Kai Silomar */
+.shop-book {
+  max-width: 560px;
+  margin: 18px auto 6px;
+  padding: 16px 18px 20px;
+  background: #1d0f38;
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+
+.shop-book-kicker {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.62rem;
+  line-height: 1.8;
+  color: var(--os-emerald);
+  margin: 0 0 12px;
+}
+
+.shop-book-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 190px;
+  margin: 0 auto 14px;
+  padding: 22px 14px 18px;
+  background: linear-gradient(170deg, #2a0a4a, #12081f 70%);
+  border: 2px solid var(--os-gold);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 217, 77, 0.3);
+}
+
+.shop-book-moon {
+  font-size: 2rem;
+  color: var(--os-gold);
+  line-height: 1;
+}
+
+.shop-book-title {
+  font-family: "VT323", monospace;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: #ff7ac3;
+}
+
+.shop-book-author {
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: #cdbcf0;
+}
+
+.shop-book-text {
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: #f3ecff;
+  margin: 0 0 14px;
 }

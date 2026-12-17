@@ -35,6 +35,7 @@ export default function RadioWindow({ onClose }) {
       >
         <div className="radio">
           <p className="radio-name">VELVET RIFT RADIO</p>
+          <p className="radio-callsign">VRFM · The Velvet Rift / The Void</p>
           <p className="radio-freq">112.9 FM</p>
 
           <div className="radio-dial" aria-hidden="true">
