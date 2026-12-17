@@ -1668,3 +1668,153 @@
     padding: 10px 12px;
   }
 }
+
+/* ============================================================
+   BANNER CLIP + PINNED CONTINUE (Dec 17, 2026) — live check
+   found the Shift Task banner's contents clipped (label cut,
+   second text line hidden, Accept/Ignore half-shown, internal
+   scrollbar) and the PA banner clipping its second line. Both
+   banners were flex-shrinkable with percentage max-heights
+   inside a size-contained column whose height chain was
+   indefinite (.cog was content-height inside the scrolling
+   .window-scroll), so they shrank below their content. At
+   A+ x2, Continue needed whole-window scrolling for the same
+   reason, and a 500px viewport showed overlaps. Fix: a
+   definite height chain (window-scroll -> .cog-play ->
+   layout -> main), banners that always fit their content, a
+   scene reserve that grows when banners are present (via
+   :has), dialogue as the flexible scrolling area, and
+   Continue/choices pinned at the bottom of the main column
+   (flex-pinned, with a sticky safety net on very short
+   screens so they stay visible without whole-window scroll).
+   ============================================================ */
+
+/* Definite height chain while playing: the window-scroll
+   hands its full height to the game and stops scrolling;
+   title/mail/endings screens keep the normal window scroll. */
+.window-scroll:has(.cog-play) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.cog-play {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* The main column scrolls internally only as a last resort
+   (very short screens); in normal use the flex layout fits
+   exactly and no scrollbar appears. */
+.cog-main {
+  overflow-y: auto;
+}
+
+/* Banners always fit their content — never clipped, never
+   internally scrolled, at any text scale. */
+.cog-task,
+.cog-pa {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+}
+.cog-pa p {
+  min-width: 0;
+}
+
+/* Scene: width-capped by the height left in the main column
+   after reserving room for dialogue + Continue/choices.
+   The reserve grows when the PA and/or Shift Task banners
+   are present, so the scene yields space instead of the
+   banners or buttons. As a last resort the wrap may shrink
+   (frame crops at the bottom; the sign stays registered)
+   rather than push Continue out of the window. */
+.cog-scene-wrap {
+  flex: 0 1 auto;
+  min-height: 64px;
+  width: min(100%, max(160px, calc((100vh - calc(150px * var(--cog-ts) + 280px)) * 16 / 9)));
+}
+@supports (container-type: size) {
+  .cog-scene-wrap {
+    width: min(100%, max(160px, calc((100cqh - calc(150px * var(--cog-ts) + 90px)) * 16 / 9)));
+  }
+  .cog-main:has(.cog-pa) .cog-scene-wrap {
+    width: min(100%, max(160px, calc((100cqh - calc(220px * var(--cog-ts) + 130px)) * 16 / 9)));
+  }
+  .cog-main:has(.cog-task) .cog-scene-wrap {
+    width: min(100%, max(160px, calc((100cqh - calc(230px * var(--cog-ts) + 180px)) * 16 / 9)));
+  }
+  .cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap {
+    width: min(100%, max(160px, calc((100cqh - calc(300px * var(--cog-ts) + 220px)) * 16 / 9)));
+  }
+}
+
+/* Dialogue is the flexible reading area: it absorbs leftover
+   height, scrolls internally, and shrinks before anything
+   else gives. Scroll padding keeps the last line clear of
+   the pinned footer when the safety net engages. */
+.cog-dialogue {
+  min-height: calc(72px * var(--cog-ts));
+}
+.cog-dialogue-lines {
+  scroll-padding-bottom: calc(76px * var(--cog-ts));
+}
+
+/* Continue/choices pinned at the bottom of the main column:
+   flex layout keeps them in view (dialogue and scene absorb
+   the squeeze); sticky is the safety net for screens too
+   short for even the minimums, so they stay visible and
+   clickable without scrolling the whole window. Long choice
+   lists scroll inside their own box. */
+.cog-continue {
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+.cog-choices {
+  flex: 0 1 auto;
+  min-height: calc(52px * var(--cog-ts));
+  overflow-y: auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: #160a24;
+  padding-top: 6px;
+}
+
+/* Narrow: slimmer sidebar strip so the main column keeps
+   room for scene + banners + dialogue + Continue; banners
+   stack cleanly and nothing overlaps. */
+@media (max-width: 880px) {
+  .cog-sidebar {
+    max-height: 160px;
+  }
+}
+@media (max-width: 640px) {
+  .cog-sidebar {
+    max-height: 120px;
+  }
+  .cog-dialogue {
+    min-height: calc(60px * var(--cog-ts));
+  }
+  .cog-task {
+    gap: 6px 10px;
+  }
+  .cog-task-actions {
+    margin-left: 0;
+  }
+}
+
+/* Very short screens: dialogue and scene minimums ease off
+   so the banners and Continue still fit. */
+@media (max-height: 640px) {
+  .cog-dialogue {
+    min-height: calc(48px * var(--cog-ts));
+  }
+  .cog-scene-wrap {
+    min-height: 52px;
+  }
+}
