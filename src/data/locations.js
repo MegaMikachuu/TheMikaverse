@@ -357,7 +357,28 @@ export const SCENE_ROUTES = [
     blurb:
       "the Velvet Rift Radio Station, 112.9 FM — listen to radio from around the Mikaverse, or make a friend an old-school mixtape.",
   },
+  {
+    // Mikachu's "BOOK VIBE CHECK" (LIT VIBES), rebuilt from
+    // her Sekai app (Dec 17, 2026). In-world home: the Vibe
+    // Check desk in the Grudge Library's Reading Room.
+    path: "/apps/book-vibe-check",
+    label: "Book Vibe Check — LIT VIBES",
+    title: "C:\\Mikaverse\\Apps\\BookVibeCheck.exe",
+    glyph: "book",
+    blurb:
+      "LIT VIBES — find your next read. books by Black authors only, always. pick your vibes, answer five questions, and let the Grudge Library read you like a book.",
+  },
 ];
+
+// The Book Vibe Check desktop icon (its in-world home is
+// the Vibe Check desk in the Grudge Library Reading Room).
+export const BOOK_VIBE = {
+  label: "Book Vibe Check",
+  sublabel: "LIT VIBES",
+  title: "C:\\Mikaverse\\Apps\\BookVibeCheck.exe",
+  glyph: "book",
+  path: "/apps/book-vibe-check",
+};
 
 export function locationForPath(pathname) {
   return (

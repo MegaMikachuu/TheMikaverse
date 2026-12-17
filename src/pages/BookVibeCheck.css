@@ -1,0 +1,755 @@
+/* ============================================================
+   BOOK VIBE CHECK — LIT VIBES
+   Dark plum, neon purple outlines, acid-green headings,
+   hot-pink authors. Pixel fonts ride the Phase 7 system
+   (--font-pixel / --font-term); the CRT scanlines are the
+   sitewide overlay.
+   ============================================================ */
+
+.bvc-page {
+  --bvc-plum: #1b0b33;
+  --bvc-plum-deep: #12081f;
+  --bvc-neon: #b98cff;
+  --bvc-acid: #a6ff4d;
+  --bvc-pink: #ff4fd8;
+  --bvc-ink: #efe7ff;
+  --bvc-dim: #cdbcf0;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(123, 47, 247, 0.35), transparent 60%),
+    var(--bvc-plum-deep);
+  color: var(--bvc-ink);
+  padding: 20px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------- hero ---------- */
+
+.bvc-hero {
+  text-align: center;
+  padding: 10px 6px 2px;
+}
+
+.bvc-kicker {
+  font-family: var(--font-term);
+  font-size: 19px;
+  letter-spacing: 2px;
+  color: var(--bvc-dim);
+  margin: 0 0 6px;
+  text-transform: uppercase;
+}
+
+.bvc-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(26px, 6vw, 40px);
+  color: var(--bvc-acid);
+  margin: 0;
+  text-shadow:
+    3px 3px 0 #2a0a4a,
+    6px 6px 0 rgba(255, 79, 216, 0.45);
+}
+
+.bvc-badge {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--bvc-plum-deep);
+  background: var(--bvc-acid);
+  border: 3px solid var(--bvc-plum-deep);
+  box-shadow: 4px 4px 0 var(--bvc-pink);
+  padding: 7px 10px;
+  margin: 14px 0 10px;
+}
+
+.bvc-tagline {
+  font-family: var(--font-term);
+  font-size: 23px;
+  color: var(--bvc-pink);
+  margin: 0 0 6px;
+}
+
+.bvc-sub {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-dim);
+  margin: 0 auto;
+  max-width: 520px;
+  line-height: 1.25;
+}
+
+/* ---------- panels ---------- */
+
+.bvc-panel,
+.bvc-mood-card,
+.bvc-share-card {
+  background: var(--bvc-plum);
+  border: 3px solid var(--bvc-neon);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+  padding: 18px 16px;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.bvc-panel-title {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--bvc-acid);
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.bvc-panel-note {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-dim);
+  margin: 0 0 14px;
+}
+
+/* ---------- vibe chips ---------- */
+
+.bvc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.bvc-chip {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--bvc-ink);
+  background: var(--bvc-plum-deep);
+  border: 3px solid var(--tag-color, var(--bvc-neon));
+  padding: 9px 11px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.bvc-chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+.bvc-chip.is-active {
+  background: var(--tag-color, var(--bvc-neon));
+  color: var(--bvc-plum-deep);
+}
+
+.bvc-chip:focus-visible,
+.bvc-answer:focus-visible,
+.bvc-begin:focus-visible,
+.bvc-ghost-btn:focus-visible,
+.bvc-mini-btn:focus-visible,
+.bvc-book-title:focus-visible,
+.bvc-fav-btn:focus-visible,
+.bvc-retailer-btn:focus-visible,
+.bvc-modal-close:focus-visible,
+.bvc-shelf-title:focus-visible {
+  outline: 3px solid var(--bvc-acid);
+  outline-offset: 2px;
+}
+
+/* ---------- buttons ---------- */
+
+.bvc-begin {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--bvc-plum-deep);
+  background: var(--bvc-acid);
+  border: 3px solid var(--bvc-plum-deep);
+  box-shadow: 5px 5px 0 var(--bvc-pink);
+  padding: 13px 16px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.bvc-begin:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--bvc-pink);
+}
+
+.bvc-begin:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--bvc-pink);
+}
+
+.bvc-ghost-btn {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-dim);
+  background: transparent;
+  border: 2px solid var(--bvc-neon);
+  padding: 6px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bvc-ghost-btn:hover {
+  color: var(--bvc-ink);
+  background: rgba(185, 140, 255, 0.16);
+}
+
+.bvc-mini-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--bvc-acid);
+  background: var(--bvc-plum-deep);
+  border: 2px solid var(--bvc-neon);
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.bvc-mini-btn:hover {
+  background: var(--bvc-neon);
+  color: var(--bvc-plum-deep);
+}
+
+.bvc-last {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-dim);
+  margin: 14px 0 0;
+}
+
+.bvc-last strong {
+  color: var(--bvc-pink);
+}
+
+/* ---------- quiz ---------- */
+
+.bvc-progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bvc-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bvc-neon);
+  background: var(--bvc-plum-deep);
+}
+
+.bvc-dot.is-done {
+  background: var(--bvc-acid);
+}
+
+.bvc-dot.is-current {
+  background: var(--bvc-pink);
+}
+
+.bvc-q-count {
+  font-family: var(--font-term);
+  font-size: 18px;
+  color: var(--bvc-dim);
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.bvc-question {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--bvc-ink);
+  line-height: 1.7;
+  margin: 0 0 16px;
+}
+
+.bvc-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bvc-answer {
+  font-family: var(--font-term);
+  font-size: 21px;
+  text-align: left;
+  color: var(--bvc-ink);
+  background: var(--bvc-plum-deep);
+  border: 3px solid var(--bvc-neon);
+  padding: 12px 14px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.bvc-answer:hover {
+  border-color: var(--bvc-acid);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+.bvc-answer.is-picked {
+  border-color: var(--bvc-pink);
+  background: rgba(255, 79, 216, 0.14);
+}
+
+.bvc-quiz-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+/* ---------- calibrating ---------- */
+
+.bvc-calibrating {
+  text-align: center;
+  padding: 34px 16px;
+}
+
+.bvc-bouncing-book {
+  display: inline-block;
+  color: var(--bvc-acid);
+  animation: bvc-bounce 0.7s steps(4) infinite alternate;
+}
+
+@keyframes bvc-bounce {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bvc-bouncing-book {
+    animation: none;
+  }
+  .bvc-chip:hover,
+  .bvc-answer:hover,
+  .bvc-begin:hover {
+    transform: none;
+  }
+}
+
+/* ---------- mood card ---------- */
+
+.bvc-mood-card {
+  text-align: center;
+  border-color: var(--bvc-acid);
+  box-shadow: 6px 6px 0 var(--bvc-pink);
+}
+
+.bvc-mood-kicker {
+  font-family: var(--font-term);
+  font-size: 19px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--bvc-dim);
+  margin: 0 0 8px;
+}
+
+.bvc-mood-name {
+  font-family: var(--font-pixel);
+  font-size: clamp(18px, 4.5vw, 26px);
+  color: var(--bvc-acid);
+  margin: 0 0 10px;
+  line-height: 1.4;
+  text-shadow: 3px 3px 0 #2a0a4a;
+}
+
+.bvc-mood-line {
+  font-family: var(--font-term);
+  font-size: 21px;
+  color: var(--bvc-ink);
+  margin: 0 0 14px;
+  line-height: 1.3;
+}
+
+.bvc-mood-vibes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- tags ---------- */
+
+.bvc-tag {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--tag-color, var(--bvc-neon));
+  border: 2px solid var(--tag-color, var(--bvc-neon));
+  padding: 4px 6px;
+  background: var(--bvc-plum-deep);
+}
+
+/* ---------- results ---------- */
+
+.bvc-results {
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.bvc-book-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bvc-book {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--bvc-plum);
+  border: 3px solid var(--bvc-neon);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
+  padding: 14px;
+}
+
+.bvc-book.is-top {
+  border-color: var(--bvc-acid);
+  box-shadow: 5px 5px 0 var(--bvc-pink);
+}
+
+.bvc-book-rank {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--bvc-acid);
+  min-width: 26px;
+  text-align: center;
+  padding-top: 4px;
+}
+
+.bvc-book.is-top .bvc-book-rank {
+  color: var(--bvc-pink);
+}
+
+.bvc-book-glyph {
+  color: var(--bvc-neon);
+  padding-top: 2px;
+}
+
+.bvc-book.is-top .bvc-book-glyph {
+  color: var(--bvc-acid);
+}
+
+.bvc-book-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.bvc-book-title {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--bvc-ink);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.bvc-book-title:hover {
+  color: var(--bvc-acid);
+  text-decoration: underline;
+}
+
+.bvc-book-author {
+  font-family: var(--font-term);
+  font-size: 21px;
+  color: var(--bvc-pink);
+  margin: 4px 0 8px;
+}
+
+.bvc-book-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.bvc-book-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bvc-fav-btn {
+  background: var(--bvc-plum-deep);
+  border: 2px solid var(--bvc-pink);
+  padding: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bvc-fav-btn:hover {
+  background: rgba(255, 79, 216, 0.18);
+}
+
+/* ---------- share card ---------- */
+
+.bvc-share-card {
+  text-align: center;
+  border-color: var(--bvc-pink);
+}
+
+.bvc-share-kicker {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--bvc-pink);
+  margin: 0 0 10px;
+  letter-spacing: 1px;
+}
+
+.bvc-share-mood {
+  font-family: var(--font-pixel);
+  font-size: clamp(16px, 4vw, 22px);
+  color: var(--bvc-ink);
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+
+.bvc-share-top {
+  font-family: var(--font-term);
+  font-size: 21px;
+  color: var(--bvc-dim);
+  margin: 0 0 12px;
+}
+
+.bvc-share-top strong {
+  color: var(--bvc-acid);
+}
+
+.bvc-share-banner {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--bvc-plum-deep);
+  background: var(--bvc-pink);
+  display: inline-block;
+  padding: 8px 12px;
+  margin: 0 0 16px;
+  box-shadow: 4px 4px 0 var(--bvc-acid);
+}
+
+.bvc-share-note {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-acid);
+  margin: 12px 0 0;
+}
+
+.bvc-results-nav {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- favorites shelf ---------- */
+
+.bvc-shelf-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bvc-shelf-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bvc-plum-deep);
+  border: 2px solid var(--bvc-neon);
+  padding: 8px 10px;
+  color: var(--bvc-neon);
+}
+
+.bvc-shelf-title {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--bvc-ink);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.bvc-shelf-title:hover {
+  color: var(--bvc-acid);
+  text-decoration: underline;
+}
+
+.bvc-shelf-author {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-pink);
+  flex: 1;
+}
+
+/* ---------- footer ---------- */
+
+.bvc-footer {
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.bvc-footer-note {
+  font-family: var(--font-term);
+  font-size: 18px;
+  color: var(--bvc-dim);
+  margin: 0;
+  flex-basis: 100%;
+}
+
+/* ---------- book detail modal ---------- */
+
+.bvc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 4, 24, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.bvc-modal {
+  position: relative;
+  background: var(--bvc-plum);
+  border: 3px solid var(--bvc-acid);
+  box-shadow: 8px 8px 0 var(--bvc-pink);
+  max-width: 480px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 22px 20px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.bvc-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-family: var(--font-term);
+  font-size: 20px;
+  color: var(--bvc-ink);
+  background: var(--bvc-plum-deep);
+  border: 2px solid var(--bvc-neon);
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.bvc-modal-glyph {
+  color: var(--bvc-acid);
+  display: inline-block;
+}
+
+.bvc-modal-title {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--bvc-ink);
+  margin: 10px 0 6px;
+  line-height: 1.5;
+}
+
+.bvc-modal-author {
+  font-family: var(--font-term);
+  font-size: 23px;
+  color: var(--bvc-pink);
+  margin: 0 0 12px;
+}
+
+.bvc-modal .bvc-book-tags {
+  justify-content: center;
+}
+
+.bvc-modal-blurb {
+  font-family: var(--font-term);
+  font-size: 21px;
+  color: var(--bvc-ink);
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+
+.bvc-modal-proof {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-acid);
+  margin: 0 0 10px;
+}
+
+.bvc-modal-formats {
+  font-family: var(--font-term);
+  font-size: 19px;
+  color: var(--bvc-dim);
+  margin: 0 0 16px;
+}
+
+.bvc-retailers {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.bvc-retailer-btn {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--bvc-plum-deep);
+  background: var(--bvc-acid);
+  border: 3px solid var(--bvc-plum-deep);
+  box-shadow: 3px 3px 0 var(--bvc-pink);
+  padding: 9px 10px;
+  text-decoration: none;
+}
+
+.bvc-retailer-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--bvc-pink);
+}
+
+.bvc-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 520px) {
+  .bvc-book {
+    padding: 12px 10px;
+    gap: 8px;
+  }
+  .bvc-book-rank {
+    min-width: 20px;
+    font-size: 13px;
+  }
+  .bvc-question {
+    font-size: 11px;
+  }
+  .bvc-answer {
+    font-size: 19px;
+  }
+}

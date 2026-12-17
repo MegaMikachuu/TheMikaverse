@@ -16,6 +16,7 @@ import GrudgeLibrary from "./pages/GrudgeLibrary.jsx";
 import Hexchange from "./pages/Hexchange.jsx";
 import CheckOut from "./pages/CheckOut.jsx";
 import CheckOutGame from "./pages/CheckOutGame.jsx";
+import BookVibeCheck from "./pages/BookVibeCheck.jsx";
 import World from "./pages/World.jsx";
 import WitchHex from "./pages/scenes/WitchHex.jsx";
 import RiftCafe from "./pages/scenes/RiftCafe.jsx";
@@ -189,6 +190,7 @@ function DesktopShell({ onOpenProfile }) {
                 <Route path="/radio" element={<RadioStudio />} />
                 <Route path="/check-out" element={<CheckOut />} />
                 <Route path="/apps/the-check-out" element={<CheckOutGame />} />
+                <Route path="/apps/book-vibe-check" element={<BookVibeCheck />} />
                 <Route
                   path="*"
                   element={
