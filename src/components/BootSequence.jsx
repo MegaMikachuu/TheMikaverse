@@ -22,7 +22,7 @@ const BOOT_LINES = [
 ];
 
 const LINE_MS = 340;
-const RAIN_MS = 1700;
+const RAIN_MS = 3100; // long enough for the full modem handshake to land
 
 export default function BootSequence({ onDone }) {
   const [phase, setPhase] = useState("bios"); // bios -> rain

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { LOCATIONS, RADIO, MAP, EXE } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 import SoundToggle from "./SoundToggle.jsx";
-import { startPop, taskPress, iconBlip } from "../audio/sound.js";
+import { startPop, taskPress, iconBlip, hoverTick } from "../audio/sound.js";
 
 function useClock() {
   const [now, setNow] = useState(() => new Date());
@@ -57,7 +57,7 @@ export default function Taskbar({
               <Link
                 to={EXE.path}
                 state={{ boot: true }}
-                onClick={() => { iconBlip(); setStartOpen(false); }}
+                onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}
                 className="start-menu-exe"
               >
                 <PixelIcon glyph={EXE.glyph} size={20} />
@@ -66,14 +66,14 @@ export default function Taskbar({
             </li>
             <li className="start-menu-sep" aria-hidden="true" />
             <li>
-              <Link to="/" onClick={() => { iconBlip(); setStartOpen(false); }}>
+              <Link to="/" onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}>
                 <PixelIcon glyph={MAP.glyph} size={20} />
                 {MAP.label}
               </Link>
             </li>
             {LOCATIONS.map((loc) => (
               <li key={loc.path}>
-                <Link to={loc.path} onClick={() => { iconBlip(); setStartOpen(false); }}>
+                <Link to={loc.path} onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}>
                   <PixelIcon glyph={loc.glyph} size={20} />
                   {loc.shortLabel || loc.label}
                 </Link>
@@ -94,7 +94,7 @@ export default function Taskbar({
               </button>
             </li>
             <li>
-              <Link to="/about" onClick={() => { iconBlip(); setStartOpen(false); }}>
+              <Link to="/about" onClick={() => { iconBlip(); setStartOpen(false); }} onMouseEnter={hoverTick} onFocus={hoverTick}>
                 <PixelIcon glyph="id" size={20} />
                 About this PC
               </Link>
@@ -106,7 +106,7 @@ export default function Taskbar({
       <button
         type="button"
         className={`start-btn${startOpen ? " is-open" : ""}`}
-        onClick={() => { startPop(); setStartOpen((v) => !v); }}
+        onClick={() => { startPop(); setStartOpen((v) => !v); }} onMouseEnter={hoverTick} onFocus={hoverTick}
         aria-expanded={startOpen}
         aria-haspopup="true"
       >
@@ -119,7 +119,7 @@ export default function Taskbar({
       <button
         type="button"
         className={`task-btn${minimized ? "" : " is-active"}`}
-        onClick={() => { taskPress(); onToggleMinimize(); }}
+        onClick={() => { taskPress(); onToggleMinimize(); }} onMouseEnter={hoverTick} onFocus={hoverTick}
         aria-pressed={!minimized}
         title={minimized ? "Restore window" : "Minimize window"}
       >
@@ -131,7 +131,7 @@ export default function Taskbar({
         <button
           type="button"
           className="task-btn is-active"
-          onClick={() => { taskPress(); onCloseRadio(); }}
+          onClick={() => { taskPress(); onCloseRadio(); }} onMouseEnter={hoverTick} onFocus={hoverTick}
           title="Close Velvet Rift Radio"
         >
           <PixelIcon glyph={RADIO.glyph} size={16} />

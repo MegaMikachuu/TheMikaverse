@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isMuted, setMuted, onMuteChange, uiClick } from "../audio/sound.js";
+import { isMuted, setMuted, onMuteChange, iconBlip } from "../audio/sound.js";
 
 // Mute toggle shared by the taskbar tray and the world HUD.
 // Choice persists (localStorage) via the sound engine.
@@ -14,14 +14,14 @@ export default function SoundToggle({ className = "" }) {
       className={`sound-toggle${className ? ` ${className}` : ""}`}
       onClick={() => {
         setMuted(!muted);
-        if (muted) uiClick(); // audible confirm when turning back on
+        if (muted) iconBlip(); // audible confirm when turning back on
       }}
       aria-pressed={!muted}
       aria-label={muted ? "Turn Mikaverse sounds on" : "Mute Mikaverse sounds"}
-      title={muted ? "sounds: off" : "sounds: on"}
+      title={muted ? "sounds: off — click to turn on" : "sounds: on — click to mute"}
     >
       <span aria-hidden="true">{muted ? "♪̸" : "♪"}</span>
-      <span className="sound-toggle-label">{muted ? "muted" : "sound"}</span>
+      <span className="sound-toggle-label">{muted ? "sound off" : "sound on"}</span>
     </button>
   );
 }

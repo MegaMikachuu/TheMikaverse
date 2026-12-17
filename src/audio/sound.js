@@ -48,7 +48,7 @@ export function onMuteChange(fn) {
   return () => listeners.delete(fn);
 }
 
-const MASTER_GAIN = 0.5;
+const MASTER_GAIN = 0.85;
 
 function ensureCtx() {
   if (ctx) return ctx;
@@ -58,7 +58,25 @@ function ensureCtx() {
   master = ctx.createGain();
   master.gain.value = muted ? 0 : MASTER_GAIN;
   master.connect(ctx.destination);
+  // Browsers suspend audio in background tabs; wake it back up
+  // whenever the Glitch returns to the tab.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && ctx && ctx.state === "suspended") ctx.resume();
+  });
   return ctx;
+}
+
+const unlockListeners = new Set();
+let unlockFired = false;
+
+// Fires once, the first time audio actually unlocks.
+export function onUnlock(fn) {
+  if (unlockFired) {
+    fn();
+    return () => {};
+  }
+  unlockListeners.add(fn);
+  return () => unlockListeners.delete(fn);
 }
 
 // Call from the first user gesture anywhere in the app.
@@ -66,7 +84,24 @@ export function unlockAudio() {
   const c = ensureCtx();
   if (!c) return;
   if (c.state === "suspended") c.resume();
+  // Play a silent buffer — fully wakes the context on
+  // Safari/iOS, where resume() alone can leave it half-asleep
+  // and swallow the first real sound.
+  try {
+    const buffer = c.createBuffer(1, 1, c.sampleRate);
+    const src = c.createBufferSource();
+    src.buffer = buffer;
+    src.connect(c.destination);
+    src.start(0);
+  } catch {
+    /* silent unlock is best-effort */
+  }
   unlocked = true;
+  if (!unlockFired) {
+    unlockFired = true;
+    unlockListeners.forEach((fn) => fn());
+    unlockListeners.clear();
+  }
 }
 
 function ready() {
@@ -118,61 +153,122 @@ function noiseBurst({ dur = 0.2, vol = 0.12, delay = 0, freq = 1200, q = 0.8, ty
 // ---------- boot ----------
 
 export function pcBeep() {
-  tone({ freq: 880, type: "square", dur: 0.14, vol: 0.1 });
+  tone({ freq: 880, type: "square", dur: 0.16, vol: 0.14 });
 }
 
 export function diskBlip() {
   // Floppy/disk chatter: short filtered ticks.
-  noiseBurst({ dur: 0.05, vol: 0.06, freq: 2600, q: 2 });
-  tone({ freq: 180 + Math.random() * 120, type: "square", dur: 0.04, vol: 0.04, delay: 0.02 });
+  noiseBurst({ dur: 0.05, vol: 0.1, freq: 2600, q: 2 });
+  tone({ freq: 180 + Math.random() * 120, type: "square", dur: 0.04, vol: 0.07, delay: 0.02 });
 }
 
 export function readyChime() {
-  tone({ freq: 659, type: "triangle", dur: 0.12, vol: 0.1 });
-  tone({ freq: 988, type: "triangle", dur: 0.18, vol: 0.1, delay: 0.09 });
+  tone({ freq: 659, type: "triangle", dur: 0.12, vol: 0.13 });
+  tone({ freq: 988, type: "triangle", dur: 0.18, vol: 0.13, delay: 0.09 });
 }
 
 export function modemHandshake() {
   if (!ready()) return;
-  // Dial tones, then the screechy negotiation, then a happy connect blip.
-  tone({ freq: 941, type: "sine", dur: 0.09, vol: 0.08 });
-  tone({ freq: 1209, type: "sine", dur: 0.09, vol: 0.08 });
-  tone({ freq: 852, type: "sine", dur: 0.09, vol: 0.08, delay: 0.12 });
-  tone({ freq: 1336, type: "sine", dur: 0.09, vol: 0.08, delay: 0.12 });
-  noiseBurst({ dur: 0.5, vol: 0.07, delay: 0.28, freq: 1800, q: 0.4 });
-  tone({ freq: 2250, end: 1400, type: "sawtooth", dur: 0.35, vol: 0.035, delay: 0.3 });
-  tone({ freq: 1200, end: 2400, type: "sawtooth", dur: 0.3, vol: 0.03, delay: 0.55 });
-  noiseBurst({ dur: 0.3, vol: 0.05, delay: 0.8, freq: 2400, q: 0.6 });
-  tone({ freq: 1046, type: "triangle", dur: 0.1, vol: 0.09, delay: 1.05 });
-  tone({ freq: 1568, type: "triangle", dur: 0.16, vol: 0.09, delay: 1.14 });
+  // The full 56k journey: dial tone → DTMF dialing (1-1-2-9,
+  // obviously) → ringback → handshake screech/warble → connect.
+  // Playful, not painful: the screech stays short and filtered.
+  // 1) Dial tone (350 + 440 Hz, the classic North American pair).
+  tone({ freq: 350, type: "sine", dur: 0.45, vol: 0.07 });
+  tone({ freq: 440, type: "sine", dur: 0.45, vol: 0.07 });
+  // 2) DTMF digits: 1, 1, 2, 9 — VRFM's frequency, naturally.
+  const DTMF = {
+    1: [697, 1209],
+    2: [697, 1336],
+    9: [852, 1477],
+  };
+  [1, 1, 2, 9].forEach((d, i) => {
+    const [lo, hi] = DTMF[d];
+    tone({ freq: lo, type: "sine", dur: 0.11, vol: 0.09, delay: 0.55 + i * 0.16 });
+    tone({ freq: hi, type: "sine", dur: 0.11, vol: 0.09, delay: 0.55 + i * 0.16 });
+  });
+  // 3) Ringback (440 + 480), one polite ring.
+  tone({ freq: 440, type: "sine", dur: 0.5, vol: 0.05, delay: 1.3 });
+  tone({ freq: 480, type: "sine", dur: 0.5, vol: 0.05, delay: 1.3 });
+  // 4) Handshake: answer tone, then the negotiation warble —
+  //    sweeping sawtooths under filtered static, ~1.4s.
+  tone({ freq: 2100, type: "sine", dur: 0.35, vol: 0.06, delay: 1.95 });
+  noiseBurst({ dur: 0.7, vol: 0.09, delay: 2.15, freq: 1800, q: 0.4 });
+  tone({ freq: 2250, end: 1200, type: "sawtooth", dur: 0.45, vol: 0.045, delay: 2.2 });
+  tone({ freq: 1100, end: 2400, type: "sawtooth", dur: 0.4, vol: 0.04, delay: 2.55 });
+  noiseBurst({ dur: 0.45, vol: 0.07, delay: 2.85, freq: 2400, q: 0.6 });
+  tone({ freq: 1800, end: 900, type: "sawtooth", dur: 0.3, vol: 0.035, delay: 2.95 });
+  // 5) Connected. The happy chirp.
+  tone({ freq: 1046, type: "triangle", dur: 0.1, vol: 0.12, delay: 3.3 });
+  tone({ freq: 1568, type: "triangle", dur: 0.2, vol: 0.12, delay: 3.4 });
+}
+
+// Short dial-up flavor for entering a place that "connects":
+// a quick dial tone kiss + two DTMF beeps + connect chirp.
+export function dialBlip() {
+  if (!ready()) return;
+  tone({ freq: 350, type: "sine", dur: 0.16, vol: 0.06 });
+  tone({ freq: 440, type: "sine", dur: 0.16, vol: 0.06 });
+  tone({ freq: 697, type: "sine", dur: 0.08, vol: 0.08, delay: 0.2 });
+  tone({ freq: 1336, type: "sine", dur: 0.08, vol: 0.08, delay: 0.2 });
+  noiseBurst({ dur: 0.18, vol: 0.06, delay: 0.32, freq: 2000, q: 0.5 });
+  tone({ freq: 1318, type: "triangle", dur: 0.12, vol: 0.1, delay: 0.5 });
 }
 
 // ---------- UI ----------
 
+// The mechanical mouse click: a high snap + a low body thock.
+// This is THE desktop sound — wired globally on pointerdown
+// for every interactive element (see App.jsx).
+export function mouseClick() {
+  noiseBurst({ dur: 0.03, vol: 0.22, freq: 3400, q: 0.7, type: "highpass" });
+  tone({ freq: 190, end: 110, type: "sine", dur: 0.05, vol: 0.16 });
+  noiseBurst({ dur: 0.025, vol: 0.1, delay: 0.012, freq: 900, q: 1 });
+}
+
+// Double-click: two clicks, second one a touch brighter —
+// the sound of running a .exe.
+export function doubleClick() {
+  mouseClick();
+  noiseBurst({ dur: 0.03, vol: 0.22, delay: 0.11, freq: 3800, q: 0.7, type: "highpass" });
+  tone({ freq: 220, end: 130, type: "sine", dur: 0.05, vol: 0.16, delay: 0.11 });
+}
+
+// Chunky retro button press for window controls: deeper,
+// springier than a mouse click.
+export function chunkyPress() {
+  noiseBurst({ dur: 0.04, vol: 0.18, freq: 1600, q: 1 });
+  tone({ freq: 320, end: 180, type: "square", dur: 0.07, vol: 0.12 });
+  tone({ freq: 640, type: "square", dur: 0.04, vol: 0.07, delay: 0.045 });
+}
+
 export function uiClick() {
-  tone({ freq: 1200, type: "square", dur: 0.04, vol: 0.06 });
+  mouseClick();
+  tone({ freq: 1200, type: "square", dur: 0.04, vol: 0.08, delay: 0.015 });
 }
 
 export function windowOpen() {
-  tone({ freq: 520, end: 880, type: "triangle", dur: 0.09, vol: 0.09 });
+  tone({ freq: 520, end: 880, type: "triangle", dur: 0.1, vol: 0.13 });
+  noiseBurst({ dur: 0.04, vol: 0.06, delay: 0.02, freq: 2200, q: 1 });
 }
 
 export function windowClose() {
-  tone({ freq: 700, end: 320, type: "triangle", dur: 0.09, vol: 0.08 });
+  tone({ freq: 700, end: 320, type: "triangle", dur: 0.1, vol: 0.12 });
+  noiseBurst({ dur: 0.04, vol: 0.06, delay: 0.02, freq: 1400, q: 1 });
 }
 
 export function startPop() {
-  tone({ freq: 440, type: "square", dur: 0.05, vol: 0.07 });
-  tone({ freq: 660, type: "square", dur: 0.07, vol: 0.07, delay: 0.05 });
+  mouseClick();
+  tone({ freq: 440, type: "square", dur: 0.05, vol: 0.1, delay: 0.02 });
+  tone({ freq: 660, type: "square", dur: 0.07, vol: 0.1, delay: 0.07 });
 }
 
 export function iconBlip() {
-  tone({ freq: 988, type: "square", dur: 0.05, vol: 0.07 });
-  tone({ freq: 1318, type: "square", dur: 0.06, vol: 0.06, delay: 0.05 });
+  tone({ freq: 988, type: "square", dur: 0.05, vol: 0.1 });
+  tone({ freq: 1318, type: "square", dur: 0.06, vol: 0.09, delay: 0.05 });
 }
 
 export function taskPress() {
-  tone({ freq: 330, type: "square", dur: 0.06, vol: 0.08 });
+  chunkyPress();
 }
 
 let lastTick = 0;
@@ -180,7 +276,7 @@ export function hoverTick() {
   const now = performance.now();
   if (now - lastTick < 90) return; // throttle — hovers fire a lot
   lastTick = now;
-  tone({ freq: 1560, type: "sine", dur: 0.03, vol: 0.035 });
+  tone({ freq: 1560, type: "sine", dur: 0.03, vol: 0.055 });
 }
 
 export function discoveryChime() {

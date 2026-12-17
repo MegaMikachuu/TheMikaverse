@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PixelIcon from "./PixelIcon.jsx";
-import { windowClose, uiClick } from "../audio/sound.js";
+import { windowClose, chunkyPress, mouseClick, taskPress } from "../audio/sound.js";
 
 // A retro window frame: gradient title bar, beveled borders, working
 // minimize / maximize / close buttons, and title-bar dragging on desktop.
@@ -25,6 +25,7 @@ export default function WindowFrame({
   function onPointerDown(e) {
     if (maximized || window.innerWidth < 640) return;
     if (e.target.closest("button")) return;
+    mouseClick(); // grabbing the title bar
     drag.current = {
       startX: e.clientX,
       startY: e.clientY,
@@ -45,6 +46,7 @@ export default function WindowFrame({
   }
 
   function endDrag() {
+    if (drag.current) taskPress(); // setting the window down
     drag.current = null;
   }
 
@@ -64,7 +66,11 @@ export default function WindowFrame({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onDoubleClick={onToggleMax}
+        onDoubleClick={() => {
+          if (!onToggleMax) return;
+          chunkyPress();
+          onToggleMax();
+        }}
       >
         <span className="window-title">
           <PixelIcon glyph={glyph} size={16} />
@@ -89,7 +95,7 @@ export default function WindowFrame({
               type="button"
               className="window-btn"
               onClick={() => {
-                uiClick();
+                chunkyPress();
                 onToggleMax();
               }}
               aria-label={maximized ? "Restore window size" : "Maximize window"}

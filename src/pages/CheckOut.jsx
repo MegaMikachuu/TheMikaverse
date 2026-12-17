@@ -5,6 +5,7 @@ import WindowFrame from "../components/WindowFrame.jsx";
 import { CHECKOUT, LOCATIONS } from "../data/locations.js";
 import {
   doorBell,
+  dialBlip,
   chaChing,
   paChime,
   freezerThunk,
@@ -112,7 +113,10 @@ export default function CheckOut() {
   // The bell rings a half-second before you touch the door.
   // The freezer hums the whole time you're inside.
   useEffect(() => {
-    const bell = setTimeout(doorBell, 350);
+    // The store connects to you first: a short dial-up chirp,
+    // then the bell that rings before you touch the door.
+    dialBlip();
+    const bell = setTimeout(doorBell, 750);
     freezerHum.start();
     return () => {
       clearTimeout(bell);
@@ -154,32 +158,38 @@ export default function CheckOut() {
     }
   }, [seconds, stage, stages, announce]);
 
-  // The unseen manager, on the PA: first announcement soon after
-  // entry, then rotating. Announcements grow more bizarre as the
-  // distortion deepens (later list entries lean stranger).
+  // The unseen manager, on the PA: first announcement ~10s
+  // after entry, then rotating every ~30s. Timers run off a
+  // stage ref so distortion stage changes never reset them
+  // (that reset was pushing the first announcement late).
+  const stageRef = useRef(0);
+  useEffect(() => {
+    stageRef.current = stage;
+  }, [stage]);
+
   useEffect(() => {
     const first = setTimeout(() => {
       const a = CHECKOUT.announcements[announceIndex.current % CHECKOUT.announcements.length];
       announceIndex.current += 1;
       announce(a.text);
-    }, 12000);
+    }, 10000);
     const rotate = setInterval(() => {
       const pool = CHECKOUT.announcements;
-      const offset = stage >= 2 ? Math.floor(pool.length / 2) : 0;
+      const offset = stageRef.current >= 2 ? Math.floor(pool.length / 2) : 0;
       const a = pool[(announceIndex.current + offset) % pool.length];
       announceIndex.current += 1;
       announce(a.text);
-    }, 34000);
+    }, 30000);
     return () => {
       clearTimeout(first);
       clearInterval(rotate);
     };
-  }, [announce, stage]);
+  }, [announce]);
 
   // Announcements dismiss themselves; the manager never waits.
   useEffect(() => {
     if (!announcement) return;
-    const t = setTimeout(() => setAnnouncement(null), 9000);
+    const t = setTimeout(() => setAnnouncement(null), 12000);
     return () => clearTimeout(t);
   }, [announcement]);
 

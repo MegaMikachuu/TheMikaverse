@@ -23,7 +23,7 @@ import RadioWindow from "./components/RadioWindow.jsx";
 import MikaverseMap from "./components/MikaverseMap.jsx";
 import { LOCATIONS, EXE, locationForPath } from "./data/locations.js";
 import PixelIcon from "./components/PixelIcon.jsx";
-import { unlockAudio, windowOpen, iconBlip, uiClick } from "./audio/sound.js";
+import { unlockAudio, onUnlock, isMuted, mouseClick, windowOpen, iconBlip, uiClick } from "./audio/sound.js";
 
 import "./App.css";
 
@@ -180,22 +180,57 @@ function DesktopShell() {
 
 // The desktop is the beginning — Mikaverse.exe opens the world beyond it.
 export default function App() {
+  const [soundToast, setSoundToast] = useState(false);
+
   // Browsers require a user gesture before audio; unlock on the
-  // first pointer/key interaction anywhere in the app.
+  // first pointer/key interaction anywhere in the app. Every
+  // press on an interactive element also gets the mechanical
+  // mouse click — the desktop's heartbeat — so no button or
+  // link anywhere in the OS is ever silent.
   useEffect(() => {
     const unlock = () => unlockAudio();
-    window.addEventListener("pointerdown", unlock);
+    let lastClickAt = 0;
+    const onPointerDown = (e) => {
+      unlockAudio();
+      const interactive = e.target.closest(
+        'a, button, [role="button"], input, select, textarea, label'
+      );
+      if (!interactive) return;
+      const now = performance.now();
+      if (now - lastClickAt < 70) return; // one click per press
+      lastClickAt = now;
+      mouseClick();
+    };
+    window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", unlock);
+    const offUnlock = onUnlock(() => {
+      if (isMuted()) return;
+      setSoundToast(true);
+    });
     return () => {
-      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", unlock);
+      offUnlock();
     };
   }, []);
 
+  useEffect(() => {
+    if (!soundToast) return;
+    const t = setTimeout(() => setSoundToast(false), 2600);
+    return () => clearTimeout(t);
+  }, [soundToast]);
+
   return (
-    <Routes>
-      <Route path="/world" element={<World />} />
-      <Route path="*" element={<DesktopShell />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/world" element={<World />} />
+        <Route path="*" element={<DesktopShell />} />
+      </Routes>
+      {soundToast && (
+        <div className="sound-toast" role="status">
+          ♪ sound on — click around, Glitch
+        </div>
+      )}
+    </>
   );
 }

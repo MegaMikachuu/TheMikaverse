@@ -5,8 +5,11 @@
    ============================================================ */
 
 .os {
-  min-height: 100dvh;
+  height: 100dvh;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* the window body scrolls, not the page */
   padding-bottom: 56px; /* room for the taskbar */
 }
 
@@ -20,6 +23,7 @@
 .desktop {
   position: relative;
   z-index: 1;
+  flex: none;
   padding: 18px 14px 8px;
 }
 
@@ -132,16 +136,19 @@
 .window-stage {
   position: relative;
   z-index: 2;
+  flex: 1;
+  min-height: 0;
   display: flex;
   justify-content: center;
-  padding: 10px 12px 26px;
+  align-items: stretch;
+  padding: 10px 12px 14px;
 }
 
 .window {
   width: min(880px, 100%);
+  height: 100%;
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 130px);
   background: var(--os-panel);
   border: 2px solid;
   border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
@@ -151,12 +158,12 @@
 
 .window.is-maximized {
   width: 100%;
-  height: calc(100dvh - 96px);
-  max-height: calc(100dvh - 96px);
+  height: 100%;
 }
 
 .window.is-small {
   width: min(340px, 94vw);
+  height: auto;
   max-height: none;
 }
 
@@ -1050,7 +1057,7 @@
   }
 
   .window-stage {
-    padding: 6px 4px 20px;
+    padding: 6px 4px 10px;
   }
 
   .window {
@@ -1062,13 +1069,8 @@
     padding: 4px 6px 14px;
   }
 
-  .window {
-    max-height: calc(100dvh - 120px);
-  }
-
   .window.is-maximized {
-    height: calc(100dvh - 88px);
-    max-height: calc(100dvh - 88px);
+    height: 100%;
   }
 
   .task-btn {
@@ -1140,4 +1142,40 @@
   color: #f3ecff;
   background: #2a0a4a;
   border-color: var(--os-purple) #12081f #12081f var(--os-purple);
+}
+
+/* First-unlock toast: tells the Glitch the speakers are live. */
+.sound-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 400;
+  padding: 8px 16px;
+  background: #1b1030;
+  color: #ffd75e;
+  border: 2px outset #7a5fd0;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  animation: sound-toast-in 0.25s ease-out;
+}
+
+@keyframes sound-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-toast {
+    animation: none;
+  }
 }
