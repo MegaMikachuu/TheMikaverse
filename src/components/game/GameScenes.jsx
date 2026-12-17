@@ -1,11 +1,82 @@
-// Pixel-art SVG scenes + sprites for The Check Out game.
-// Hand-authored pixel rects in Mikachu's palette: deep purple,
-// black, antique gold, emerald, candlelight. Dithered skies,
-// checkered floors, stocked shelves — places, not blocks.
-// `distortion` (0-4) warps colors/flicker as sanity falls;
-// reduced-motion calms the flicker. The neon sign always
-// buzzes a little — it's that kind of store.
-import React from "react";
+// Pixel-art scenes + sprites for The Check Out game.
+// Blend (Mikachu, Dec 17 2026): generated V.2-rich pixel-art
+// backgrounds + sprites (gameArt.js, lazy) over the hand-authored
+// SVG scenes below, which remain the fallback. Mikaverse
+// palette, dither, hard shadows. `distortion` (0-4) warps
+// colors/flicker as sanity falls; reduced-motion calms it.
+// The neon sign reads THE CHECK OUT and flickers — her call.
+import React, { useEffect, useState } from "react";
+
+// scene key -> [public/art file, gameArt key, object-position]
+const SCENE_ART_MAP = {
+  exterior: ["checkout-exterior.png", "exterior", "50% 50%"],
+  entrance: ["checkout-exterior.png", "exterior", "62% 55%"],
+  aisles: ["checkout-interior.png", "interior", "50% 50%"],
+  register: ["checkout-interior.png", "interior", "72% 60%"],
+  snacks: ["checkout-interior.png", "interior", "18% 55%"],
+  freezer: ["checkout-freezer.png", "freezer", "50% 50%"],
+  storage: ["checkout-storage.png", "storage", "50% 50%"],
+  breakroom: ["checkout-breakroom.png", "breakroom", "50% 50%"],
+  basement: ["checkout-basement.png", "basement", "50% 50%"],
+};
+
+// sprite key -> [public/art file, gameArt key]
+const SPRITE_ART_MAP = {
+  mikachu: ["sprite-mikachu.png", "mikachu"],
+  don: ["sprite-don.png", "don"],
+  rosa: ["sprite-rosa.png", "rosa"],
+  nurse: ["sprite-nurse.png", "nurse"],
+  shadow: ["sprite-shadow.png", "shadow"],
+  collector: ["sprite-shadow.png", "shadow"],
+  watcher: ["sprite-shadow.png", "shadow"],
+  voice: ["sprite-shadow.png", "shadow"],
+};
+
+let artModulePromise = null;
+function loadArtModule() {
+  if (!artModulePromise) artModulePromise = import("./gameArt.js").catch(() => null);
+  return artModulePromise;
+}
+
+// Resolve an art file: repo file in public/art/ first, then the
+// bundled data URI, then null (caller renders the SVG fallback).
+function useArtSrc(file, key, kind) {
+  const [src, setSrc] = useState(file ? `/art/${file}` : null);
+  const [triedData, setTriedData] = useState(false);
+  useEffect(() => {
+    setSrc(file ? `/art/${file}` : null);
+    setTriedData(false);
+  }, [file]);
+  const onError = () => {
+    if (triedData) {
+      setSrc(null);
+      return;
+    }
+    setTriedData(true);
+    loadArtModule().then((m) => {
+      const uri = m ? (kind === "sprite" ? m.SPRITE_ART[key] : m.SCENE_ART[key]) : null;
+      setSrc(uri || null);
+    });
+  };
+  return [src, onError];
+}
+
+export function GameSprite({ sprite, className = "" }) {
+  const entry = sprite ? SPRITE_ART_MAP[sprite] : null;
+  const [src, onError] = useArtSrc(entry?.[0], entry?.[1], "sprite");
+  if (!entry || !src) return null;
+  return <img className={`cog-sprite-img ${className}`} src={src} alt="" aria-hidden="true" onError={onError} draggable={false} />;
+}
+
+function SignOverlay({ reducedMotion }) {
+  return (
+    <div className="cog-sign-overlay" aria-hidden="true">
+      <span className={`cog-sign-text${reducedMotion ? "" : " is-flickering"}`}>
+        THE CHEC<span className="cog-sign-drop">K</span> OUT
+      </span>
+    </div>
+  );
+}
 
 const P = {
   ink: "#0b0614",
@@ -904,7 +975,7 @@ const SPRITES = {
   ),
 };
 
-export default function GameScene({ scene, sprite, distortion = 0, reducedMotion = false }) {
+function SvgScene({ scene, sprite, distortion = 0, reducedMotion = false }) {
   const scenes = buildScenes(reducedMotion);
   const art = scenes[scene] || scenes.aisles;
   const spriteArt = sprite ? SPRITES[sprite] : null;
@@ -960,5 +1031,47 @@ export default function GameScene({ scene, sprite, distortion = 0, reducedMotion
         </>
       )}
     </svg>
+  );
+}
+
+export default function GameScene({ scene, sprite, distortion = 0, reducedMotion = false }) {
+  const entry = SCENE_ART_MAP[scene] || SCENE_ART_MAP.aisles;
+  const [src, onError] = useArtSrc(entry[0], entry[1], "scene");
+  if (!src) {
+    return <SvgScene scene={scene} sprite={sprite} distortion={distortion} reducedMotion={reducedMotion} />;
+  }
+  const warp =
+    distortion >= 3
+      ? "saturate(1.3) hue-rotate(-12deg) contrast(1.08)"
+      : distortion === 2
+        ? "saturate(1.15) hue-rotate(-6deg)"
+        : distortion === 1
+          ? "saturate(1.05)"
+          : "none";
+  const isEntity = ["shadow", "collector", "watcher", "voice"].includes(sprite);
+  return (
+    <div
+      className={`cog-scene-frame${distortion >= 2 && !reducedMotion ? " is-flickering" : ""}`}
+      role="img"
+      aria-label={`Scene: ${scene}`}
+    >
+      <img
+        className="cog-scene-img"
+        src={src}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        onError={onError}
+        style={{ filter: warp, objectPosition: entry[2] }}
+      />
+      {(scene === "exterior" || scene === "entrance") && <SignOverlay reducedMotion={reducedMotion} />}
+      {isEntity && <GameSprite sprite={sprite} className="cog-scene-entity" />}
+      {distortion >= 3 && (
+        <>
+          <span className="cog-distort-band is-red" aria-hidden="true" />
+          <span className="cog-distort-band is-teal" aria-hidden="true" />
+        </>
+      )}
+    </div>
   );
 }

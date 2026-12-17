@@ -28,7 +28,7 @@ import {
   alignLabel,
 } from "../data/checkoutGame.js";
 import { CHECKOUT } from "../data/locations.js";
-import GameScene from "../components/game/GameScenes.jsx";
+import GameScene, { GameSprite } from "../components/game/GameScenes.jsx";
 import { useSave } from "../save/SaveContext.jsx";
 import {
   doorBell,
@@ -612,6 +612,9 @@ export default function CheckOutGame() {
           <span className="cog-title-neon">THE CHECK OUT</span>
           <span className="cog-title-open">open (probably)</span>
         </div>
+        <div className="cog-title-art">
+          <GameScene scene="exterior" distortion={0} reducedMotion={reducedMotion} />
+        </div>
         <p className="cog-tagline">{GAME_META.tagline}</p>
         <p className="cog-promise">{GAME_META.promise}</p>
         <p className="cog-title-sub">
@@ -862,14 +865,17 @@ export default function CheckOutGame() {
           )}
 
           <div className="cog-dialogue" aria-live="polite">
-            {linesShown.map((line, i) => (
-              <div key={i} className={`cog-line who-${line.who}`}>
-                {SPEAKERS[line.who] && <p className="cog-speaker">{SPEAKERS[line.who]}</p>}
-                <p className="cog-line-text">
-                  {corruptText(fill(line.text), distortion, reducedMotion)}
-                </p>
-              </div>
-            ))}
+            {node.sprite && <GameSprite sprite={node.sprite} className="cog-dialogue-sprite" />}
+            <div className="cog-dialogue-lines">
+              {linesShown.map((line, i) => (
+                <div key={i} className={`cog-line who-${line.who}`}>
+                  {SPEAKERS[line.who] && <p className="cog-speaker">{SPEAKERS[line.who]}</p>}
+                  <p className="cog-line-text">
+                    {corruptText(fill(line.text), distortion, reducedMotion)}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
           {!allLinesShown ? (
@@ -882,6 +888,7 @@ export default function CheckOutGame() {
             </button>
           ) : (
             <div className="cog-choices">
+              <p className="cog-whatdo" aria-hidden="true">✦ What do you do?</p>
               {visibleChoices.map((c) => (
                 <button
                   key={c.id}
@@ -903,24 +910,36 @@ export default function CheckOutGame() {
         </div>
 
         <aside className="cog-sidebar">
-          <div className="cog-stat">
-            <p className="cog-stat-label">XP · Lv.{level} · {tier} tier</p>
-            <div className="cog-bar"><span style={{ width: `${Math.min(100, ((run.xp % 60) / 60) * 100)}%` }} /></div>
-            <p className="cog-stat-note">{run.xp} XP · {xpToNext} to Lv.{level + 1}</p>
-          </div>
-          <div className="cog-stat">
-            <p className="cog-stat-label">Sanity · {stage.label}</p>
-            <div className="cog-bar is-sanity"><span style={{ width: `${run.sanity}%` }} /></div>
-            <p className="cog-stat-note">
-              {level >= 3 ? "Shadow Sight ✓" : "Shadow Sight at Lv.3"} · {level >= 5 ? "Bloodlight Vision ✓" : "Bloodlight Vision at Lv.5"}
+          <div className="cog-stat cog-tier-card">
+            <p className="cog-stat-kicker">✦ Mystical Tier</p>
+            <p className="cog-tier-name">
+              {tier} <span className="cog-tier-lv">Lv.{level}</span>
             </p>
-          </div>
-          <div className="cog-stat">
-            <p className="cog-stat-label">Alignment · {alignLabel(run.align)}</p>
+            <div className="cog-stat-row">
+              <span className="cog-stat-label">Experience</span>
+              <span className="cog-stat-value">
+                {run.xp} / {level * 60}
+              </span>
+            </div>
+            <div className="cog-bar"><span style={{ width: `${Math.min(100, ((run.xp % 60) / 60) * 100)}%` }} /></div>
+            <div className="cog-stat-row">
+              <span className="cog-stat-label">🧠 Sanity</span>
+            </div>
+            <p className={`cog-sanity-name stage-${stage.id}`}>{stage.label}</p>
+            <div className="cog-bar is-sanity"><span style={{ width: `${run.sanity}%` }} /></div>
+            <div className="cog-stat-row">
+              <span className="cog-stat-label">⚡ Alignment</span>
+            </div>
+            <p className="cog-align-name">{alignLabel(run.align)}</p>
             <div className="cog-align-track">
               <span className="cog-align-dot" style={{ left: `${((run.align + 12) / 24) * 100}%` }} />
             </div>
             <p className="cog-stat-note">💀 Shadow ←→ Light ♥</p>
+            <div className="cog-abilities">
+              <span className={`cog-ability${level >= 3 ? " is-on" : ""}`}>Shadow Sight</span>
+              <span className={`cog-ability${level >= 5 ? " is-on" : ""}`}>Bloodlight Vision</span>
+              <span className={`cog-ability${level >= 8 ? " is-on" : ""}`}>Oblivion Gaze</span>
+            </div>
           </div>
           <div className="cog-stat">
             <p className="cog-stat-label">Inventory</p>
