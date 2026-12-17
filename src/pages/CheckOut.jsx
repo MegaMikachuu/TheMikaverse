@@ -431,6 +431,7 @@ export default function CheckOut() {
             glyph="store"
             onClose={() => setCard(null)}
             small
+            static
           >
             <div className="checkout-card">
               <p className="checkout-card-heading">{card.heading}</p>

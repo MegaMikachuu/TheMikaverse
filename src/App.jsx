@@ -84,6 +84,10 @@ function DesktopShell() {
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [radioOpen, setRadioOpen] = useState(false);
+  // Window stacking: clicking a window brings it to front.
+  const [zOrder, setZOrder] = useState({ main: 10, radio: 20 });
+  const bringToFront = (which) =>
+    setZOrder((z) => ({ ...z, [which]: Math.max(z.main, z.radio) + 1 }));
   const bodyRef = useRef(null);
 
   // Fresh window state on every location change; scroll content back to top.
@@ -106,17 +110,19 @@ function DesktopShell() {
       <Stars />
       <Desktop onOpenRadio={() => setRadioOpen(true)} />
 
-      {!minimized && (
-        <div className="window-stage">
-          <WindowFrame
-            title={current.title}
-            glyph={current.glyph}
-            onClose={() => navigate("/")}
-            onMinimize={() => setMinimized(true)}
-            maximized={maximized}
-            onToggleMax={() => setMaximized((v) => !v)}
-            resetKey={pathname}
-          >
+      <div className="window-stage">
+        <WindowFrame
+          title={current.title}
+          glyph={current.glyph}
+          onClose={() => navigate("/")}
+          onMinimize={() => setMinimized(true)}
+          maximized={maximized}
+          onToggleMax={() => setMaximized((v) => !v)}
+          resetKey={pathname}
+          hidden={minimized}
+          zIndex={zOrder.main}
+          onFocus={() => bringToFront("main")}
+        >
             <div className="window-scroll" ref={bodyRef}>
               <StoryPanel current={current} />
               <Routes>
@@ -160,11 +166,16 @@ function DesktopShell() {
               </Routes>
               <Footer />
             </div>
-          </WindowFrame>
-        </div>
-      )}
+        </WindowFrame>
 
-      {radioOpen && <RadioWindow onClose={() => setRadioOpen(false)} />}
+        {radioOpen && (
+          <RadioWindow
+            onClose={() => setRadioOpen(false)}
+            zIndex={zOrder.radio}
+            onFocus={() => bringToFront("radio")}
+          />
+        )}
+      </div>
 
       <Taskbar
         current={current}

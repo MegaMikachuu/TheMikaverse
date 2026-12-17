@@ -966,6 +966,7 @@ export default function World() {
             glyph="signal"
             onClose={() => setCard(null)}
             small
+            static
           >
             <div className="world-card">
               <p className="world-card-heading">{card.heading}</p>

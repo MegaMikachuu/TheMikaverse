@@ -13,7 +13,7 @@ const NOW_PLAYING = [
 
 // Velvet Rift Radio Station, 112.9 FM — a little radio window.
 // The "signal" is imaginary but immaculate; the mixtape kit is real.
-export default function RadioWindow({ onClose }) {
+export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
   const [playing, setPlaying] = useState(false);
   const [track, setTrack] = useState(0);
 
@@ -49,6 +49,8 @@ export default function RadioWindow({ onClose }) {
         glyph={RADIO.glyph}
         onClose={onClose}
         small
+        zIndex={zIndex}
+        onFocus={onFocus}
       >
         <div className="radio">
           <p className="radio-name">VELVET RIFT RADIO</p>
