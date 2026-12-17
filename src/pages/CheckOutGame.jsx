@@ -116,40 +116,58 @@ function hashCode(str) {
   return Math.abs(h);
 }
 
-// Sanity corruption: the worse it gets, the worse the text
-// behaves. Deterministic per line so it doesn't shimmer.
+// Sanity corruption — flavor, never a barrier. Readability
+// is the top priority (Mikachu, Dec 17 2026: "the text aint
+// readable lol"):
+//   Stable / Unsettled (stage 0-1): 100% clean text.
+//   Fractured (2): one word flickers, on ~1 line in 3.
+//   Distorted (3): up to two words, on ~1 line in 2.
+//   Shattered (4): up to three words, substitution capped
+//   at 8% of characters. Deterministic per line so the
+//   effect doesn't shimmer while reading. Choice buttons,
+//   emails, HUD labels, and names are never corrupted —
+//   only narration/dialogue line text passes through here.
 function corruptText(text, stageIdx, reducedMotion) {
   const stage = reducedMotion ? Math.min(stageIdx, 2) : stageIdx;
-  if (stage <= 0) return text;
+  if (stage <= 1) return text;
   const seed = hashCode(text);
-  let out = text;
-  if (stage === 1) {
-    const words = out.split(" ");
-    if (words.length > 6) {
-      const i = seed % words.length;
-      words.splice(i, 0, words[i]);
-      out = words.join(" ");
-    }
-    return out;
+  // Intermittent: most lines stay clean even when sanity frays.
+  if (stage === 2 && seed % 3 !== 0) return text;
+  if (stage === 3 && seed % 2 !== 0) return text;
+  const maxWords = stage === 2 ? 1 : stage === 3 ? 2 : 3;
+  const cap = stage === 2 ? 0.03 : stage === 3 ? 0.05 : 0.08;
+  let budget = Math.max(1, Math.floor(text.length * cap));
+  const words = text.split(" ");
+  // Candidate words: long enough to flicker without vanishing.
+  const candidates = words
+    .map((w, i) => ({ w, i }))
+    .filter(({ w }) => w.replace(/[^A-Za-z]/g, "").length >= 4);
+  if (!candidates.length) return text;
+  const targets = new Set();
+  for (let k = 0; k < maxWords; k++) {
+    targets.add(candidates[(seed + k * 31) % candidates.length].i);
   }
-  const rate = stage === 2 ? 0.05 : stage === 3 ? 0.1 : 0.17;
-  out = out
-    .split("")
-    .map((ch, i) => {
-      if (ch === " " || ch === "\n") return ch;
-      const roll = ((seed + i * 7919) % 100) / 100;
-      return roll < rate ? GLITCH_CHARS[(seed + i) % GLITCH_CHARS.length] : ch;
-    })
-    .join("");
-  if (stage >= 3) {
-    const words = out.split(" ");
-    if (words.length > 8) {
-      const i = seed % words.length;
-      words.splice(i, 0, words[i]);
-      out = words.join(" ");
+  const out = words.map((word, wi) => {
+    if (!targets.has(wi) || budget <= 0) return word;
+    const chars = word.split("");
+    // Flicker 1-2 letters inside the word, never the first,
+    // never enough to hollow the word out.
+    const hits = Math.min(budget, stage === 4 && chars.length >= 7 ? 2 : 1);
+    for (let h = 0; h < hits; h++) {
+      const pos = 1 + ((seed + wi * 17 + h * 7) % Math.max(1, chars.length - 1));
+      if (/[A-Za-z]/.test(chars[pos])) {
+        chars[pos] = GLITCH_CHARS[(seed + wi + h) % GLITCH_CHARS.length];
+        budget--;
+      }
     }
+    return chars.join("");
+  });
+  // Shattered only: one stuttered word, the store repeating itself.
+  if (stage === 4 && words.length > 8) {
+    const i = seed % out.length;
+    out.splice(i, 0, out[i]);
   }
-  return out;
+  return out.join(" ");
 }
 
 function meetsRequires(req, run, level) {
@@ -268,7 +286,7 @@ export default function CheckOutGame() {
   const level = run ? levelFor(run.xp) : 1;
   const tier = tierFor(level);
   const stage = run ? sanityStage(run.sanity) : sanityStage(100);
-  const stageIdx = run ? 4 - ["stable", "unsettled", "fractured", "distorted", "shattered"].indexOf(stage.id) : 0;
+  const stageIdx = run ? ["stable", "unsettled", "fractured", "distorted", "shattered"].indexOf(stage.id) : 0;
   const distortion = stageIdx; // 0 calm … 4 shattered
 
   const node = useMemo(() => {

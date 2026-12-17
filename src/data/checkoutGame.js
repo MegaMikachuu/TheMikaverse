@@ -131,7 +131,7 @@ export const NODES = {
     chip: "STORE EXTERIOR",
     sprite: null,
     lines: [
-      { who: "narrator", text: "22:00. Corner Provisions glows dusk-purple against a street that was not this empty a minute ago. The sign buzzes: OPEN (PROBABLY)." },
+      { who: "narrator", text: "22:00. THE CHECK OUT glows dusk-purple against a street that was not this empty a minute ago. Under the buzzing neon, an older painted name fades on the brick: CORNER PROVISIONS. The sign flickers: open (probably)." },
       { who: "narrator", text: "Nobody remembers this store being built. It simply appeared one day, operating as though it had always belonged. Tonight, {name}, it hired you." },
       { who: "mikachu", text: "Hi. I'm Mikachu. I'll be your guide, your narrator, and your legally-distinct-from-a-conscience. Clock in, Glitch." },
     ],

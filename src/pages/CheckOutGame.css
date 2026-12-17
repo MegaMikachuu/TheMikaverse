@@ -10,6 +10,7 @@
   border-radius: 10px;
   padding: 16px;
   position: relative;
+  overflow: hidden;
 }
 
 .cog-heading {
@@ -260,6 +261,73 @@
 
 .cog-scene-svg.is-flickering {
   animation: cog-flicker 2.6s infinite;
+}
+
+/* ---------- neon sign buzz (exterior scene) ---------- */
+.cog-neon-main {
+  animation: cog-neon-buzz 3.7s infinite;
+}
+
+.cog-neon-glow {
+  animation: cog-neon-buzz 3.7s infinite;
+}
+
+.cog-neon-drop {
+  animation: cog-letter-drop 5.3s infinite;
+}
+
+.cog-neon-sub {
+  animation: cog-neon-sub-buzz 4.6s infinite;
+}
+
+.cog-light-flicker {
+  animation: cog-light-buzz 4.1s infinite;
+}
+
+@keyframes cog-neon-buzz {
+  0%, 100% { opacity: 1; }
+  7% { opacity: 0.82; }
+  8% { opacity: 1; }
+  42% { opacity: 1; }
+  43% { opacity: 0.6; }
+  44% { opacity: 1; }
+  45% { opacity: 0.75; }
+  46% { opacity: 1; }
+  78% { opacity: 0.92; }
+  79% { opacity: 1; }
+}
+
+@keyframes cog-letter-drop {
+  0%, 100% { opacity: 1; }
+  31% { opacity: 1; }
+  32% { opacity: 0.12; }
+  34% { opacity: 0.12; }
+  35% { opacity: 1; }
+  36% { opacity: 0.3; }
+  37% { opacity: 1; }
+  71% { opacity: 1; }
+  72% { opacity: 0.15; }
+  73% { opacity: 1; }
+}
+
+@keyframes cog-neon-sub-buzz {
+  0%, 100% { opacity: 1; }
+  18% { opacity: 0.7; }
+  19% { opacity: 1; }
+  63% { opacity: 1; }
+  64% { opacity: 0.45; }
+  65% { opacity: 1; }
+}
+
+@keyframes cog-light-buzz {
+  0%, 100% { opacity: 1; }
+  12% { opacity: 0.55; }
+  13% { opacity: 1; }
+  57% { opacity: 1; }
+  58% { opacity: 0.7; }
+  59% { opacity: 1; }
+  60% { opacity: 0.8; }
+  61% { opacity: 1; }
 }
 
 @keyframes cog-flicker {
@@ -542,17 +610,34 @@
 }
 
 /* ---------- task popup + toasts ---------- */
+/* Anchored with BOTH insets so it can never paint past the
+   game window's edge; max-width keeps it card-sized. */
 .cog-task {
   position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: min(320px, calc(100% - 28px));
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: auto;
+  max-width: 380px;
+  margin-left: auto;
+  box-sizing: border-box;
+  max-height: 72%;
+  overflow-y: auto;
   background: #1d1433;
   border: 2px solid #ffd94d;
   border-radius: 10px;
   padding: 14px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
   z-index: 5;
+}
+
+@media (max-width: 560px) {
+  .cog-task {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    max-width: none;
+  }
 }
 
 .cog-task-tag {
@@ -794,7 +879,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cog-title-sign,
-  .cog-scene-svg.is-flickering {
+  .cog-scene-svg.is-flickering,
+  .cog-neon-main,
+  .cog-neon-glow,
+  .cog-neon-drop,
+  .cog-neon-sub,
+  .cog-light-flicker {
     animation: none;
   }
   .cog-bar span,
