@@ -290,15 +290,33 @@ export default function World({ onOpenProfile }) {
   const [card, setCard] = useState(null);
   const [readout, setReadout] = useState(null);
   const [radioOpen, setRadioOpen] = useState(false);
-  const [fit, setFit] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 700
+  // Zoom system: `fitScale` fits the whole 2400×1500 world in
+  // the viewport; `userScale` is the explore zoom (null = the
+  // screen's default: readable 0.5 on phones, 1:1 on desktop).
+  // Pinch, zoom buttons, double-tap, and ctrl+wheel all drive
+  // userScale with the view anchored under the fingers/cursor.
+  const [fit, setFit] = useState(false);
+  const [fitScale, setFitScale] = useState(0.2);
+  const [vpW, setVpW] = useState(
+    () => (typeof window !== "undefined" ? window.innerWidth : 0)
   );
-  const [scale, setScale] = useState(1);
+  const [userScale, setUserScale] = useState(null);
+  const defaultScale = vpW && vpW < 700 ? 0.5 : 1;
+  const effScale = fit ? fitScale : userScale ?? defaultScale;
+  const minScale = fitScale * 0.95;
+  const maxScale = 2.4;
+  // Landmarks counter-scale so they stay tappable/readable when
+  // the world is zoomed out (fit view on a phone is ~0.16×).
+  const counterScale = Math.min(3.2, Math.max(1, 0.55 / effScale));
   const [transmission, setTransmission] = useState(0);
   const viewportRef = useRef(null);
   const sceneRef = useRef(null);
   const parallaxRef = useRef(null);
-  const dragRef = useRef(null);
+  const pointersRef = useRef(new Map());
+  const gestureRef = useRef(null);
+  const anchorRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const centeredRef = useRef(false);
   const rafRef = useRef(0);
 
   // Clear the boot flag so refreshes land straight in the world.
@@ -315,26 +333,82 @@ export default function World({ onOpenProfile }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fit-to-screen scale.
+  // Fit-to-screen scale + viewport width (drives the default
+  // explore zoom: phones start closer so landmarks are big
+  // enough to tap, desktop starts 1:1).
   useEffect(() => {
     function measure() {
       const vp = viewportRef.current;
       if (!vp) return;
-      setScale(Math.min(vp.clientWidth / SW, vp.clientHeight / SH));
+      setFitScale(Math.min(vp.clientWidth / SW, vp.clientHeight / SH));
+      setVpW(vp.clientWidth);
     }
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  // Start centered on the Spawn Point.
+  // Start centered on the Spawn Point (once, after boot).
   useEffect(() => {
     const vp = viewportRef.current;
-    if (!vp || fit) return;
+    if (!vp || centeredRef.current || booting) return;
+    centeredRef.current = true;
     const spawn = LOCATIONS[0];
-    vp.scrollLeft = (spawn.wx / 100) * SW - vp.clientWidth / 2;
-    vp.scrollTop = (spawn.wy / 100) * SH - vp.clientHeight / 2;
-  }, [fit, booting]);
+    vp.scrollLeft = (spawn.wx / 100) * SW * effScale - vp.clientWidth / 2;
+    vp.scrollTop = (spawn.wy / 100) * SH * effScale - vp.clientHeight / 2;
+  }, [booting, effScale]);
+
+  // Zoom keeping the scene point under the anchor (fingers,
+  // cursor, or viewport center) pinned in place. The sizer is
+  // margin-centered when smaller than the viewport, so the
+  // math accounts for that offset on both sides.
+  const zoomTo = useCallback(
+    (next, clientX, clientY) => {
+      const vp = viewportRef.current;
+      const clamped = Math.min(maxScale, Math.max(minScale, next));
+      if (vp) {
+        const rect = vp.getBoundingClientRect();
+        const ax = clientX != null ? clientX - rect.left : vp.clientWidth / 2;
+        const ay = clientY != null ? clientY - rect.top : vp.clientHeight / 2;
+        const mx = Math.max(0, (vp.clientWidth - SW * effScale) / 2);
+        const my = Math.max(0, (vp.clientHeight - SH * effScale) / 2);
+        anchorRef.current = {
+          sx: (vp.scrollLeft + ax - mx) / effScale,
+          sy: (vp.scrollTop + ay - my) / effScale,
+          ax,
+          ay,
+        };
+      }
+      setFit(false);
+      setUserScale(clamped);
+    },
+    [effScale, minScale, maxScale]
+  );
+
+  // Apply the zoom anchor after the new scale renders.
+  useEffect(() => {
+    const a = anchorRef.current;
+    const vp = viewportRef.current;
+    if (!a || !vp) return;
+    anchorRef.current = null;
+    const mx = Math.max(0, (vp.clientWidth - SW * effScale) / 2);
+    const my = Math.max(0, (vp.clientHeight - SH * effScale) / 2);
+    vp.scrollLeft = a.sx * effScale + mx - a.ax;
+    vp.scrollTop = a.sy * effScale + my - a.ay;
+  }, [effScale]);
+
+  // Trackpad pinch arrives as ctrl+wheel.
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    function onWheel(e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      zoomTo(effScale * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY);
+    }
+    vp.addEventListener("wheel", onWheel, { passive: false });
+    return () => vp.removeEventListener("wheel", onWheel);
+  }, [zoomTo, effScale]);
 
   // Rotate orb transmissions.
   useEffect(() => {
@@ -422,28 +496,85 @@ export default function World({ onOpenProfile }) {
     });
   }, [discover, verdictIndex, profile]);
 
-  // Drag-to-pan (mouse); touch uses native scroll.
+  // Pan + pinch (pointer events; touch-action: none in CSS so
+  // one finger pans and two fingers zoom — the browser never
+  // steals the gesture). Presses on landmarks stay taps: a pan
+  // only starts off-control, and any real movement suppresses
+  // the click that follows.
   function onPointerDown(e) {
-    if (fit || e.pointerType !== "mouse") return;
-    if (e.target.closest("a, button")) return;
     const vp = viewportRef.current;
-    dragRef.current = {
-      x: e.clientX,
-      y: e.clientY,
+    if (!vp) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointersRef.current.size === 2) {
+      const [p1, p2] = [...pointersRef.current.values()];
+      gestureRef.current = {
+        type: "pinch",
+        dist: Math.hypot(p1.x - p2.x, p1.y - p2.y),
+        eff: effScale,
+      };
+      suppressClickRef.current = true;
+      return;
+    }
+    if (e.target.closest("a, button")) return;
+    gestureRef.current = {
+      type: "pan",
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
       left: vp.scrollLeft,
       top: vp.scrollTop,
+      moved: 0,
     };
-    vp.setPointerCapture(e.pointerId);
   }
   function onPointerMove(e) {
-    const drag = dragRef.current;
-    if (!drag) return;
+    const pts = pointersRef.current;
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const g = gestureRef.current;
     const vp = viewportRef.current;
-    vp.scrollLeft = drag.left - (e.clientX - drag.x);
-    vp.scrollTop = drag.top - (e.clientY - drag.y);
+    if (!g || !vp) return;
+    if (g.type === "pinch" && pts.size === 2) {
+      const [p1, p2] = [...pts.values()];
+      const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      if (g.dist > 0) {
+        zoomTo(g.eff * (dist / g.dist), (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+      }
+      return;
+    }
+    if (g.type === "pan" && e.pointerId === g.id) {
+      const dx = e.clientX - g.startX;
+      const dy = e.clientY - g.startY;
+      g.moved = Math.max(g.moved, Math.hypot(dx, dy));
+      if (g.moved > 6) suppressClickRef.current = true;
+      vp.scrollLeft = g.left - dx;
+      vp.scrollTop = g.top - dy;
+    }
   }
-  function endPan() {
-    dragRef.current = null;
+  function endPointer(e) {
+    pointersRef.current.delete(e.pointerId);
+    const g = gestureRef.current;
+    if (!g) return;
+    if (g.type === "pinch" && pointersRef.current.size < 2) {
+      gestureRef.current = null;
+    } else if (g.type === "pan" && e.pointerId === g.id) {
+      gestureRef.current = null;
+    }
+  }
+  function onClickCapture(e) {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+  // Double-tap / double-click: dive in, or back out to fit.
+  function onDoubleClick(e) {
+    if (e.target.closest("a, button")) return;
+    if (fit || effScale < defaultScale * 1.4) {
+      zoomTo(Math.max(defaultScale * 1.8, effScale * 1.8), e.clientX, e.clientY);
+    } else {
+      setFit(true);
+    }
   }
 
   // Gentle parallax on the sky layer while scrolling.
@@ -524,21 +655,21 @@ export default function World({ onOpenProfile }) {
           <button
             type="button"
             className="world-hud-btn"
-            onClick={() => setFit((v) => !v)}
+            onClick={() => (fit ? zoomTo(defaultScale) : setFit(true))}
             aria-pressed={fit}
           >
             {fit ? "explore" : "fit world"}
           </button>
           <button
             type="button"
-            className="world-hud-btn"
+            className="world-hud-btn is-optional"
             onClick={() => { uiClick(); setBooting(true); }}
           >
             ↻ reboot
           </button>
           <button
             type="button"
-            className="world-hud-btn"
+            className="world-hud-btn is-optional"
             onClick={toggleAmbience}
             aria-pressed={ambienceOn}
             title="Toggle the soft starfield hum"
@@ -555,36 +686,32 @@ export default function World({ onOpenProfile }) {
 
       {/* ---------- Explorable scene ---------- */}
       <div
-        className={`world-viewport${fit ? " is-fit" : ""}`}
+        className="world-viewport"
         ref={viewportRef}
+        tabIndex={0}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={endPan}
-        onPointerCancel={endPan}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+        onClickCapture={onClickCapture}
+        onDoubleClick={onDoubleClick}
         onScroll={onScroll}
-        aria-label="Explorable map of the Mikaverse. Scroll or drag to explore; activate a landmark to open that location."
+        aria-label="Explorable map of the Mikaverse. Drag, scroll, or pinch to explore; activate a landmark to open that location."
       >
         <div
           className="world-sizer"
-          style={
-            fit
-              ? { width: SW * scale, height: SH * scale }
-              : { width: SW, height: SH }
-          }
+          style={{ width: SW * effScale, height: SH * effScale }}
         >
           <div
             className="world-scene"
             ref={sceneRef}
-            style={
-              fit
-                ? {
-                    width: SW,
-                    height: SH,
-                    transform: `scale(${scale})`,
-                    transformOrigin: "top left",
-                  }
-                : { width: SW, height: SH }
-            }
+            style={{
+              width: SW,
+              height: SH,
+              transform: `scale(${effScale})`,
+              transformOrigin: "top left",
+              "--wcounter": counterScale,
+            }}
           >
             {/* Terrain (placeholder art — Mikachu's map swaps in here) */}
             <svg
@@ -1006,9 +1133,35 @@ export default function World({ onOpenProfile }) {
         </div>
       </div>
 
+      {/* ---------- Zoom controls ---------- */}
+      <div className="world-zoom" role="group" aria-label="Map zoom">
+        <button
+          type="button"
+          onClick={() => zoomTo(effScale / 1.35)}
+          aria-label="Zoom out"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          onClick={() => setFit(true)}
+          aria-label="Fit the whole world"
+          aria-pressed={fit}
+        >
+          ⛶
+        </button>
+        <button
+          type="button"
+          onClick={() => zoomTo(effScale * 1.35)}
+          aria-label="Zoom in"
+        >
+          +
+        </button>
+      </div>
+
       {/* ---------- Bottom hint ---------- */}
       <footer className="world-hintbar">
-        <span>drag or scroll to explore · click a landmark to enter · secrets hide in the scenery ✦</span>
+        <span>drag, scroll, or pinch to explore · tap a landmark to enter · secrets hide in the scenery ✦</span>
       </footer>
 
       {/* ---------- Transmission / discovery card ---------- */}

@@ -65,8 +65,9 @@ export default function WindowFrame({
   function defaultGeom(stage) {
     if (small) return null; // docked by CSS until dragged
     if (stage.w < 640) {
-      // Near-fullscreen on phones; maximize takes the last few px.
-      return { x: 6, y: 6, w: stage.w - 12, h: stage.h - 12 };
+      // Phones: the window IS the screen. Full-stage, no drag —
+      // mobile.css styles the chrome for thumbs.
+      return { x: 0, y: 0, w: stage.w, h: stage.h };
     }
     const w = Math.min(880, stage.w - 24);
     const y = Math.min(Math.max(stage.h * 0.2, 16), 180);
@@ -112,6 +113,10 @@ export default function WindowFrame({
       setGeom((g) => {
         if (!g) return g;
         if (maximized) return { x: 0, y: 0, w: stage.w, h: stage.h };
+        // Phones stay full-stage through resizes/rotations.
+        if (!small && !isStatic && stage.w < 640) {
+          return { x: 0, y: 0, w: stage.w, h: stage.h };
+        }
         const w = Math.min(g.w, stage.w);
         const h = g.h == null ? null : Math.min(g.h, stage.h);
         return clampGeom({ ...g, w, h }, stage);
@@ -137,6 +142,13 @@ export default function WindowFrame({
     onFocus?.();
     const el = sectionRef.current;
     if (!el) return;
+    // Phones: windows are full-stage sheets — no dragging, and
+    // no double-press maximize dance. Focus only; the big
+    // titlebar buttons (mobile.css) do the rest.
+    if (!isStatic) {
+      const stage = stageSize();
+      if (stage && stage.w < 640) return;
+    }
     // Record a drag CANDIDATE only. Capturing the pointer (or
     // preventDefault-ing) here retargets pointerup/click to the
     // title bar and suppresses compat mouse events — that ate

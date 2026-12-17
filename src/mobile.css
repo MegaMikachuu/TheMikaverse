@@ -1,0 +1,1173 @@
+/* ============================================================
+   MOBILE OVERHAUL (Dec 17, 2026) — Mikachu: "doesn't look as
+   great on phones let's get a mobile version popping."
+
+   Loads last (main.jsx) so phone rules layer over every
+   component stylesheet. Desktop stays untouched: the only
+   always-on rules below are the world zoom plumbing (inert at
+   desktop 1:1 scale) and display:contents wrappers.
+
+   Phone model (≤640px, tuned at 390 + 360):
+   - Desktop = scrollable icon grid, welcome card on top.
+   - Windows = full-stage sheets, big titlebar buttons.
+   - Taskbar = bottom dock; Start = full-screen sheet.
+   - World = pinch/drag/button zoom, counter-scaled landmarks.
+   - Check Out = scene, stat strip, dialogue, pinned Continue.
+   ============================================================ */
+
+/* ---------- always-on plumbing ---------- */
+
+html {
+  -webkit-tap-highlight-color: rgba(255, 217, 77, 0.25);
+}
+
+/* Taskbar window chips: invisible wrapper on desktop, a
+   scrollable strip on phones. */
+.taskbar-windows {
+  display: contents;
+}
+
+/* Start-menu close: only the phone sheet needs it. */
+.start-menu-close {
+  display: none;
+}
+
+/* Game stat strip: phone-only (desktop has the sidebar). */
+.cog-statstrip {
+  display: none;
+}
+
+/* World viewport: flex + margin-auto centers the sizer when
+   it's smaller than the viewport (fit view) and scrolls
+   cleanly when bigger. touch-action none hands pan/pinch to
+   the pointer handlers in World.jsx. */
+.world-viewport {
+  display: flex;
+  touch-action: none;
+}
+
+.world-sizer {
+  margin: auto;
+}
+
+/* Landmarks counter-scale against the world zoom (--wcounter
+   is set inline by World.jsx) so they stay tappable and
+   readable when the world is zoomed out. At desktop 1:1 the
+   counter is 1 — no visual change. */
+.landmark,
+.world-character,
+.district-spot,
+.world-luna {
+  transform: translate(-50%, -100%) scale(var(--wcounter, 1));
+  transform-origin: 50% 100%;
+}
+
+.world-egg,
+.world-orb {
+  transform: translate(-50%, -50%) scale(var(--wcounter, 1));
+}
+
+.world-egg.is-moon {
+  transform: translate(-50%, -50%) scale(min(var(--wcounter, 1), 1.7));
+}
+
+.world-chica {
+  transform: scale(var(--wcounter, 1));
+  transform-origin: 50% 50%;
+}
+
+/* Zoom cluster: bottom-right of the world, above the hint bar. */
+.world-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 54px;
+  z-index: 40;
+  display: flex;
+  gap: 6px;
+}
+
+.world-zoom button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--os-ink);
+  background: var(--os-panel);
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.world-zoom button:active {
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.world-zoom button[aria-pressed="true"] {
+  background: var(--os-gold);
+}
+
+/* ============================================================
+   PHONES — ≤640px
+   ============================================================ */
+
+@media (max-width: 640px) {
+  :root {
+    --dock-h: calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .window-scroll img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* ---------- OS shell + desktop ---------- */
+
+  .os {
+    padding-bottom: var(--dock-h);
+  }
+
+  .window-stage {
+    inset: 0 0 var(--dock-h) 0;
+  }
+
+  /* The desktop itself scrolls under the (click-through)
+     window stage, so every icon is reachable on short phones. */
+  .desktop {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 10px 28px;
+  }
+
+  .desktop-main {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Welcome card rides on top, full width. */
+  .welcome-widget {
+    order: -1;
+    flex: none;
+    width: 100%;
+    padding: 12px;
+  }
+
+  .welcome-widget-title {
+    font-size: 0.62rem;
+  }
+
+  .desktop-groups {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    gap: 10px;
+  }
+
+  .desktop-group {
+    padding: 10px 8px 8px;
+  }
+
+  /* Four thumb-sized columns. */
+  .desktop-icons {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px 2px;
+  }
+
+  .desktop-icon {
+    min-height: 86px;
+    padding: 10px 2px 8px;
+    gap: 7px;
+  }
+
+  .desktop-icon-tile {
+    width: 56px;
+    height: 56px;
+  }
+
+  .desktop-icon-tile.is-exe {
+    width: 72px;
+    height: 72px;
+  }
+
+  .desktop-group.is-hero {
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 8px 8px;
+  }
+
+  .desktop-icon-label {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .desktop-icon-sub {
+    font-size: 0.95rem;
+  }
+
+  .desktop-hint {
+    font-size: 1.1rem;
+    margin-top: 12px;
+  }
+
+  .wallpaper-moon {
+    width: 92px;
+    top: 2%;
+    right: 3%;
+  }
+
+  /* ---------- Windows: full-stage sheets ---------- */
+
+  .window {
+    box-shadow: none;
+    padding: 2px;
+  }
+
+  .window-titlebar {
+    padding: 7px 7px 7px 10px;
+    cursor: default;
+    touch-action: manipulation;
+  }
+
+  .window-title-text {
+    font-family: "VT323", monospace;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+  }
+
+  .window-controls {
+    gap: 6px;
+  }
+
+  .window-btn {
+    width: 44px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .window-btn::after {
+    inset: -4px;
+  }
+
+  /* Full-stage already — maximize has nothing to do here. */
+  .window-btn[aria-label^="Maximize"],
+  .window-btn[aria-label^="Restore"] {
+    display: none;
+  }
+
+  .window-scroll {
+    padding: 6px 8px 22px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Small windows (radio) become bottom sheets. */
+  .window.is-small {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-height: 76dvh;
+  }
+
+  .window.is-small .window-scroll {
+    overflow-y: auto;
+  }
+
+  .window.is-static {
+    width: 100%;
+  }
+
+  .radio-freq {
+    font-size: 2.4rem;
+  }
+
+  .radio-actions .retro-btn {
+    min-height: 48px;
+  }
+
+  .radio-draft-input {
+    font-size: 16px; /* no iOS focus zoom */
+    min-height: 46px;
+  }
+
+  .radio-draft-remove {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* ---------- Taskbar dock ---------- */
+
+  .taskbar {
+    gap: 6px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .start-btn {
+    min-height: 48px;
+    padding: 8px 14px 8px 10px;
+    flex: none;
+  }
+
+  .taskbar-divider,
+  .taskbar-spacer {
+    display: none;
+  }
+
+  /* Open-window chips scroll sideways; Start + tray stay put. */
+  .taskbar-windows {
+    display: flex;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .taskbar-windows::-webkit-scrollbar {
+    display: none;
+  }
+
+  .task-btn {
+    flex: none;
+    min-height: 48px;
+    max-width: 150px;
+    padding: 8px 10px;
+  }
+
+  .glitch-chip {
+    flex: none;
+    min-height: 48px;
+    max-width: 56px;
+    justify-content: center;
+    padding: 6px 8px;
+  }
+
+  .glitch-chip-name {
+    display: none;
+  }
+
+  .taskbar-tray {
+    flex: none;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 1.05rem;
+  }
+
+  .sound-toggle {
+    min-height: 40px;
+    padding: 6px 8px;
+  }
+
+  .onair-indicator {
+    min-height: 40px;
+    padding: 4px 8px;
+    font-size: 0.95rem;
+  }
+
+  .save-indicator,
+  .sound-toast {
+    bottom: calc(var(--dock-h) + 10px);
+  }
+
+  /* ---------- Start menu: full-screen sheet ---------- */
+
+  .start-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    flex-direction: column;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .start-menu-banner {
+    width: 100%;
+    height: 50px;
+    flex: none;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 16px;
+    background: linear-gradient(90deg, var(--os-purple-deep), var(--os-pink));
+  }
+
+  .start-menu-banner span {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .start-menu-close {
+    display: block;
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    min-height: 40px;
+    padding: 6px 14px;
+    font-family: "VT323", monospace;
+    font-size: 1.1rem;
+    color: #fff;
+    background: rgba(18, 8, 31, 0.85);
+    border: 2px solid var(--os-panel-light);
+    cursor: pointer;
+  }
+
+  .start-menu-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 6px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .start-menu-list a,
+  .start-menu-list button {
+    min-height: 50px;
+    font-size: 1.08rem;
+    padding: 10px 12px;
+  }
+
+  .start-menu-heading {
+    font-size: 0.6rem;
+    padding: 10px 12px 3px;
+  }
+
+  .start-menu-toggles .sound-toggle {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  /* ---------- Window page content ---------- */
+
+  .story-panel {
+    padding: 10px 12px;
+  }
+
+  .story-panel-blurb {
+    font-size: 1.2rem;
+  }
+
+  .story-panel-maplink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .welcome-panel {
+    margin-top: 10px;
+    padding: 12px;
+  }
+
+  .welcome-exe {
+    font-size: 0.72rem;
+    padding: 14px 12px;
+    min-height: 64px;
+  }
+
+  .welcome-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-btn {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+
+  .welcome-login-offer {
+    min-height: 56px;
+  }
+
+  .character-spotlight {
+    padding: 12px;
+  }
+
+  .character-quote {
+    font-size: 1.25rem;
+  }
+
+  .character-world-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .window-scroll .homepage {
+    padding-top: 14px;
+  }
+
+  .window-scroll .homepage h1 {
+    font-size: clamp(1.7rem, 8.5vw, 2.4rem);
+  }
+
+  .window-scroll .shop-page {
+    padding: 1.4rem 0.6rem;
+  }
+
+  .window-scroll .Contact,
+  .window-scroll .feature-me-container,
+  .window-scroll .story-board {
+    padding: 16px 8px;
+  }
+
+  .window-scroll .contact-form input,
+  .window-scroll .contact-form select,
+  .window-scroll .contact-form textarea {
+    font-size: 16px; /* no iOS focus zoom */
+    min-height: 46px;
+  }
+
+  .retro-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.68rem;
+  }
+
+  /* Spawn Point map: labels always on (no hover on touch),
+     pins thumb-sized. */
+  .map-marker-pin {
+    width: 44px;
+    height: 44px;
+  }
+
+  .map-marker-label {
+    opacity: 1;
+    transform: none;
+    font-size: 0.95rem;
+  }
+
+  .map-marker {
+    padding: 8px;
+  }
+}
+
+/* ============================================================
+   PHONES (continued) — world, scenes, games, startup
+   ============================================================ */
+
+@media (max-width: 640px) {
+  /* ---------- The World ---------- */
+
+  .world-hud {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .world-hud-title {
+    font-size: 0.58rem;
+    padding: 7px 8px;
+  }
+
+  .world-glitch-chip {
+    min-height: 42px;
+    max-width: 150px;
+    padding: 6px 9px;
+  }
+
+  .world-hud-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .world-hud-btn {
+    min-height: 42px;
+    padding: 7px 10px;
+  }
+
+  /* Reboot + hum step aside on phones; zoom/fit/exit stay. */
+  .world-hud-btn.is-optional {
+    display: none;
+  }
+
+  .world-discoveries {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .world-readout {
+    font-size: 1.05rem;
+    min-width: 0;
+  }
+
+  .world-zoom {
+    right: 10px;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .world-zoom button {
+    width: 54px;
+    height: 54px;
+  }
+
+  .world-hintbar {
+    font-size: 1rem;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Extra hit slop around the counter-scaled landmarks. */
+  .landmark {
+    padding: 10px;
+  }
+
+  .world-character,
+  .district-spot,
+  .world-luna {
+    padding: 8px;
+  }
+
+  .world-egg {
+    padding: 12px;
+  }
+
+  .world-card-dock {
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .world-card .retro-btn {
+    min-height: 48px;
+    margin-top: 6px;
+  }
+
+  /* ---------- Visual location scenes ---------- */
+
+  .scene-head {
+    padding: 10px 12px 8px;
+  }
+
+  .scene-name {
+    font-size: 0.8rem;
+  }
+
+  .scene-intro {
+    font-size: 1.12rem;
+  }
+
+  .scene-backlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .scene-rooms {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scene-rooms::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scene-room-tab {
+    flex: none;
+    min-height: 46px;
+  }
+
+  .scene-stage {
+    min-height: 240px;
+  }
+
+  /* Hotspots: 48px+ tap targets, labels stay legible. */
+  .scene-hotspot {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 6px;
+  }
+
+  .scene-hotspot-dot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .scene-hotspot-label {
+    font-size: 1rem;
+    max-width: 118px;
+  }
+
+  .scene-pan-arrow {
+    width: 52px;
+    height: 76px;
+    font-size: 1.35rem;
+  }
+
+  .scene-card {
+    padding: 12px;
+  }
+
+  .scene-card-close {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+
+  .scene-card-actions {
+    gap: 8px;
+  }
+
+  .scene-card-actions .retro-btn {
+    flex: 1 1 auto;
+    min-height: 50px;
+    text-align: center;
+  }
+
+  .scene-dialogue-hint {
+    font-size: 1.08rem;
+  }
+
+  /* ---------- The Check Out (game) ---------- */
+
+  .window-scroll:has(.cog) {
+    padding: 6px 6px 14px;
+  }
+
+  .cog {
+    padding: 12px;
+  }
+
+  /* HUD: one thumb-scrollable strip, never a 3-row pile. */
+  .cog-topbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 2px;
+  }
+
+  .cog-topbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cog-topbar > * {
+    flex: none;
+  }
+
+  .cog-clock {
+    margin-left: 0;
+  }
+
+  .cog-mini-btn {
+    min-height: 42px;
+    padding: 8px 12px;
+  }
+
+  /* Stat strip: glanceable tier/sanity/XP, tap unfolds panel. */
+  .cog-statstrip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 9px 12px;
+    font-family: "VT323", monospace;
+    font-size: calc(18px * var(--cog-ts));
+    color: #ffd94d;
+    background: #1d0b2e;
+    border: 2px solid #3d1e66;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .cog-statstrip-toggle {
+    margin-left: auto;
+    color: #2ee6a8;
+  }
+
+  /* Layout: strip → (panel when open) → scene/dialogue/Continue.
+     The main column keeps the flexible height so Continue
+     stays pinned at the bottom of the window. */
+  .cog-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cog-main {
+    flex: 1 1 auto;
+  }
+
+  .cog-sidebar {
+    display: none;
+  }
+
+  .cog-layout.stats-open .cog-sidebar {
+    display: flex;
+    order: -1;
+    flex: 0 1 auto;
+    max-height: 44%;
+    overflow-y: auto;
+  }
+
+  .cog-scene-wrap {
+    width: 100%;
+  }
+
+  @supports (container-type: size) {
+    .cog-scene-wrap {
+      width: min(100%, max(150px, calc((100cqh - calc(255px * var(--cog-ts))) * 16 / 9)));
+    }
+  }
+
+  .cog-dialogue {
+    padding: 12px;
+    min-height: 56px;
+  }
+
+  .cog-dialogue-sprite {
+    height: 92px;
+  }
+
+  .cog-choice {
+    min-height: 54px;
+    padding: 14px 16px;
+  }
+
+  .cog-continue {
+    width: 100%;
+    min-height: 54px;
+  }
+
+  .cog-btn {
+    min-height: 48px;
+  }
+
+  .cog-task {
+    padding: 10px 12px;
+  }
+
+  .cog-task-actions {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .cog-task-actions .cog-btn {
+    flex: 1;
+  }
+
+  .cog-pa {
+    padding: 10px 12px;
+  }
+
+  .cog-pa-dismiss {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+
+  .cog-mail-row {
+    min-height: 58px;
+    padding: 12px;
+  }
+
+  .cog-mail-open {
+    padding: 14px;
+  }
+
+  .cog-mail-foot .cog-btn {
+    min-height: 50px;
+  }
+
+  .cog-title-neon {
+    font-size: clamp(21px, 6.4vw, 44px);
+    letter-spacing: 3px;
+  }
+
+  .cog-title-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .cog-title-actions .cog-btn {
+    width: 100%;
+    min-height: 54px;
+  }
+
+  .cog-endings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cog-howto {
+    padding: 12px 14px;
+  }
+
+  /* ---------- Book Vibe Check ---------- */
+
+  .bvc-page {
+    padding: 14px 10px 26px;
+  }
+
+  .bvc-title {
+    font-size: clamp(20px, 7.5vw, 34px);
+  }
+
+  .bvc-panel,
+  .bvc-mood-card,
+  .bvc-share-card {
+    padding: 16px 12px;
+  }
+
+  .bvc-chip {
+    min-height: 46px;
+    padding: 10px 13px;
+    font-size: 11px;
+  }
+
+  .bvc-begin {
+    min-height: 56px;
+  }
+
+  .bvc-answer {
+    min-height: 56px;
+    padding: 14px;
+  }
+
+  .bvc-ghost-btn {
+    min-height: 46px;
+    padding: 8px 14px;
+  }
+
+  .bvc-book {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .bvc-book-title {
+    min-height: 40px;
+    padding: 6px 0;
+  }
+
+  .bvc-book-actions .bvc-mini-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 9px;
+  }
+
+  .bvc-fav-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .bvc-shelf-item {
+    min-height: 54px;
+  }
+
+  .bvc-shelf-title {
+    padding: 8px 0;
+  }
+
+  /* Detail modal becomes a bottom sheet. */
+  .bvc-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .bvc-modal {
+    max-width: none;
+    max-height: 92dvh;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bvc-modal-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bvc-retailer-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 14px;
+  }
+
+  .bvc-modal-actions .bvc-ghost-btn,
+  .bvc-modal-actions .bvc-begin {
+    min-height: 50px;
+  }
+
+  /* ---------- Glitch Serpent ---------- */
+
+  .gs-page {
+    padding: 14px 10px 20px;
+    gap: 10px;
+  }
+
+  .gs-stage {
+    width: min(100%, 440px);
+  }
+
+  .gs-hud {
+    font-size: 17px;
+    gap: 6px;
+  }
+
+  .gs-btn {
+    min-height: 50px;
+  }
+
+  /* D-pad rides sticky at the bottom of the scroll so thumbs
+     never have to chase it mid-run. */
+  .gs-controls {
+    position: sticky;
+    bottom: 8px;
+    z-index: 5;
+    background: rgba(18, 8, 31, 0.94);
+    border: 2px solid var(--gs-purple);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+    padding: 10px 12px;
+  }
+
+  .gs-dpad {
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(2, 64px);
+    gap: 8px;
+  }
+
+  .gs-dpad-btn {
+    font-size: 24px;
+  }
+
+  .gs-overlay {
+    padding: 14px;
+  }
+
+  .gs-overlay-text {
+    font-size: 19px;
+  }
+
+  /* ---------- Startup + Glitch login ---------- */
+
+  .startup-skip {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+
+  .startup-corner {
+    top: 10px;
+    right: 10px;
+  }
+
+  .startup-logo {
+    max-width: 80vw;
+  }
+
+  .glitch-login {
+    padding: 18px 14px;
+  }
+
+  .glitch-login-input {
+    min-height: 54px;
+  }
+
+  .glitch-login-swatch {
+    width: 52px;
+    height: 52px;
+  }
+
+  .glitch-login-sigil {
+    width: 54px;
+    height: 54px;
+  }
+
+  .glitch-login-jackin {
+    min-height: 58px;
+  }
+
+  .glitch-login-switch {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .glitch-login-confirm-row .retro-btn {
+    min-height: 48px;
+    flex: 1;
+  }
+
+  /* Profile overlay becomes a bottom sheet too. */
+  .profile-overlay {
+    padding: 0;
+    place-items: end center;
+  }
+
+  .profile-overlay-card {
+    width: 100%;
+    max-height: 94dvh;
+    overflow-y: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .profile-overlay-close {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+}
+
+/* ============================================================
+   SMALL PHONES — ≤420px (360px class)
+   ============================================================ */
+
+@media (max-width: 420px) {
+  .desktop-icons {
+    gap: 6px 0;
+  }
+
+  .desktop-icon-tile {
+    width: 52px;
+    height: 52px;
+  }
+
+  .desktop-icon-label {
+    font-size: 0.94rem;
+  }
+
+  .taskbar-tray time {
+    display: none; /* the dock is crowded; clock yields */
+  }
+
+  .task-btn {
+    max-width: 120px;
+  }
+
+  .world-glitch-chip {
+    max-width: 118px;
+  }
+
+  .world-readout strong {
+    font-size: 0.6rem;
+  }
+
+  .scene-hotspot-label {
+    max-width: 96px;
+    font-size: 0.95rem;
+  }
+
+  .cog-statstrip {
+    gap: 2px 10px;
+  }
+
+  .gs-dpad {
+    grid-template-columns: repeat(3, 60px);
+    grid-template-rows: repeat(2, 60px);
+  }
+}

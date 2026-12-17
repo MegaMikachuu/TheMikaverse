@@ -82,6 +82,14 @@ export default function Taskbar({
           <div className="start-menu-banner" aria-hidden="true">
             <span>Mikaverse&nbsp;OS</span>
           </div>
+          <button
+            type="button"
+            className="start-menu-close"
+            onClick={() => setStartOpen(false)}
+            aria-label="Close Start menu"
+          >
+            close ×
+          </button>
           <ul className="start-menu-list">
             <li>
               <Link
@@ -187,6 +195,9 @@ export default function Taskbar({
 
       <span className="taskbar-divider" aria-hidden="true" />
 
+      {/* Open-window chips: a scrollable strip on phones so the
+          dock never squeezes Start/tray off-screen. */}
+      <span className="taskbar-windows">
       <button
         type="button"
         className={`task-btn${mainActive ? " is-active" : ""}${closed ? " is-closed" : ""}`}
@@ -234,6 +245,7 @@ export default function Taskbar({
           <span className="task-btn-label">{RADIO.sublabel}</span>
         </button>
       )}
+      </span>
 
       <span className="taskbar-spacer" />
 

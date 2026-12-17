@@ -258,6 +258,9 @@ export default function CheckOutGame() {
   const [task, setTask] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [showLog, setShowLog] = useState(false);
+  // Phone stat strip: the sidebar collapses behind this toggle
+  // on narrow screens (desktop always shows the full panel).
+  const [statsOpen, setStatsOpen] = useState(false);
   const [clockTick, setClockTick] = useState(0);
   const paIdxRef = useRef(0);
   const taskTimerRef = useRef(null);
@@ -946,7 +949,25 @@ export default function CheckOutGame() {
         </button>
       </div>
 
-      <div className="cog-layout">
+      {/* Phone-only glance strip: tier / sanity / XP / mail at a
+          thumb's reach; tap to unfold the full stat panel. */}
+      <button
+        type="button"
+        className="cog-statstrip"
+        onClick={() => setStatsOpen((v) => !v)}
+        aria-expanded={statsOpen}
+        aria-label={statsOpen ? "Hide stats panel" : "Show stats panel"}
+      >
+        <span>✦ {tier} Lv.{level}</span>
+        <span>🧠 {stage.label}</span>
+        <span>XP {run.xp}/{level * 60}</span>
+        {unreadCount > 0 && <span>✉ {unreadCount}</span>}
+        <span className="cog-statstrip-toggle" aria-hidden="true">
+          {statsOpen ? "▾ stats" : "▸ stats"}
+        </span>
+      </button>
+
+      <div className={`cog-layout${statsOpen ? " stats-open" : ""}`}>
         <div className="cog-main">
           <div className="cog-scene-wrap">
             <GameScene scene={node.scene} sprite={node.sprite} distortion={distortion} reducedMotion={reducedMotion} />
