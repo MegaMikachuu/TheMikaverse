@@ -1,11 +1,17 @@
 // Tiny pixel-style SVG glyphs for desktop icons, taskbar, and start menu.
-// Drawn on a 24x24 grid with chunky shapes so they read "retro" at any size.
+// Drawn on a 24x24 grid. Phase 7 pixel pass: hero glyphs are true
+// blocky pixel art (rects + staircase paths, H/V lines only); the rest
+// get square stroke caps + crispEdges from pixel.css.
 
 const GLYPHS = {
   portal: (
     <>
-      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2.5" />
-      <path d="M12 7l1.4 3.6L17 12l-3.6 1.4L12 17l-1.4-3.6L7 12l3.6-1.4z" fill="currentColor" />
+      <path
+        fillRule="evenodd"
+        d="M8 3h8v2h2v2h2v10h-2v2h-2v2H8v-2H6v-2H4V7h2V5h2z M9 7h6v2h2v6h-2v2H9v-2H7V9h2z"
+        fill="currentColor"
+      />
+      <path d="M11 9h2v2h2v2h-2v2h-2v-2H9v-2h2z" fill="currentColor" />
     </>
   ),
   cart: (
@@ -29,25 +35,48 @@ const GLYPHS = {
     </>
   ),
   moon: (
-    <path d="M19 14.5A8 8 0 019.5 5 8.5 8.5 0 1020 15z" fill="currentColor" />
+    <path
+      d="M9 3h5v2h-2v2h-2v2h-1v6h1v2h2v2h2v2H9v-2H7v-2H5V7h2V5h2z"
+      fill="currentColor"
+    />
   ),
   paw: (
     <>
-      <ellipse cx="12" cy="16" rx="4.5" ry="3.6" fill="currentColor" />
-      <circle cx="5.5" cy="10.5" r="2" fill="currentColor" />
-      <circle cx="9.5" cy="7.5" r="2.1" fill="currentColor" />
-      <circle cx="14.5" cy="7.5" r="2.1" fill="currentColor" />
-      <circle cx="18.5" cy="10.5" r="2" fill="currentColor" />
+      <rect x="4" y="9" width="3" height="4" fill="currentColor" />
+      <rect x="8" y="5" width="3" height="4" fill="currentColor" />
+      <rect x="13" y="5" width="3" height="4" fill="currentColor" />
+      <rect x="17" y="9" width="3" height="4" fill="currentColor" />
+      <rect x="7" y="13" width="10" height="3" fill="currentColor" />
+      <rect x="6" y="16" width="12" height="3" fill="currentColor" />
+      <rect x="8" y="19" width="8" height="2" fill="currentColor" />
     </>
   ),
   star: (
-    <path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z" fill="currentColor" />
+    <>
+      <rect x="11" y="2" width="2" height="2" fill="currentColor" />
+      <rect x="10" y="4" width="4" height="2" fill="currentColor" />
+      <rect x="9" y="6" width="6" height="2" fill="currentColor" />
+      <rect x="4" y="8" width="16" height="2" fill="currentColor" />
+      <rect x="7" y="10" width="10" height="2" fill="currentColor" />
+      <rect x="9" y="12" width="6" height="2" fill="currentColor" />
+      <rect x="8" y="14" width="2" height="2" fill="currentColor" />
+      <rect x="14" y="14" width="2" height="2" fill="currentColor" />
+      <rect x="7" y="16" width="2" height="2" fill="currentColor" />
+      <rect x="15" y="16" width="2" height="2" fill="currentColor" />
+      <rect x="6" y="18" width="2" height="2" fill="currentColor" />
+      <rect x="16" y="18" width="2" height="2" fill="currentColor" />
+    </>
   ),
   bulb: (
     <>
-      <circle cx="12" cy="10" r="5.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M9.5 19h5M10.5 21.5h3" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M12 6.5v3M9.8 8l1.4 1.6M14.2 8l-1.4 1.6" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        fillRule="evenodd"
+        d="M9 3h6v2h2v6h-2v2H9v-2H7V5h2z M10 6h4v4h-4z"
+        fill="currentColor"
+      />
+      <rect x="11" y="7" width="2" height="3" fill="currentColor" />
+      <rect x="9" y="15" width="6" height="2" fill="currentColor" />
+      <rect x="10" y="18" width="4" height="2" fill="currentColor" />
     </>
   ),
   id: (
@@ -73,15 +102,27 @@ const GLYPHS = {
   ),
   exe: (
     <>
-      <rect x="3" y="4" width="18" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M10 7.5l5 3-5 3z" fill="currentColor" />
-      <path d="M9 21h6M12 17v4" stroke="currentColor" strokeWidth="2.2" />
+      <path
+        fillRule="evenodd"
+        d="M4 4h16v12H4z M6 6h12v8H6z"
+        fill="currentColor"
+      />
+      <path d="M10 7h3v2h2v2h-2v2h-3z" fill="currentColor" />
+      <rect x="11" y="17" width="2" height="3" fill="currentColor" />
+      <rect x="8" y="20" width="8" height="2" fill="currentColor" />
     </>
   ),
   signal: (
     <>
-      <circle cx="12" cy="17" r="2" fill="currentColor" />
-      <path d="M8.5 13.5a5 5 0 017 0M5.8 10.8a9 9 0 0112.4 0" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="11" y="16" width="2" height="2" fill="currentColor" />
+      <rect x="8" y="13" width="2" height="2" fill="currentColor" />
+      <rect x="14" y="13" width="2" height="2" fill="currentColor" />
+      <rect x="10" y="11" width="4" height="2" fill="currentColor" />
+      <rect x="5" y="10" width="2" height="2" fill="currentColor" />
+      <rect x="17" y="10" width="2" height="2" fill="currentColor" />
+      <rect x="7" y="7" width="3" height="2" fill="currentColor" />
+      <rect x="14" y="7" width="3" height="2" fill="currentColor" />
+      <rect x="10" y="5" width="4" height="2" fill="currentColor" />
     </>
   ),
   castle: (
@@ -98,8 +139,15 @@ const GLYPHS = {
   ),
   coin: (
     <>
-      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M12 6.5v11M9.2 9.2c.6-1 1.6-1.5 2.8-1.5 1.7 0 2.8 1 2.8 2.3 0 3-5.6 1.7-5.6 4.2 0 1.3 1.2 2.3 2.8 2.3 1.2 0 2.2-.5 2.8-1.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        fillRule="evenodd"
+        d="M8 3h8v2h2v2h2v10h-2v2h-2v2H8v-2H6v-2H4V7h2V5h2z M9 7h6v2h2v6h-2v2H9v-2H7V9h2z"
+        fill="currentColor"
+      />
+      <rect x="11" y="7" width="2" height="10" fill="currentColor" />
+      <rect x="9" y="8" width="6" height="2" fill="currentColor" />
+      <rect x="9" y="11" width="6" height="2" fill="currentColor" />
+      <rect x="9" y="14" width="6" height="2" fill="currentColor" />
     </>
   ),
   magnifier: (
@@ -170,15 +218,19 @@ const GLYPHS = {
   ),
   sparkle: (
     <>
-      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" />
-      <path d="M19 15l.9 2.4L22 18l-2.1.7L19 21l-.9-2.3L16 18l2.1-.6z" fill="currentColor" />
+      <path d="M11 3h2v3h2v2h3v2h-3v2h-2v3h-2v-3H9v-2H6v-2h3V8h2z" fill="currentColor" />
+      <rect x="18" y="15" width="2" height="2" fill="currentColor" />
+      <rect x="17" y="17" width="4" height="2" fill="currentColor" />
+      <rect x="18" y="19" width="2" height="2" fill="currentColor" />
     </>
   ),
   floppy: (
     <>
-      <path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M8 3v6h8V3M8 21v-7h8v7" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M10 16h4" stroke="currentColor" strokeWidth="2" />
+      <path d="M5 3h11v3h3v15H5z" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <rect x="8" y="3" width="7" height="6" fill="currentColor" />
+      <rect x="11" y="4" width="2" height="3" fill="var(--os-ink, #12081f)" />
+      <rect x="8" y="13" width="8" height="8" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="10" y="16" width="4" height="2" fill="currentColor" />
     </>
   ),
 };

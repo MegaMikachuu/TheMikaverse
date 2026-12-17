@@ -1,13 +1,20 @@
-/* Pixel sparkle stars drifting over the desktop */
+/* Pixel sparkle stars drifting over the desktop.
+   Square core + stepped cross arms, no blur — chunky 8-bit sparkle. */
 .star {
   position: fixed;
   width: 4px;
   height: 4px;
   background: var(--os-gold);
-  box-shadow: 0 0 6px rgba(255, 217, 77, 0.8);
+  box-shadow:
+    0 -4px 0 rgba(255, 217, 77, 0.55),
+    0 4px 0 rgba(255, 217, 77, 0.55),
+    -4px 0 0 rgba(255, 217, 77, 0.55),
+    4px 0 0 rgba(255, 217, 77, 0.55),
+    4px 4px 0 rgba(0, 0, 0, 0.35);
   opacity: 0.85;
   animation-name: fall;
-  animation-timing-function: linear;
+  /* Stepped descent: the star hops down in pixel steps */
+  animation-timing-function: steps(36);
   animation-iteration-count: infinite;
   z-index: 0;
   pointer-events: none;

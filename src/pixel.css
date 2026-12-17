@@ -1,0 +1,562 @@
+/* ============================================================
+   Phase 7 — PIXEL PASS
+   Mikachu, Dec 17, 2026: "it also needs to be more pixel lol"
+   Loaded last (see main.jsx) so these rules layer over the OS,
+   world, scene, and Check Out styles without rewriting them.
+   Palette stays hers: deep purple / black / antique gold /
+   emerald / candlelight. Readability is a hard constraint:
+   Press Start 2P for headings + short labels, VT323 at
+   generous sizes for anything you actually read.
+   ============================================================ */
+
+:root {
+  /* 4px checkerboard dither, two strengths */
+  --dither: repeating-conic-gradient(
+      rgba(255, 255, 255, 0.07) 0% 25%,
+      transparent 0% 50%
+    )
+    0 0 / 4px 4px;
+  --dither-dark: repeating-conic-gradient(
+      rgba(18, 8, 31, 0.16) 0% 25%,
+      transparent 0% 50%
+    )
+    0 0 / 4px 4px;
+  /* Stepped (notched) corners, 4px steps */
+  --pixel-corners: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    0 calc(100% - 4px),
+    0 4px
+  );
+}
+
+/* ---------- Pixel cursor ---------- */
+
+body {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M3 2h3v2h2v2h2v2h2v2h3v2h-6l2 5h-3l-2-5H3z' fill='%23ffd94d' stroke='%2312081f' stroke-width='1.5'/%3E%3C/svg%3E")
+      3 2,
+    auto;
+}
+
+a,
+button,
+[role="button"],
+.desktop-icon,
+.map-marker,
+.landmark,
+.scene-hotspot,
+.world-orb,
+.checkout-spot {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M3 4h3v2h2v2h2v2h2v2h3v2h-6l2 5h-3l-2-5H3z' fill='%232ee6a8' stroke='%2312081f' stroke-width='1.5'/%3E%3Cpath d='M15 1h2v2h2v2h-2v2h-2V5h-2V3h2z' fill='%23ff4fd8'/%3E%3C/svg%3E")
+      3 4,
+    pointer;
+}
+
+input,
+textarea,
+select {
+  cursor: text;
+}
+
+/* ---------- CRT scanline overlay (toggled from the tray) ---------- */
+
+body.crt-on::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 0, 80, 0.03) 0 1px,
+      rgba(0, 255, 170, 0.03) 1px 2px,
+      rgba(80, 120, 255, 0.03) 2px 3px
+    );
+  box-shadow: inset 0 0 120px rgba(5, 0, 16, 0.35);
+}
+
+@media (prefers-contrast: more) {
+  body.crt-on::after {
+    display: none;
+  }
+}
+
+/* ---------- Pixel rendering ---------- */
+
+img,
+canvas,
+video {
+  image-rendering: pixelated;
+}
+
+.pixel-icon,
+.scene-art svg,
+.landmark-art svg,
+.checkout-art svg,
+.world-sky-svg,
+.world-terrain,
+.chica-art,
+.luna-art,
+.portals-logo svg,
+.chaos-shop-logo svg {
+  shape-rendering: crispEdges;
+}
+
+/* Remaining stroke glyphs get square caps/joins so they read chunky */
+.pixel-icon * {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* ---------- Typography ---------- */
+
+h1,
+.window-scroll h1 {
+  font-family: var(--font-pixel);
+  font-size: clamp(1rem, 3.4vw, 1.35rem);
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+h2,
+.window-scroll h2 {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+  line-height: 1.6;
+}
+
+h3,
+.window-scroll h3 {
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+h4 {
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  line-height: 1.7;
+}
+
+p,
+li {
+  font-family: var(--font-term);
+}
+
+/* Window chrome */
+.window-title-text {
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.window-btn {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+}
+
+/* Buttons + short labels */
+.retro-btn {
+  font-family: var(--font-pixel);
+  font-size: 0.66rem;
+  line-height: 1.6;
+  padding: 10px 14px;
+}
+
+.world-hud-btn,
+.scene-card-actions button,
+.checkout-pa-dismiss,
+.boot-jackin,
+.glitch-login-jackin,
+.welcome-btn {
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  line-height: 1.6;
+}
+
+.task-btn {
+  font-family: var(--font-term);
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.start-menu-list button,
+.start-menu-list a {
+  font-family: var(--font-term);
+  font-size: 1.2rem;
+}
+
+input,
+textarea,
+select,
+.glitch-login-input,
+.radio-draft-input {
+  font-family: var(--font-term);
+  font-size: 1.2rem;
+}
+
+/* Names + dialogue */
+.character-name,
+.scene-card-heading,
+.world-card-heading,
+.checkout-card-heading,
+.scene-name,
+.world-hud-title,
+.radio-callsign,
+.radio-freq,
+.checkout-sign-text {
+  font-family: var(--font-pixel);
+  line-height: 1.6;
+}
+
+.character-name,
+.scene-card-heading,
+.world-card-heading,
+.checkout-card-heading {
+  font-size: 0.8rem;
+}
+
+.scene-dialogue,
+.scene-card-body,
+.world-card-body,
+.checkout-card-body {
+  font-family: var(--font-term);
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+/* Labels that were Tahoma-small get VT323 at readable size */
+.desktop-icon-label {
+  font-family: var(--font-term);
+  font-size: 1.02rem;
+  line-height: 1.15;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.map-marker-label,
+.landmark-label,
+.scene-hotspot-label,
+.district-spot-name,
+.checkout-spot-name,
+.glitch-chip,
+.save-indicator,
+.tray-station {
+  font-family: var(--font-term);
+  font-size: 1.12rem;
+  line-height: 1.15;
+}
+
+/* ---------- Hard shadows + stepped borders ---------- */
+
+.window {
+  box-shadow:
+    8px 8px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.window-titlebar {
+  background:
+    var(--dither),
+    linear-gradient(
+      90deg,
+      var(--os-purple-deep) 0 34%,
+      var(--os-purple) 34% 67%,
+      var(--os-pink) 67% 100%
+    );
+}
+
+.retro-btn,
+.task-btn,
+.world-hud-btn,
+.window-btn,
+.sound-toggle {
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.retro-btn:active,
+.task-btn:active,
+.world-hud-btn:active,
+.sound-toggle:active {
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  transform: translate(2px, 2px);
+}
+
+:focus-visible {
+  outline: 3px solid var(--os-gold);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--os-gold);
+  color: var(--os-ink);
+}
+
+/* ---------- Desktop + taskbar ---------- */
+
+.desktop-icon-tile {
+  background-image: var(--dither);
+  clip-path: var(--pixel-corners);
+  box-shadow: none;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.5));
+}
+
+.desktop-icon:hover .desktop-icon-tile,
+.desktop-icon:focus-visible .desktop-icon-tile {
+  background-color: rgba(123, 47, 247, 0.45);
+  background-image: var(--dither);
+}
+
+.desktop-icon-tile.is-exe {
+  background-image:
+    var(--dither-dark),
+    linear-gradient(180deg, #ffe97a 0 50%, var(--os-gold) 50% 100%);
+}
+
+.taskbar {
+  background-image: var(--dither-dark);
+  border-top: 3px solid var(--os-panel-light);
+  box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.start-btn {
+  background: linear-gradient(
+    180deg,
+    #9b4dff 0 50%,
+    var(--os-purple-deep) 50% 100%
+  );
+}
+
+.start-menu {
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+
+.start-menu-banner {
+  background-image: var(--dither);
+}
+
+/* ---------- Map + world markers: square + stepped ---------- */
+
+.map-marker-pin,
+.district-spot-badge,
+.scene-hotspot-dot,
+.checkout-spot-badge {
+  border-radius: 0;
+  clip-path: var(--pixel-corners);
+  box-shadow: none;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.6));
+}
+
+.map-marker-label,
+.landmark-label {
+  border-width: 2px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+.landmark-art {
+  filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, 0.5));
+}
+
+.world-hud,
+.world-card,
+.scene-card,
+.checkout-card {
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+
+.world-readout,
+.checkout-register-display {
+  font-family: var(--font-term);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(46, 230, 168, 0.08) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* ---------- Scenes: dithered stage ---------- */
+
+.scene-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dither);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.scene-hotspot {
+  z-index: 2;
+}
+
+.scene-discovery-chip {
+  font-family: var(--font-pixel);
+  font-size: 0.58rem;
+  line-height: 1.6;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Boot + startup: terminal pixel ---------- */
+
+.boot-terminal,
+.startup-bios {
+  background-image: var(--dither);
+}
+
+.boot-line,
+.startup-bios-line,
+.boot-wait,
+.startup-status {
+  font-family: var(--font-term);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.boot-title,
+.startup-os-name,
+.glitch-login-title {
+  text-shadow:
+    3px 3px 0 rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(123, 47, 247, 0.45);
+}
+
+.boot-progress,
+.startup-bar {
+  border: 2px solid var(--os-panel-light);
+  background: #0a0518;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.boot-progress-fill,
+.startup-bar-fill {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--os-emerald) 0 8px,
+    transparent 8px 11px
+  );
+}
+
+.boot-cursor,
+.startup-cursor {
+  animation-timing-function: steps(1, end);
+}
+
+/* ---------- Check Out ---------- */
+
+.checkout-sign {
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55);
+}
+
+.checkout-pa {
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55);
+}
+
+.checkout-pa-who,
+.checkout-pa-tag {
+  font-family: var(--font-pixel);
+  font-size: 0.58rem;
+  line-height: 1.6;
+}
+
+/* ---------- Radio ---------- */
+
+.radio-eq span {
+  box-shadow: none;
+}
+
+.radio-dial {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 217, 77, 0.35) 0 2px,
+    transparent 2px 10px
+  );
+}
+
+/* ---------- Check Out game (Phase 6, cog-*) inherits the pixel layer ---------- */
+
+.cog-scene-svg {
+  shape-rendering: crispEdges;
+}
+
+.cog-title-sign,
+.cog-heading,
+.cog-ending-name,
+.cog-howto-head {
+  font-family: var(--font-pixel);
+  line-height: 1.6;
+}
+
+.cog-btn,
+.cog-mini-btn,
+.cog-continue,
+.cog-pa-dismiss {
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  line-height: 1.6;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.cog-choice {
+  font-family: var(--font-term);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.cog-dialogue,
+.cog-line-text,
+.cog-mail-body {
+  font-family: var(--font-term);
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.cog-chip,
+.cog-clock,
+.cog-clock-inline,
+.cog-item-name,
+.cog-mail-subject,
+.cog-mail-from {
+  font-family: var(--font-term);
+}
+
+.cog-ending-card,
+.cog-logbook,
+.cog-mail-open {
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+
+.cog-align-dot,
+.cog-mail-dot {
+  border-radius: 0;
+}
+
+/* ---------- Small screens: keep pixel type readable ---------- */
+
+@media (max-width: 640px) {
+  .window-title-text {
+    font-size: 0.55rem;
+  }
+
+  .retro-btn {
+    font-size: 0.6rem;
+    padding: 9px 11px;
+  }
+
+  .desktop-icon-label {
+    font-size: 0.98rem;
+  }
+}
