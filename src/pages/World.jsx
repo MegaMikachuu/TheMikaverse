@@ -308,6 +308,13 @@ export default function World({ onOpenProfile }) {
   // Landmarks counter-scale so they stay tappable/readable when
   // the world is zoomed out (fit view on a phone is ~0.16×).
   const counterScale = Math.min(3.2, Math.max(1, 0.55 / effScale));
+  // Phone label declutter: when zoomed far out the counter-
+  // scaled Hexchange labels collide, so names hide until a
+  // spot is tapped (first tap selects + reads out, second
+  // tap enters). Desktop hover/focus behavior is untouched.
+  const isPhone = vpW > 0 && vpW < 700;
+  const zoomedOut = counterScale >= 2;
+  const [selectedSpot, setSelectedSpot] = useState(null);
   const [transmission, setTransmission] = useState(0);
   const viewportRef = useRef(null);
   const sceneRef = useRef(null);
@@ -703,7 +710,7 @@ export default function World({ onOpenProfile }) {
           style={{ width: SW * effScale, height: SH * effScale }}
         >
           <div
-            className="world-scene"
+            className={`world-scene${zoomedOut ? " is-zoomed-out" : ""}`}
             ref={sceneRef}
             style={{
               width: SW,
@@ -1073,9 +1080,18 @@ export default function World({ onOpenProfile }) {
                 <Link
                   key={spot.id}
                   to={spot.path}
-                  className="district-spot"
+                  className={`district-spot${selectedSpot === spot.id ? " is-selected" : ""}`}
                   style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
-                  onClick={(e) => goToPlace(e, spot.path)}
+                  onClick={(e) => {
+                    if (isPhone && selectedSpot !== spot.id) {
+                      e.preventDefault();
+                      uiClick();
+                      setSelectedSpot(spot.id);
+                      setReadout({ label: spot.name, blurb: spot.blurb });
+                      return;
+                    }
+                    goToPlace(e, spot.path);
+                  }}
                   onMouseEnter={() => {
                     hoverTick();
                     setReadout({ label: spot.name, blurb: spot.blurb });
@@ -1098,9 +1114,15 @@ export default function World({ onOpenProfile }) {
                 <button
                   key={spot.id}
                   type="button"
-                  className="district-spot"
+                  className={`district-spot${selectedSpot === spot.id ? " is-selected" : ""}`}
                   style={{ left: `${spot.wx}%`, top: `${spot.wy}%` }}
                   onClick={() => {
+                    if (isPhone && selectedSpot !== spot.id) {
+                      uiClick();
+                      setSelectedSpot(spot.id);
+                      setReadout({ label: spot.name, blurb: spot.blurb });
+                      return;
+                    }
                     uiClick();
                     setCard({
                       title: `C:\\Mikaverse\\Hexchange\\${spot.id}.txt`,

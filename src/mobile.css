@@ -1171,3 +1171,326 @@ html {
     grid-template-rows: repeat(2, 60px);
   }
 }
+
+/* ============================================================
+   PHONE BREAKAGE FIXES (Dec 17, 2026) — live 390x844
+   verification found: world HUD exit link clipped off the
+   right edge; Hexchange labels overlapping/truncating at fit
+   zoom; game topbar controls off-screen; choice-beat scene
+   collapsed to a sliver with dialogue hidden and choices
+   below an inner scroll fold; mail toast covering dialogue;
+   window title wrapping mid-word; icon highlight spilling
+   into the gutter; dock chip squished. Desktop layout is
+   untouched — everything here is <=640px, and the desktop
+   banner/pinned-Continue/choices-priority rules keep
+   governing >=641px.
+   ============================================================ */
+
+@media (max-width: 640px) {
+  /* ---------- 1. World HUD: two-row wrap, exit always in ---------- */
+
+  .world-hud {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .world-hud-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .world-hud-title {
+    flex: none;
+  }
+
+  .world-glitch-chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Readout takes its own full-width row under the controls. */
+  .world-readout {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .world-hud-right {
+    order: 2;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .world-hud-btn {
+    flex: none;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .world-hud-btn.is-exit {
+    flex: none;
+  }
+
+  .world-discoveries {
+    flex: none;
+    min-height: 44px;
+  }
+
+  /* ---------- 2. World labels: wrap, don't truncate; declutter ---------- */
+
+  .landmark-label {
+    white-space: normal;
+    max-width: 150px;
+    text-align: center;
+    line-height: 1.05;
+  }
+
+  .district-spot-name {
+    white-space: normal;
+    max-width: 124px;
+    text-align: center;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  /* Zoomed far out (fit view): district names hide so the
+     cluster reads as distinct badges; the tapped spot's name
+     pops and stays. Landmark labels shrink but stay. */
+  .world-scene.is-zoomed-out .district-spot-name {
+    display: none;
+  }
+
+  .world-scene.is-zoomed-out .district-spot.is-selected .district-spot-name,
+  .world-scene.is-zoomed-out .district-spot:focus-visible .district-spot-name {
+    display: block;
+  }
+
+  .world-scene.is-zoomed-out .landmark-label {
+    font-size: 0.95rem;
+    max-width: 112px;
+    padding: 1px 6px;
+  }
+
+  .district-spot.is-selected {
+    z-index: 9;
+  }
+
+  .district-spot.is-selected .district-spot-badge {
+    transform: scale(1.22);
+    border-color: #fff7d6;
+    color: #fff7d6;
+    box-shadow: 0 0 0 3px rgba(255, 217, 77, 0.55), 0 0 16px rgba(255, 217, 77, 0.6);
+  }
+
+  .district-spot.is-selected .district-spot-name {
+    border-color: var(--os-gold);
+    color: #fff7d6;
+  }
+
+  /* Distinct, thumb-sized hit areas in the cluster. */
+  .district-spot {
+    padding: 8px;
+  }
+
+  .district-spot-badge {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* ---------- 3. Game topbar: wraps, every control reachable ---------- */
+
+  .cog-topbar {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 6px 8px;
+  }
+
+  .cog-topbar > * {
+    flex: none;
+  }
+
+  /* The stat strip below already shows tier/level/sanity/XP
+     on phones, so the topbar copy steps aside instead of
+     clipping mid-text. */
+  .cog-topbar-stats {
+    display: none;
+  }
+
+  .cog-clock {
+    margin-left: auto;
+  }
+
+  .cog-mini-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+  }
+
+  /* ---------- 4. Choice beat: one scrolling column ---------- */
+
+  /* Phones trade the desktop definite-height chain for a
+     single natural column: scene (real height) -> banners ->
+     dialogue (fully visible) -> choices -> Continue, with
+     the window scrolling as one page. Nothing hides behind
+     an inner fold. */
+  .window-scroll:has(.cog-play) {
+    overflow-y: auto;
+    display: block;
+  }
+
+  .cog-play {
+    flex: none;
+    height: auto;
+    min-height: 0;
+  }
+
+  .cog-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cog-main {
+    flex: none;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cog-scene-wrap {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 176px;
+  }
+
+  .cog-scene-frame,
+  .cog-scene-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cog-dialogue {
+    flex: none;
+    overflow: visible;
+    min-height: 0;
+    align-items: flex-start;
+  }
+
+  .cog-dialogue-lines {
+    overflow: visible;
+    min-height: 0;
+  }
+
+  .cog-choices {
+    position: static;
+    flex: none;
+    overflow: visible;
+    grid-template-columns: minmax(0, 1fr);
+    background: transparent;
+    padding-top: 0;
+  }
+
+  .cog-choice {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 52px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-align: left;
+  }
+
+  .cog-continue {
+    position: static;
+    width: 100%;
+    min-height: 54px;
+  }
+
+  .cog-sidebar {
+    max-height: none;
+  }
+
+  .cog-layout.stats-open .cog-sidebar {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* ---------- 5. Toasts: top of the scene, clear of dialogue ---------- */
+
+  .cog-toasts {
+    top: 8px;
+    bottom: auto;
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    align-items: flex-start;
+    z-index: 12;
+  }
+
+  .cog-toast {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+  }
+
+  /* ---------- 6. Title ellipsis, icon label, dock chips ---------- */
+
+  .window-titlebar {
+    align-items: center;
+  }
+
+  .window-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .window-title-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .desktop-icon {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .desktop-icon-label {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+  }
+
+  .task-btn {
+    flex: none;
+    min-width: 124px;
+    max-width: 170px;
+  }
+
+  .task-btn svg {
+    flex: none;
+  }
+
+  .task-btn-label {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .taskbar-windows {
+    padding: 2px;
+  }
+}
