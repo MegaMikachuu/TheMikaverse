@@ -131,13 +131,33 @@ export default function LocationScene({
   const onPointerDown = useCallback(
     (e) => {
       if (!pannable || e.button > 0) return;
+      // A press that lands on a control (pan arrows, hotspots,
+      // links) belongs to that control, not to the drag. If the
+      // stage captures the pointer here, pointerup/click get
+      // retargeted to the stage and the button never sees its
+      // click — mouse clicks on the arrows did nothing while
+      // keyboard Enter (no pointer events) worked.
+      if (
+        e.target.closest?.(
+          "button, a, input, select, textarea, [role='button']"
+        )
+      ) {
+        return;
+      }
+      // A stale suppress flag (e.g. a drag ended in
+      // pointercancel, so no click consumed it) must not eat
+      // the next genuine click.
+      suppressClickRef.current = false;
       dragRef.current = {
         startX: e.clientX,
         startPan: pan,
         moved: 0,
         pointerId: e.pointerId,
+        captured: false,
       };
-      stageRef.current?.setPointerCapture?.(e.pointerId);
+      // Pointer capture is deferred until the drag actually
+      // moves (see onPointerMove) so a plain click is never
+      // retargeted away from its target.
     },
     [pannable, pan]
   );
@@ -151,7 +171,17 @@ export default function LocationScene({
       if (maxPanPx <= 0) return;
       const dx = e.clientX - drag.startX;
       drag.moved = Math.max(drag.moved, Math.abs(dx));
-      if (drag.moved > 4) setDragging(true);
+      if (drag.moved > 4) {
+        if (!drag.captured) {
+          drag.captured = true;
+          try {
+            stageRef.current?.setPointerCapture?.(e.pointerId);
+          } catch {
+            // Pointer already gone; the drag simply ends.
+          }
+        }
+        setDragging(true);
+      }
       setPan(clampPan(drag.startPan - dx / maxPanPx));
     },
     [canvasPct, clampPan]
@@ -160,7 +190,9 @@ export default function LocationScene({
   const endDrag = useCallback((e) => {
     const drag = dragRef.current;
     if (!drag || e.pointerId !== drag.pointerId) return;
-    if (drag.moved > 6) suppressClickRef.current = true;
+    // A real drag (or a captured pointer, whose click lands on
+    // the stage) must not fall through as a click.
+    if (drag.moved > 6 || drag.captured) suppressClickRef.current = true;
     dragRef.current = null;
     setDragging(false);
   }, []);
