@@ -583,7 +583,7 @@
 
 .window-controls {
   display: inline-flex;
-  gap: 4px;
+  gap: 8px;
   flex: none;
 }
 
@@ -614,7 +614,7 @@
 .window-btn::after {
   content: "";
   position: absolute;
-  inset: -6px -5px;
+  inset: -8px -7px;
 }
 
 .window-btn:active {

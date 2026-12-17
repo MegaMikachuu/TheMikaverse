@@ -26,7 +26,9 @@ export default function WindowFrame({
   onFocus,
 }) {
   const sectionRef = useRef(null);
+  const titlebarRef = useRef(null);
   const drag = useRef(null);
+  const lastTitlePress = useRef(null);
   const prevGeom = useRef(null);
   // geom: { x, y, w, h } in stage pixels. h is null for small
   // (auto-height) windows. null geom = CSS-docked (small windows
@@ -130,16 +132,36 @@ export default function WindowFrame({
   }, [maximized]);
 
   function onTitlePointerDown(e) {
+    // Presses on the window controls are clicks, never drags.
     if (e.target.closest("button")) return;
     onFocus?.();
-    if (maximized) return;
     const el = sectionRef.current;
     if (!el) return;
-    e.preventDefault();
-    mouseClick(); // grabbing the title bar
+    // Record a drag CANDIDATE only. Capturing the pointer (or
+    // preventDefault-ing) here retargets pointerup/click to the
+    // title bar and suppresses compat mouse events — that ate
+    // clicks on/near the control buttons and killed dblclick.
+    // Capture is deferred until the pointer actually moves.
+    const now = performance.now();
+    const last = lastTitlePress.current;
+    const isDouble =
+      last &&
+      now - last.time < 450 &&
+      Math.hypot(e.clientX - last.x, e.clientY - last.y) < 8;
+    lastTitlePress.current = { time: now, x: e.clientX, y: e.clientY };
+    if (isDouble) {
+      lastTitlePress.current = null;
+      if (onToggleMax) {
+        chunkyPress();
+        onToggleMax();
+      }
+      return;
+    }
+    if (maximized) return;
+    let candidate;
     if (isStatic) {
       const rect = el.getBoundingClientRect();
-      drag.current = {
+      candidate = {
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
@@ -147,38 +169,62 @@ export default function WindowFrame({
         current: offset,
         rect: { left: rect.left - offset.x, top: rect.top - offset.y, w: rect.width, h: rect.height },
         isStatic: true,
+        started: false,
       };
-      e.currentTarget.setPointerCapture(e.pointerId);
-      document.body.style.cursor = "grabbing";
-      return;
+    } else {
+      const stage = stageSize();
+      if (!stage) return;
+      // Convert a CSS-docked small window to explicit geometry.
+      const startGeom =
+        geom ?? {
+          x: el.offsetLeft,
+          y: el.offsetTop,
+          w: el.offsetWidth,
+          h: null,
+        };
+      candidate = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        orig: startGeom,
+        current: startGeom,
+        stage,
+        started: false,
+      };
     }
-    const stage = stageSize();
-    if (!stage) return;
-    // Convert a CSS-docked small window to explicit geometry.
-    const startGeom =
-      geom ?? {
-        x: el.offsetLeft,
-        y: el.offsetTop,
-        w: el.offsetWidth,
-        h: null,
-      };
-    drag.current = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      orig: startGeom,
-      current: startGeom,
-      stage,
+    drag.current = candidate;
+    // Track move/up on the window: the title bar is thin, so a
+    // fast vertical drag would leave it before the threshold.
+    const move = (ev) => onDragMove(ev);
+    const up = (ev) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      endDrag(ev);
     };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    document.body.style.cursor = "grabbing";
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   }
 
-  function onTitlePointerMove(e) {
+  function onDragMove(e) {
     const d = drag.current;
     if (!d || e.pointerId !== d.pointerId) return;
     const el = sectionRef.current;
     if (!el) return;
+    if (!d.started) {
+      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 4) return;
+      d.started = true;
+      lastTitlePress.current = null; // a drag is not half a dblclick
+      e.preventDefault();
+      mouseClick(); // grabbing the title bar
+      try {
+        titlebarRef.current?.setPointerCapture(e.pointerId);
+      } catch {
+        /* capture is an optimization; window listeners carry it */
+      }
+      document.body.style.cursor = "grabbing";
+    }
     if (d.isStatic) {
       const dx = d.orig.x + (e.clientX - d.startX);
       const dy = d.orig.y + (e.clientY - d.startY);
@@ -217,6 +263,7 @@ export default function WindowFrame({
     if (!d || (e && e.pointerId !== d.pointerId)) return;
     drag.current = null;
     document.body.style.cursor = "";
+    if (!d.started) return; // a plain title-bar click, not a drag
     if (d.isStatic) setOffset(d.current);
     else setGeom(d.current);
     taskPress(); // setting the window down
@@ -253,16 +300,9 @@ export default function WindowFrame({
       onPointerDownCapture={() => onFocus?.()}
     >
       <div
+        ref={titlebarRef}
         className="window-titlebar"
         onPointerDown={onTitlePointerDown}
-        onPointerMove={onTitlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onDoubleClick={() => {
-          if (!onToggleMax) return;
-          chunkyPress();
-          onToggleMax();
-        }}
       >
         <span className="window-title">
           <PixelIcon glyph={glyph} size={16} />
@@ -274,8 +314,7 @@ export default function WindowFrame({
               type="button"
               className="window-btn"
               onClick={() => {
-                windowClose();
-                onMinimize();
+                try { windowClose(); } finally { onMinimize(); }
               }}
               aria-label="Minimize window"
             >
@@ -287,8 +326,7 @@ export default function WindowFrame({
               type="button"
               className="window-btn"
               onClick={() => {
-                chunkyPress();
-                onToggleMax();
+                try { chunkyPress(); } finally { onToggleMax(); }
               }}
               aria-label={maximized ? "Restore window size" : "Maximize window"}
             >
@@ -299,8 +337,7 @@ export default function WindowFrame({
             type="button"
             className="window-btn is-close"
             onClick={() => {
-              windowClose();
-              onClose();
+              try { windowClose(); } finally { onClose(); }
             }}
             aria-label="Close window"
           >
