@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import WindowFrame from "./WindowFrame.jsx";
-import { RADIO } from "./locations.js";
+import { RADIO } from "../data/locations.js";
 
 const NOW_PLAYING = [
   "static & stardust",

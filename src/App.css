@@ -669,6 +669,182 @@
   margin: 0 4px 6px;
 }
 
+/* ---------- Mikaverse Map (the centerpiece) ---------- */
+
+.map {
+  position: relative;
+  margin: 16px auto 6px;
+  max-width: 760px;
+  aspect-ratio: 4 / 3;
+  border: 2px solid;
+  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
+    var(--os-panel-light);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45), 0 0 26px rgba(46, 230, 168, 0.18);
+  overflow: hidden;
+  background: #160833;
+}
+
+.map-terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  padding: 4px;
+  font: inherit;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.map-marker-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--os-gold);
+  background: rgba(18, 8, 31, 0.88);
+  border: 2px solid var(--os-gold);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 14px rgba(255, 217, 77, 0.45);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.map-marker-pin::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 2px solid rgba(255, 217, 77, 0.55);
+  animation: marker-pulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes marker-pulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+.map-marker:hover .map-marker-pin,
+.map-marker:focus-visible .map-marker-pin {
+  transform: scale(1.18);
+  background: var(--os-purple);
+  color: #fff;
+}
+
+.map-marker.is-radio .map-marker-pin {
+  color: var(--os-emerald);
+  border-color: var(--os-emerald);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 14px rgba(46, 230, 168, 0.5);
+}
+
+.map-marker.is-radio .map-marker-pin::after {
+  border-color: rgba(46, 230, 168, 0.55);
+}
+
+.map-marker-label {
+  font-family: "VT323", monospace;
+  font-size: 1rem;
+  line-height: 1.1;
+  padding: 1px 6px;
+  background: rgba(10, 5, 24, 0.85);
+  border: 1px solid rgba(255, 217, 77, 0.5);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+
+.map-marker:hover .map-marker-label,
+.map-marker:focus-visible .map-marker-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.map-caption {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  margin: 0;
+  text-align: center;
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #e8dcff;
+  text-shadow: 1px 1px 0 #000;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.desktop-icon-tile.is-map {
+  color: var(--os-pink);
+}
+
+/* ---------- Story panel (every location has a story) ---------- */
+
+.story-panel {
+  margin: 8px 4px 4px;
+  padding: 10px 14px;
+  background: #1d0f38;
+  border: 2px solid;
+  border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
+    var(--os-panel-dark);
+}
+
+.story-panel-where {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.66rem;
+  line-height: 1.8;
+  color: var(--os-emerald);
+}
+
+.story-panel-blurb {
+  margin: 0;
+  font-family: "VT323", monospace;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: #f3ecff;
+}
+
+.story-panel-maplink {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: var(--os-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-marker-pin::after {
+    animation: none;
+  }
+}
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 640px) {
@@ -718,5 +894,21 @@
 
   .start-menu {
     width: min(300px, 94vw);
+  }
+
+  .map {
+    aspect-ratio: 1 / 1;
+  }
+
+  .map-marker-pin {
+    width: 32px;
+    height: 32px;
+  }
+
+  .map-marker-label {
+    font-size: 0.85rem;
+    white-space: normal;
+    text-align: center;
+    max-width: 84px;
   }
 }

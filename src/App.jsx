@@ -16,10 +16,29 @@ import Desktop from "./components/Desktop.jsx";
 import WindowFrame from "./components/WindowFrame.jsx";
 import Taskbar from "./components/Taskbar.jsx";
 import RadioWindow from "./components/RadioWindow.jsx";
-import { LOCATIONS, locationForPath } from "./components/locations.js";
+import MikaverseMap from "./components/MikaverseMap.jsx";
+import { LOCATIONS, locationForPath } from "./data/locations.js";
 import PixelIcon from "./components/PixelIcon.jsx";
 
 import "./App.css";
+
+// Every location has a story: a blurb panel at the top of its window.
+function StoryPanel({ current }) {
+  return (
+    <div className="story-panel">
+      <p className="story-panel-where">
+        <PixelIcon glyph={current.glyph} size={16} />
+        location: {current.label}
+      </p>
+      <p className="story-panel-blurb">{current.blurb}</p>
+      {current.path !== "/" && (
+        <Link to="/" className="story-panel-maplink">
+          ← back to the map
+        </Link>
+      )}
+    </div>
+  );
+}
 
 // The Spawn Point welcome panel: quick-launch shortcuts under the home copy.
 function WelcomePanel({ onOpenRadio }) {
@@ -79,12 +98,14 @@ function App() {
             resetKey={pathname}
           >
             <div className="window-scroll" ref={bodyRef}>
+              <StoryPanel current={current} />
               <Routes>
                 <Route
                   path="/"
                   element={
                     <>
                       <Home />
+                      <MikaverseMap onOpenRadio={() => setRadioOpen(true)} />
                       <WelcomePanel onOpenRadio={() => setRadioOpen(true)} />
                     </>
                   }

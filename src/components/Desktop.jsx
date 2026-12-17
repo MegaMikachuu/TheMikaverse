@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LOCATIONS, RADIO } from "./locations.js";
+import { LOCATIONS, RADIO, MAP } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 
 // The desktop itself: a grid of location icons over the starfield.
@@ -10,6 +10,13 @@ export default function Desktop({ onOpenRadio }) {
   return (
     <div className="desktop" aria-label="Mikaverse desktop">
       <div className="desktop-icons">
+        <Link to="/" className="desktop-icon" aria-label="Open the Mikaverse Map">
+          <span className="desktop-icon-tile is-map">
+            <PixelIcon glyph={MAP.glyph} />
+          </span>
+          <span className="desktop-icon-label">{MAP.label}</span>
+        </Link>
+
         {LOCATIONS.map((loc) => (
           <Link
             key={loc.path}

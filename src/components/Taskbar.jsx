@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LOCATIONS, RADIO } from "./locations.js";
+import { LOCATIONS, RADIO, MAP } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
 
 function useClock() {
@@ -51,6 +51,12 @@ export default function Taskbar({
             <span>Mikaverse&nbsp;OS</span>
           </div>
           <ul className="start-menu-list">
+            <li>
+              <Link to="/" onClick={() => setStartOpen(false)}>
+                <PixelIcon glyph={MAP.glyph} size={20} />
+                {MAP.label}
+              </Link>
+            </li>
             {LOCATIONS.map((loc) => (
               <li key={loc.path}>
                 <Link to={loc.path} onClick={() => setStartOpen(false)}>
