@@ -951,7 +951,27 @@ export default function CheckOutGame() {
           <div className="cog-scene-wrap">
             <GameScene scene={node.scene} sprite={node.sprite} distortion={distortion} reducedMotion={reducedMotion} />
             <span className="cog-scene-chip">{node.chip}</span>
+            <div className="cog-toasts" aria-live="polite">
+              {toasts.map((t) => (
+                <p key={t.id} className="cog-toast">{t.text}</p>
+              ))}
+            </div>
           </div>
+
+          {task && (
+            <div className="cog-task" role="alertdialog" aria-label="Shift task">
+              <p className="cog-task-tag">⏰ SHIFT TASK</p>
+              <p className="cog-task-text">{fill(task.text)}</p>
+              <div className="cog-task-actions">
+                <button type="button" className="cog-btn is-gold" onClick={() => resolveTask(true)}>
+                  Accept
+                </button>
+                <button type="button" className="cog-btn" onClick={() => resolveTask(false)}>
+                  Ignore
+                </button>
+              </div>
+            </div>
+          )}
 
           {paText && (
             <div className="cog-pa" role="status" aria-live="polite">
@@ -1079,26 +1099,6 @@ export default function CheckOutGame() {
         </aside>
       </div>
 
-      {task && (
-        <div className="cog-task" role="alertdialog" aria-label="Shift task">
-          <p className="cog-task-tag">⏰ SHIFT TASK</p>
-          <p className="cog-task-text">{fill(task.text)}</p>
-          <div className="cog-task-actions">
-            <button type="button" className="cog-btn is-gold" onClick={() => resolveTask(true)}>
-              Accept
-            </button>
-            <button type="button" className="cog-btn" onClick={() => resolveTask(false)}>
-              Ignore
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="cog-toasts" aria-live="polite">
-        {toasts.map((t) => (
-          <p key={t.id} className="cog-toast">{t.text}</p>
-        ))}
-      </div>
     </div>
   );
 }

@@ -1510,3 +1510,161 @@
     height: calc(100% - 12px) !important;
   }
 }
+
+/* ============================================================
+   SHIFT TASK BANNER + FIT-TO-WINDOW (Dec 17, 2026) — live
+   check found the Shift Task popup (absolute, bottom-anchored)
+   overlaying the dialogue box and covering Continue. The task
+   is now an in-flow banner in the main column directly under
+   the scene: it can never paint over dialogue text or the
+   Continue/choice buttons, at any text scale or width. The
+   play screen also fits the OS window height: the scene
+   shrinks (16:9 preserved, so the neon sign stays aligned),
+   dialogue lines scroll internally, choices scroll
+   internally, and Continue stays pinned in view.
+   ============================================================ */
+
+.cog-play {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.cog-topbar {
+  flex: 0 0 auto;
+}
+.cog-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.cog-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.cog-sidebar {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Scene: capped by the height actually left in the main
+   column (cqh), reserving room for PA + dialogue + Continue.
+   The vh line is the fallback where container units are
+   unsupported. Width-only cap keeps the 16:9 ratio, so the
+   sign overlay stays registered with the art. */
+.cog-scene-wrap {
+  flex: 0 0 auto;
+  width: min(100%, calc(34vh * 16 / 9));
+  margin-inline: auto;
+}
+@supports (container-type: size) {
+  .cog-main {
+    container-type: size;
+  }
+  .cog-scene-wrap {
+    width: min(100%, max(160px, calc((100cqh - calc(295px * var(--cog-ts))) * 16 / 9)));
+  }
+}
+
+/* Shift Task: in-flow banner under the scene. */
+.cog-task {
+  position: static;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 34%;
+  overflow-y: auto;
+  width: auto;
+  max-width: none;
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+.cog-task-tag {
+  margin: 0;
+}
+.cog-task-text {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.cog-task-actions {
+  margin-left: auto;
+}
+
+/* PA banner may shrink/scroll rather than push Continue out. */
+.cog-pa {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 26%;
+  overflow-y: auto;
+}
+
+/* Dialogue absorbs leftover height; lines scroll inside it. */
+.cog-dialogue {
+  flex: 1 1 auto;
+  min-height: 64px;
+  max-height: none;
+}
+.cog-dialogue-lines {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+.cog-dialogue-sprite {
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Continue never leaves the window; long choice lists scroll
+   inside their own box instead of pushing it out. */
+.cog-continue {
+  flex: 0 0 auto;
+}
+.cog-choices {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.cog-dawn-note {
+  flex: 0 0 auto;
+}
+
+/* Toasts ride the scene's bottom-left corner now, clear of
+   the dialogue and buttons. */
+.cog-toasts {
+  left: 10px;
+  bottom: 10px;
+  z-index: 6;
+  max-width: calc(100% - 20px);
+}
+
+/* Stacked layout: main column keeps the flexible row, the
+   sidebar becomes a capped, internally scrolling strip so
+   Continue stays in view on narrow windows too. */
+@media (max-width: 880px) {
+  .cog-layout {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .cog-sidebar {
+    max-height: 200px;
+  }
+}
+@media (max-width: 640px) {
+  .cog-sidebar {
+    max-height: 150px;
+  }
+  .cog-dialogue {
+    min-height: 56px;
+  }
+  .cog-task {
+    padding: 10px 12px;
+  }
+}
