@@ -1368,6 +1368,14 @@ html {
     flex-direction: column;
   }
 
+  /* Desktop scroll/footer wrappers dissolve on phones so
+     the single-column flow (and its order rules) is exactly
+     as before. */
+  .cog-scroll,
+  .cog-footer {
+    display: contents;
+  }
+
   .cog-scene-wrap {
     flex: none;
     width: 100%;

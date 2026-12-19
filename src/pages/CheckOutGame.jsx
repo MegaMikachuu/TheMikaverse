@@ -969,6 +969,13 @@ export default function CheckOutGame() {
 
       <div className={`cog-layout${statsOpen ? " stats-open" : ""}`}>
         <div className="cog-main">
+          {/* Scroll region: scene + banners + dialogue. The
+              footer below (Continue / choices) is a flex
+              sibling, never a sticky overlay, so it can never
+              paint over the PA banner or narration. On phones
+              both wrappers become display:contents and the
+              single-column flow is unchanged. */}
+          <div className="cog-scroll">
           <div className="cog-scene-wrap">
             <GameScene scene={node.scene} sprite={node.sprite} distortion={distortion} reducedMotion={reducedMotion} />
             <span className="cog-scene-chip">{node.chip}</span>
@@ -1022,6 +1029,12 @@ export default function CheckOutGame() {
               ))}
             </div>
           </div>
+          </div>
+
+          <div className="cog-footer">
+          {run.clock >= DAWN_SOON_AT && run.clock < DAWN_AT && (
+            <p className="cog-dawn-note">The sky is thinking about lightening. Dawn at 06:00 — head for the entrance.</p>
+          )}
 
           {!allLinesShown ? (
             <button
@@ -1048,10 +1061,7 @@ export default function CheckOutGame() {
               ))}
             </div>
           )}
-
-          {run.clock >= DAWN_SOON_AT && run.clock < DAWN_AT && (
-            <p className="cog-dawn-note">The sky is thinking about lightening. Dawn at 06:00 — head for the entrance.</p>
-          )}
+          </div>
         </div>
 
         <aside className="cog-sidebar">
