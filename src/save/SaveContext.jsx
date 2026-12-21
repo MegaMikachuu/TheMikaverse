@@ -177,25 +177,24 @@ function loadSave() {
     version: 1,
     profile: sanitizeProfile(stored.profile),
     progress: {
+      // A stored save is authoritative: legacy keys are
+      // write-mirrors now, folded in only by the no-save
+      // migration above. Unioning them here would let a
+      // wiped save resurrect its old discoveries on reload.
       worldDiscoveries: [
         ...new Set([
           ...asStringArray(progress.worldDiscoveries),
-          ...legacy.world,
           ...mirrored.world,
         ]),
       ],
       sceneDiscoveries: [
         ...new Set([
           ...asStringArray(progress.sceneDiscoveries),
-          ...legacy.scene,
           ...mirrored.scene,
         ]),
       ],
       checkoutDiscoveries: [
-        ...new Set([
-          ...asStringArray(progress.checkoutDiscoveries),
-          ...legacyCheckout,
-        ]),
+        ...new Set([...asStringArray(progress.checkoutDiscoveries)]),
       ],
       checkoutVisits:
         Number.isFinite(progress.checkoutVisits) && progress.checkoutVisits > 0
@@ -448,14 +447,33 @@ export function SaveProvider({ children }) {
     [updateSave]
   );
 
-  // New Glitch on this device: wipe profile + progress, keep
-  // only the sound preference (that's the device talking).
+  // New Glitch on this device: a REAL wipe. Every
+  // Mikaverse key goes — the profile save, the legacy
+  // discovery mirrors, and the per-app saves (Check Out,
+  // Book Vibe Check, Glitch Serpent, Snips & Spells) — so
+  // nothing can resurrect the old Glitch on the next load.
+  // The startup preference resets too: the next visit is a
+  // genuine first visit (power → full BIOS → dial → login
+  // → rain). Only the device's sound mute survives.
   const resetSave = useCallback(() => {
     const fresh = defaultSave();
     fresh.preferences.soundMuted = saveRef.current.preferences.soundMuted;
-    fresh.preferences.skipIntro = saveRef.current.preferences.skipIntro;
     setRadioOnAir(false);
     setRadioTrack(0);
+    try {
+      [
+        SAVE_KEY,
+        LEGACY_WORLD_KEY,
+        LEGACY_CHECKOUT_KEY,
+        LEGACY_MUTE_KEY,
+        "mikaverse-checkout-game-v1",
+        "mikaverse-book-vibe-check-v1",
+        "mikaverse-glitch-serpent-v1",
+        "mikaverse-snips-and-spells-v1",
+      ].forEach((key) => window.localStorage.removeItem(key));
+    } catch {
+      /* private mode — the fresh write below still applies */
+    }
     writeSave(fresh);
   }, [writeSave]);
 

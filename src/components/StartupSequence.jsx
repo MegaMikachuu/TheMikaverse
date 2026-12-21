@@ -59,6 +59,13 @@ const DIAL_MS = 3700; // the handshake lands at ~3.6s
 const RAIN_MS = 2600;
 const RAIN_REDUCED_MS = 1400;
 const SKIP_AFTER_MS = 1000;
+// The rain must be SEEN (Mikachu, Dec 21): no skip — link
+// or keyboard — may cut it before this long on screen.
+const RAIN_MIN_MS = 1800;
+const RAIN_REDUCED_MIN_MS = 900;
+// Luna's badge line is beloved canon: BIOS can't be skipped
+// until it has typed out, in either BIOS variant.
+const LUNA_LINE_INDEX = BIOS_LINES.findIndex((l) => l.includes("LUNA"));
 
 const STEP_LABELS = {
   power: "step 1 of 5 · power",
@@ -78,6 +85,7 @@ export default function StartupSequence({ onDone }) {
   const [dialProgress, setDialProgress] = useState(0);
   const [dialPlayed, setDialPlayed] = useState(false);
   const [skipReady, setSkipReady] = useState(false);
+  const [rainReady, setRainReady] = useState(false);
   const doneRef = useRef(false);
   const dialFiredRef = useRef(false);
   const reducedRef = useRef(
@@ -105,10 +113,25 @@ export default function StartupSequence({ onDone }) {
     setPhase("bios");
   }, [skipIntro]);
 
+  // One gate for every skip route (link AND keyboard):
+  // BIOS waits for Luna's line, rain waits out its minimum
+  // on-screen time. A stray Enter can no longer blow
+  // through the show Mikachu wants seen and heard.
+  const lunaShown = lineCount > LUNA_LINE_INDEX;
+  const skipAllowed =
+    phase === "bios"
+      ? skipReady && lunaShown
+      : phase === "dial"
+        ? skipReady
+        : phase === "rain"
+          ? rainReady
+          : false;
+
   const skip = useCallback(() => {
+    if (!skipAllowed) return;
     if (phase === "bios" || phase === "dial") setPhase("login");
     else if (phase === "rain") finish();
-  }, [phase, finish]);
+  }, [phase, finish, skipAllowed]);
 
   // The skip link shows 1s into BIOS / dial / rain — long
   // enough to register the show, soon enough to never trap.
@@ -177,16 +200,32 @@ export default function StartupSequence({ onDone }) {
     return () => clearInterval(id);
   }, [phase]);
 
-  // Rain carries the Glitch into the desktop.
+  // Rain carries the Glitch into the desktop. It plays on
+  // EVERY entry path (fresh, returning, new-Glitch) and
+  // can't be skipped until it has been seen for its
+  // minimum stretch.
   useEffect(() => {
-    if (phase !== "rain") return;
+    if (phase !== "rain") {
+      setRainReady(false);
+      return;
+    }
+    setRainReady(false);
+    const gate = setTimeout(
+      () => setRainReady(true),
+      reduced ? RAIN_REDUCED_MIN_MS : RAIN_MIN_MS
+    );
     const t = setTimeout(finish, reduced ? RAIN_REDUCED_MS : RAIN_MS);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(gate);
+      clearTimeout(t);
+    };
   }, [phase, reduced, finish]);
 
   // Esc skips; Enter/Space skip too (never while typing —
   // the login phase owns its keys, the power button is a
-  // real button so Enter/Space press it natively).
+  // real button so Enter/Space press it natively). skip()
+  // itself enforces the gates, so keyboard mashing can't
+  // cut Luna's line or the rain short.
   useEffect(() => {
     function onKey(e) {
       if (phase === "login" || phase === "power") return;
@@ -203,8 +242,7 @@ export default function StartupSequence({ onDone }) {
     DIAL_STATUSES.find((s) => dialProgress <= s.until)?.text ||
     DIAL_STATUSES[DIAL_STATUSES.length - 1].text;
 
-  const showSkip =
-    skipReady && (phase === "bios" || phase === "dial" || phase === "rain");
+  const showSkip = skipAllowed;
 
   return (
     <div
@@ -214,6 +252,9 @@ export default function StartupSequence({ onDone }) {
       aria-label="Mikaverse OS startup"
       data-phase={phase}
       data-dial-played={dialPlayed ? "true" : "false"}
+      data-returning={returning ? "true" : "false"}
+      data-luna-shown={lunaShown ? "true" : "false"}
+      data-skip-allowed={skipAllowed ? "true" : "false"}
     >
       {phase === "rain" && <DigitalRain className="startup-rain" />}
 
