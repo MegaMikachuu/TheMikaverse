@@ -8,10 +8,15 @@
 // client is a magical being with opinions, warnings, and a
 // card you should actually read.
 //
-// Salon mode (Ri, appointment book) + Van mode (Kat, house
-// calls) feed one progression: glimmer tips, streaks, days,
-// and an unlockable toolbelt. Zion reads auras. Luna &
-// Romeo watch from the framed photo on the salon wall.
+// Front of house (Dec 21, 2026): Reception + the Groomer
+// Book (MoeGo-style) — Ri works the desk, Romeo (humanoid
+// bearded dragon: driver / PA / bather) keeps the van book.
+// Book appointments, look at the book, add clients; walk-ins
+// still welcome. Salon mode (Ri) + Van mode (Kat + Romeo)
+// feed one progression: glimmer tips, streaks, days, and an
+// unlockable toolbelt. Zion reads auras (13 now, senior and
+// distinguished). Luna & Romeo watch from the framed photo
+// on the salon wall.
 //
 // Data + copy: src/data/snipsAndSpells.js
 // Art: src/components/game/GroomArt.jsx
@@ -36,18 +41,28 @@ import {
 import {
   CLIENTS,
   GROOMERS,
+  KAT_REAL_PAGE_URL,
   LINES,
+  NEW_CLIENT_COATS,
+  NEW_CLIENT_SPECIES,
+  NEW_CLIENT_TEMPERAMENTS,
+  NEW_CLIENT_WARNINGS,
+  ROMEO,
+  SERVICES,
   SNS_DISCOVERIES,
   SNS_SAVE_KEY,
   STEP_LABELS,
+  TIME_SLOTS,
   UNLOCKS,
+  ZION_SENIOR_NOTES,
   applyUnlockBonus,
+  buildCustomClient,
   dayForGroomed,
   heartsForScore,
   isUnfinished,
   matsNeeded,
-  pickBook,
   pickLine,
+  stepsForService,
   timingSpeed,
   timingZoneWidth,
   tipFor,
@@ -57,6 +72,7 @@ import {
   ClientSprite,
   KatSprite,
   RiSprite,
+  RomeoSprite,
   SalonScene,
   VanScene,
   ZionSprite,
@@ -76,6 +92,10 @@ function loadSnsSave() {
     perfects: 0,
     seen: [],
     recent: [],
+    history: {},
+    appointments: [],
+    customClients: [],
+    romeoMemorialSeen: false,
   };
   try {
     const raw = window.localStorage.getItem(SNS_SAVE_KEY);
@@ -84,6 +104,20 @@ function loadSnsSave() {
     const num = (v) => (Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
     const arr = (v) =>
       Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string"))] : [];
+    const history =
+      parsed.history && typeof parsed.history === "object" && !Array.isArray(parsed.history)
+        ? parsed.history
+        : {};
+    const appointments = Array.isArray(parsed.appointments)
+      ? parsed.appointments.filter(
+          (a) => a && typeof a.clientId === "string" && typeof a.slot === "string"
+        )
+      : [];
+    const customClients = Array.isArray(parsed.customClients)
+      ? parsed.customClients.filter(
+          (c) => c && typeof c.id === "string" && Array.isArray(c.steps) && c.steps.length
+        )
+      : [];
     return {
       glimmer: num(parsed.glimmer),
       groomed: num(parsed.groomed),
@@ -92,6 +126,10 @@ function loadSnsSave() {
       perfects: num(parsed.perfects),
       seen: arr(parsed.seen),
       recent: arr(parsed.recent).slice(-3),
+      history,
+      appointments,
+      customClients,
+      romeoMemorialSeen: parsed.romeoMemorialSeen === true,
     };
   } catch {
     return fresh;
@@ -194,9 +232,9 @@ function MatsGame({ step, unlockIds, onDone }) {
   );
 }
 
-function TimingGame({ step, unlockIds, onDone }) {
+function TimingGame({ step, unlockIds, onDone, zoneMult = 1 }) {
   const rounds = step.rounds || 3;
-  const zoneW = timingZoneWidth(step, unlockIds);
+  const zoneW = Math.min(0.45, timingZoneWidth(step, unlockIds) * zoneMult);
   const speed = timingSpeed(step, unlockIds);
   const [round, setRound] = useState(0);
   const [scores, setScores] = useState([]);
@@ -527,16 +565,33 @@ function HoldGame({ step, onDone }) {
 export default function SnipsAndSpells() {
   const { profile, recordWorldDiscovery } = useSave();
   const [save, setSave] = useState(loadSnsSave);
-  const [phase, setPhase] = useState("menu"); // menu | book | card | groom | done
+  // menu | reception | book | booking | addClient | card | groom | done
+  const [phase, setPhase] = useState("menu");
   const [mode, setMode] = useState("salon");
-  const [book, setBook] = useState(() => pickBook([]));
+  const [book, setBook] = useState([]);
+  const [bookTab, setBookTab] = useState("schedule"); // schedule | clients
+  const [search, setSearch] = useState("");
+  const [profileId, setProfileId] = useState(null);
   const [client, setClient] = useState(null);
+  const [activeSteps, setActiveSteps] = useState([]);
+  const [activeAppointment, setActiveAppointment] = useState(null);
   const [stepIdx, setStepIdx] = useState(0);
   const [scores, setScores] = useState([]);
   const [stepResult, setStepResult] = useState(null);
   const [zionShown, setZionShown] = useState(false);
   const [result, setResult] = useState(null); // {avg, hearts, tip, unfinished, newUnlocks}
   const [toast, setToast] = useState(null);
+  // booking form
+  const [bkClientId, setBkClientId] = useState("");
+  const [bkService, setBkService] = useState("full");
+  const [bkDay, setBkDay] = useState("today");
+  const [bkSlot, setBkSlot] = useState("");
+  // add-client form
+  const [ncName, setNcName] = useState("");
+  const [ncSprite, setNcSprite] = useState(NEW_CLIENT_SPECIES[0].sprite);
+  const [ncCoat, setNcCoat] = useState(NEW_CLIENT_COATS[0]);
+  const [ncTemp, setNcTemp] = useState(NEW_CLIENT_TEMPERAMENTS[0]);
+  const [ncWarning, setNcWarning] = useState(NEW_CLIENT_WARNINGS[0]);
 
   const groomer = GROOMERS[mode];
   const unlockIds = useMemo(
@@ -544,9 +599,33 @@ export default function SnipsAndSpells() {
     [save.groomed]
   );
   const day = dayForGroomed(save.groomed);
-  const step = client?.steps[stepIdx];
+  const allClients = useMemo(() => [...CLIENTS, ...save.customClients], [save.customClients]);
+  const clientById = useCallback(
+    (id) => allClients.find((c) => c.id === id) || null,
+    [allClients]
+  );
+  const step = activeSteps[stepIdx];
   const lastScore = scores.length ? scores[scores.length - 1] : null;
   const mood = stepResult ? moodForScore(stepResult.score) : lastScore != null ? moodForScore(lastScore) : "neutral";
+  const romeoAssists = mode === "van" && step?.kind === "bath";
+  const todaysAppointments = useMemo(
+    () =>
+      save.appointments
+        .filter((a) => a.day === day && a.mode === mode)
+        .sort((a, b) => TIME_SLOTS.indexOf(a.slot) - TIME_SLOTS.indexOf(b.slot)),
+    [save.appointments, day, mode]
+  );
+  const tomorrowsAppointments = useMemo(
+    () =>
+      save.appointments
+        .filter((a) => a.day === day + 1 && a.mode === mode)
+        .sort((a, b) => TIME_SLOTS.indexOf(a.slot) - TIME_SLOTS.indexOf(b.slot)),
+    [save.appointments, day, mode]
+  );
+  const showMemorial =
+    mode === "salon" && phase === "reception" && !save.romeoMemorialSeen && save.groomed >= 1;
+  const showSalonPopIn =
+    mode === "salon" && phase === "reception" && !showMemorial && save.groomed % 3 === 2;
 
   const persist = useCallback((next) => {
     setSave(next);
@@ -558,26 +637,101 @@ export default function SnipsAndSpells() {
     window.setTimeout(() => setToast(null), 4200);
   }, []);
 
+  const pickWalkIns = useCallback(() => {
+    const pool = allClients.filter((c) => !save.recent.includes(c.id));
+    const source = pool.length >= 3 ? pool : allClients;
+    const shuffled = [...source];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled.slice(0, 3);
+  }, [allClients, save.recent]);
+
+  const openReception = useCallback((nextMode) => {
+    setMode(nextMode);
+    setPhase("reception");
+    iconBlip();
+  }, []);
+
   const openBook = useCallback(
-    (nextMode) => {
-      setMode(nextMode);
-      setBook(pickBook(save.recent));
+    (tab = "schedule") => {
+      setBookTab(tab);
+      setBook(pickWalkIns());
       setPhase("book");
       iconBlip();
     },
-    [save.recent]
+    [pickWalkIns]
   );
 
-  const chooseClient = useCallback((c) => {
-    setClient(c);
-    setStepIdx(0);
-    setScores([]);
-    setStepResult(null);
-    setResult(null);
-    setZionShown(false);
-    setPhase("card");
+  const chooseClient = useCallback(
+    (c, appointment = null) => {
+      const serviceId = appointment?.serviceId || "full";
+      if (appointment?.mode) setMode(appointment.mode);
+      setClient(c);
+      setActiveAppointment(appointment);
+      setActiveSteps(stepsForService(c, serviceId));
+      setStepIdx(0);
+      setScores([]);
+      setStepResult(null);
+      setResult(null);
+      setZionShown(false);
+      setPhase("card");
+      uiClick();
+    },
+    []
+  );
+
+  const slotTaken = useCallback(
+    (forDay, slot, forMode) =>
+      save.appointments.some(
+        (a) => a.day === forDay && a.slot === slot && a.mode === forMode && !a.done
+      ),
+    [save.appointments]
+  );
+
+  const confirmBooking = useCallback(() => {
+    const c = clientById(bkClientId);
+    if (!c || !bkSlot) return;
+    const svc = SERVICES.find((s) => s.id === bkService);
+    const apptMode = svc?.van ? "van" : mode;
+    const apptDay = bkDay === "tomorrow" ? day + 1 : day;
+    const appointment = {
+      id: `appt-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+      clientId: c.id,
+      serviceId: bkService,
+      day: apptDay,
+      slot: bkSlot,
+      mode: apptMode,
+      done: false,
+    };
+    persist({ ...save, appointments: [...save.appointments, appointment] });
+    showToast(
+      `✦ booked: ${c.name} · ${svc?.label} · ${bkDay === "tomorrow" ? "tomorrow" : "today"} ${bkSlot}`
+    );
+    setBkSlot("");
+    openBook("schedule");
+  }, [bkClientId, bkService, bkDay, bkSlot, clientById, day, mode, openBook, persist, save, showToast]);
+
+  const confirmAddClient = useCallback(() => {
+    const c = buildCustomClient({
+      name: ncName,
+      sprite: ncSprite,
+      coat: ncCoat,
+      temperament: ncTemp,
+      warning: ncWarning,
+    });
+    persist({ ...save, customClients: [...save.customClients, c] });
+    showToast(`✦ ${c.name} added to the book`);
+    setNcName("");
+    setProfileId(c.id);
+    openBook("clients");
+  }, [ncName, ncSprite, ncCoat, ncTemp, ncWarning, openBook, persist, save, showToast]);
+
+  const dismissMemorial = useCallback(() => {
+    persist({ ...save, romeoMemorialSeen: true });
     uiClick();
-  }, []);
+  }, [persist, save]);
 
   const startGroom = useCallback(() => {
     setPhase("groom");
@@ -597,6 +751,7 @@ export default function SnipsAndSpells() {
       const newUnlocks = afterUnlocks.filter((u) => !beforeUnlocks.includes(u.id));
 
       const next = {
+        ...save,
         glimmer: save.glimmer + tip,
         groomed,
         streak: newStreak,
@@ -604,6 +759,20 @@ export default function SnipsAndSpells() {
         perfects: save.perfects + (hearts === 5 ? 1 : 0),
         seen: [...new Set([...save.seen, client.id])],
         recent: [...save.recent, client.id].slice(-3),
+        history: {
+          ...save.history,
+          [client.id]: {
+            count: (save.history[client.id]?.count || 0) + 1,
+            lastHearts: hearts,
+            bestHearts: Math.max(save.history[client.id]?.bestHearts || 0, hearts),
+            lastDay: day,
+          },
+        },
+        appointments: activeAppointment
+          ? save.appointments.map((a) =>
+              a.id === activeAppointment.id ? { ...a, done: true } : a
+            )
+          : save.appointments,
       };
       persist(next);
       setResult({ avg, hearts, tip, unfinished, newUnlocks });
@@ -623,36 +792,40 @@ export default function SnipsAndSpells() {
       }
       setPhase("done");
     },
-    [client, mode, persist, recordWorldDiscovery, save, showToast]
+    [activeAppointment, client, day, mode, persist, recordWorldDiscovery, save, showToast]
   );
 
   const handleStepDone = useCallback(
     (rawScore, react) => {
-      const score = applyUnlockBonus(step, rawScore, unlockIds);
+      let score = applyUnlockBonus(step, rawScore, unlockIds);
+      let assist = null;
+      if (romeoAssists) {
+        assist = pickLine(ROMEO.bathAssist);
+        if (step.game === "tool") score = Math.min(100, score + 5);
+      }
       if (step.kind === "trim") snipSnip();
       if (score >= 75) happyChirp();
-      setStepResult({ score, react, line: groomerLineFor(groomer, score) });
+      setStepResult({ score, react, line: groomerLineFor(groomer, score), assist });
       setScores((prev) => [...prev, score]);
     },
-    [groomer, step, unlockIds]
+    [groomer, romeoAssists, step, unlockIds]
   );
 
   const continueStep = useCallback(() => {
     uiClick();
     setStepResult(null);
-    if (stepIdx + 1 >= client.steps.length) {
+    if (stepIdx + 1 >= activeSteps.length) {
       finishClient(scores);
     } else {
       setStepIdx(stepIdx + 1);
     }
-  }, [client, finishClient, scores, stepIdx]);
+  }, [activeSteps.length, finishClient, scores, stepIdx]);
 
   const nextAppointment = useCallback(() => {
-    setBook(pickBook(save.recent));
     setClient(null);
-    setPhase("book");
-    iconBlip();
-  }, [save.recent]);
+    setActiveAppointment(null);
+    openBook("schedule");
+  }, [openBook]);
 
   const heartsRow = (n) => (
     <span className="sns-hearts" data-testid="sns-hearts" aria-label={`${n} of 5 hearts`}>
@@ -686,6 +859,20 @@ export default function SnipsAndSpells() {
           <KatSprite mood={mood === "happy" ? "happy" : "neutral"} className="sns-groomer-sprite" />
         )}
       </div>
+      {mode === "van" && (
+        <div className="sns-romeo-pos is-van" data-testid="sns-romeo">
+          <RomeoSprite
+            mood={mood === "happy" ? "happy" : "neutral"}
+            duty={romeoAssists ? "bath" : phase === "reception" || phase === "book" ? "pa" : "drive"}
+            className="sns-groomer-sprite"
+          />
+        </div>
+      )}
+      {mode === "salon" && (showMemorial || showSalonPopIn) && (
+        <div className="sns-romeo-pos is-salon" data-testid="sns-romeo">
+          <RomeoSprite mood="happy" duty="pa" className="sns-groomer-sprite" />
+        </div>
+      )}
       <div className={`sns-zion-pos is-${mode}`}>
         <ZionSprite className="sns-zion-sprite" />
       </div>
@@ -743,7 +930,7 @@ export default function SnipsAndSpells() {
               type="button"
               className="sns-mode-card"
               data-testid="sns-mode-salon"
-              onClick={() => openBook("salon")}
+              onClick={() => openReception("salon")}
             >
               <RiSprite className="sns-mode-sprite" />
               <span className="sns-mode-name">{LINES.salonCard}</span>
@@ -754,9 +941,12 @@ export default function SnipsAndSpells() {
               type="button"
               className="sns-mode-card"
               data-testid="sns-mode-van"
-              onClick={() => openBook("van")}
+              onClick={() => openReception("van")}
             >
-              <KatSprite className="sns-mode-sprite" />
+              <span className="sns-mode-duo">
+                <KatSprite className="sns-mode-sprite" />
+                <RomeoSprite duty="drive" className="sns-mode-sprite" />
+              </span>
               <span className="sns-mode-name">{LINES.vanCard}</span>
               <span className="sns-mode-sub">{LINES.vanCardSub}</span>
               <span className="sns-mode-tag">“{GROOMERS.van.tagline}”</span>
@@ -780,40 +970,497 @@ export default function SnipsAndSpells() {
         </section>
       )}
 
+      {phase === "reception" && (
+        <section className="sns-panel">
+          {stage}
+          <h2 className="sns-h2">
+            {mode === "salon" ? LINES.receptionTitleSalon : LINES.receptionTitleVan}
+          </h2>
+          {mode === "salon" ? (
+            <p className="sns-groomer-line" role="status">
+              <strong>Ri:</strong> {LINES.receptionRi[save.groomed % LINES.receptionRi.length]}
+            </p>
+          ) : (
+            <>
+              <p className="sns-groomer-line" role="status">
+                <strong>Romeo:</strong> {ROMEO.driveIn[save.groomed % ROMEO.driveIn.length]}
+              </p>
+              <p className="sns-groomer-line" role="status">
+                <strong>Romeo:</strong> {ROMEO.reception[save.groomed % ROMEO.reception.length]}
+              </p>
+            </>
+          )}
+          <p className="sns-zion-senior" role="status">
+            🐾 <strong>{groomer.name}:</strong>{" "}
+            {groomer.zionLine[save.groomed % groomer.zionLine.length]}
+          </p>
+          {showMemorial && (
+            <div className="sns-memorial-card" data-testid="sns-memorial-beat">
+              <p role="status">{ROMEO.memorial}</p>
+              <button type="button" className="sns-btn" onClick={dismissMemorial}>
+                carry on ✦
+              </button>
+            </div>
+          )}
+          {showSalonPopIn && (
+            <p className="sns-groomer-line" role="status">
+              {ROMEO.salonPopIn[save.groomed % ROMEO.salonPopIn.length]}
+            </p>
+          )}
+          <div className="sns-reception-actions">
+            <button
+              type="button"
+              className="sns-btn is-gold"
+              data-testid="sns-reception-book"
+              onClick={() => {
+                setBkClientId(allClients[0]?.id || "");
+                setBkSlot("");
+                setPhase("booking");
+                uiClick();
+              }}
+            >
+              📅 {LINES.bookAppointment}
+            </button>
+            <button
+              type="button"
+              className="sns-btn is-gold"
+              data-testid="sns-reception-look"
+              onClick={() => openBook("schedule")}
+            >
+              📖 {LINES.lookAtBook}
+            </button>
+            <button
+              type="button"
+              className="sns-btn is-gold"
+              data-testid="sns-reception-add"
+              onClick={() => {
+                setPhase("addClient");
+                uiClick();
+              }}
+            >
+              ✚ {LINES.addClient}
+            </button>
+          </div>
+          <div className="sns-row">
+            <button type="button" className="sns-btn" onClick={() => openReception(mode === "salon" ? "van" : "salon")}>
+              {LINES.switchMode}
+            </button>
+            <button type="button" className="sns-btn" onClick={() => setPhase("menu")}>
+              front desk
+            </button>
+          </div>
+        </section>
+      )}
+
       {phase === "book" && (
         <section className="sns-panel">
           {stage}
           <p className="sns-groomer-line" role="status">
             <strong>{groomer.name}:</strong> {pickLine(groomer.intro)}
           </p>
-          <h2 className="sns-h2">{mode === "salon" ? LINES.bookTitleSalon : LINES.bookTitleVan}</h2>
-          <div className="sns-book-grid">
-            {book.map((c) => (
-              <article key={c.id} className="sns-book-card" data-testid="sns-book-card">
-                <ClientSprite sprite={c.sprite} palette={c.palette} className="sns-book-sprite" />
-                <h3>
-                  {c.name} <span>· {c.species}</span>
-                </h3>
-                <p className="sns-book-when">{mode === "salon" ? c.salonTime : c.vanSpot}</p>
-                <p className="sns-book-temp">{c.temperament}</p>
-                {save.seen.includes(c.id) && <p className="sns-book-seen">✦ regular</p>}
-                <button
-                  type="button"
-                  className="sns-btn is-gold"
-                  data-testid="sns-choose-client"
-                  onClick={() => chooseClient(c)}
-                >
-                  groom {c.name}
-                </button>
-              </article>
-            ))}
+          {mode === "van" && (
+            <p className="sns-groomer-line" role="status">
+              <strong>Romeo:</strong> {ROMEO.pa[save.groomed % ROMEO.pa.length]}
+            </p>
+          )}
+          <div className="sns-tabs" role="tablist" aria-label="Groomer book">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={bookTab === "schedule"}
+              className={`sns-tab${bookTab === "schedule" ? " is-on" : ""}`}
+              data-testid="sns-tab-schedule"
+              onClick={() => setBookTab("schedule")}
+            >
+              📅 {LINES.scheduleTitle}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={bookTab === "clients"}
+              className={`sns-tab${bookTab === "clients" ? " is-on" : ""}`}
+              data-testid="sns-tab-clients"
+              onClick={() => setBookTab("clients")}
+            >
+              📖 {LINES.clientsTitle}
+            </button>
           </div>
+
+          {bookTab === "schedule" && (
+            <>
+              <h2 className="sns-h2">
+                {mode === "salon" ? LINES.bookTitleSalon : LINES.bookTitleVan} — day {day}
+              </h2>
+              {todaysAppointments.length === 0 && (
+                <p className="sns-book-empty">
+                  no bookings yet today — walk-ins below, or book somebody from reception.
+                </p>
+              )}
+              <div className="sns-schedule" data-testid="sns-schedule">
+                {todaysAppointments.map((a) => {
+                  const c = clientById(a.clientId);
+                  if (!c) return null;
+                  const svc = SERVICES.find((s) => s.id === a.serviceId);
+                  return (
+                    <article key={a.id} className={`sns-appt${a.done ? " is-done" : ""}`} data-testid="sns-appt">
+                      <span className="sns-appt-slot">{a.slot}</span>
+                      <ClientSprite sprite={c.sprite} palette={c.palette} className="sns-appt-sprite" />
+                      <span className="sns-appt-main">
+                        <strong>
+                          {c.name} · {c.species}
+                        </strong>
+                        <span>
+                          {svc?.label} · {a.mode === "van" ? "Butter Van" : "salon"}
+                          {a.done ? " · ✓ done" : ""}
+                        </span>
+                        {c.warnings[0] && <span className="sns-appt-warn">⚠ {c.warnings[0]}</span>}
+                      </span>
+                      {!a.done && (
+                        <button
+                          type="button"
+                          className="sns-btn is-gold"
+                          data-testid="sns-groom-booked"
+                          onClick={() => chooseClient(c, a)}
+                        >
+                          groom
+                        </button>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+              {tomorrowsAppointments.length > 0 && (
+                <p className="sns-book-empty">
+                  tomorrow:{" "}
+                  {tomorrowsAppointments
+                    .map((a) => `${a.slot} ${clientById(a.clientId)?.name || ""}`)
+                    .join(" · ")}
+                </p>
+              )}
+              <h3 className="sns-h3">🚶 {LINES.walkIns}</h3>
+              <div className="sns-book-grid">
+                {book.map((c) => (
+                  <article key={c.id} className="sns-book-card" data-testid="sns-book-card">
+                    <ClientSprite sprite={c.sprite} palette={c.palette} className="sns-book-sprite" />
+                    <h3>
+                      {c.name} <span>· {c.species}</span>
+                    </h3>
+                    <p className="sns-book-when">{mode === "salon" ? c.salonTime : c.vanSpot}</p>
+                    <p className="sns-book-temp">{c.temperament}</p>
+                    {save.seen.includes(c.id) && <p className="sns-book-seen">✦ regular</p>}
+                    <button
+                      type="button"
+                      className="sns-btn is-gold"
+                      data-testid="sns-choose-client"
+                      onClick={() => chooseClient(c)}
+                    >
+                      groom {c.name}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+
+          {bookTab === "clients" && (
+            <>
+              <input
+                type="search"
+                className="sns-search"
+                placeholder={LINES.searchPlaceholder}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                data-testid="sns-search"
+                aria-label="Search clients"
+              />
+              <div className="sns-clients" data-testid="sns-clients">
+                {allClients
+                  .filter(
+                    (c) =>
+                      !search ||
+                      `${c.name} ${c.species}`.toLowerCase().includes(search.toLowerCase())
+                  )
+                  .map((c) => {
+                    const h = save.history[c.id];
+                    const open = profileId === c.id;
+                    return (
+                      <article key={c.id} className="sns-profile" data-testid="sns-profile">
+                        <button
+                          type="button"
+                          className="sns-profile-head"
+                          onClick={() => setProfileId(open ? null : c.id)}
+                          aria-expanded={open}
+                        >
+                          <ClientSprite sprite={c.sprite} palette={c.palette} className="sns-appt-sprite" />
+                          <span className="sns-appt-main">
+                            <strong>
+                              {c.name} · {c.species}
+                            </strong>
+                            <span>
+                              {h
+                                ? `${h.count} groom${h.count === 1 ? "" : "s"} · last ${"♥".repeat(h.lastHearts)}${"♡".repeat(5 - h.lastHearts)} (day ${h.lastDay})`
+                                : "new to the book"}
+                            </span>
+                          </span>
+                          <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+                        </button>
+                        {open && (
+                          <div className="sns-profile-body">
+                            <p>
+                              <strong>coat:</strong> {c.coat}
+                            </p>
+                            <p>
+                              <strong>temperament:</strong> {c.temperament}
+                            </p>
+                            <p>
+                              <strong>notes:</strong> {c.requests.join(" · ")}
+                            </p>
+                            <ul className="sns-profile-warnings">
+                              {c.warnings.map((w) => (
+                                <li key={w}>⚠ {w}</li>
+                              ))}
+                            </ul>
+                            {h && (
+                              <p>
+                                <strong>best groom:</strong> {"♥".repeat(h.bestHearts)}
+                                {"♡".repeat(5 - h.bestHearts)} · <strong>groom count:</strong>{" "}
+                                {h.count}
+                              </p>
+                            )}
+                            <div className="sns-row">
+                              <button
+                                type="button"
+                                className="sns-btn is-gold"
+                                data-testid="sns-profile-groom"
+                                onClick={() => chooseClient(c)}
+                              >
+                                groom now
+                              </button>
+                              <button
+                                type="button"
+                                className="sns-btn"
+                                data-testid="sns-profile-book"
+                                onClick={() => {
+                                  setBkClientId(c.id);
+                                  setBkSlot("");
+                                  setPhase("booking");
+                                }}
+                              >
+                                book appointment
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+              </div>
+            </>
+          )}
+
           <div className="sns-row">
-            <button type="button" className="sns-btn" onClick={() => openBook(mode === "salon" ? "van" : "salon")}>
+            <button type="button" className="sns-btn" onClick={() => setPhase("reception")}>
+              ← reception
+            </button>
+            <button type="button" className="sns-btn" onClick={() => openReception(mode === "salon" ? "van" : "salon")}>
               {LINES.switchMode}
             </button>
             <button type="button" className="sns-btn" onClick={() => setPhase("menu")}>
-              back to the front desk
+              front desk
+            </button>
+          </div>
+        </section>
+      )}
+
+      {phase === "booking" && (
+        <section className="sns-panel">
+          <h2 className="sns-h2">📅 {LINES.bookAppointment}</h2>
+          <p className="sns-groomer-line" role="status">
+            {mode === "salon" ? (
+              <>
+                <strong>Ri:</strong> Name, service, time. The book does the rest. I do the rest.
+                Same thing.
+              </>
+            ) : (
+              <>
+                <strong>Romeo:</strong> Van book's open. Pick a client and a time — I will have
+                the route, the towels, and the van warm.
+              </>
+            )}
+          </p>
+          <label className="sns-field">
+            client
+            <select
+              className="sns-select"
+              value={bkClientId}
+              onChange={(e) => setBkClientId(e.target.value)}
+              data-testid="sns-bk-client"
+            >
+              {allClients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.species}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="sns-field">
+            <span>service</span>
+            <div className="sns-tool-grid">
+              {SERVICES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`sns-btn sns-tool${bkService === s.id ? " is-picked" : ""}`}
+                  data-testid="sns-bk-service"
+                  onClick={() => setBkService(s.id)}
+                >
+                  {s.label}
+                  <span className="sns-service-sub">{s.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="sns-field">
+            <span>day</span>
+            <div className="sns-row">
+              <button
+                type="button"
+                className={`sns-btn${bkDay === "today" ? " is-gold" : ""}`}
+                onClick={() => {
+                  setBkDay("today");
+                  setBkSlot("");
+                }}
+              >
+                today (day {day})
+              </button>
+              <button
+                type="button"
+                className={`sns-btn${bkDay === "tomorrow" ? " is-gold" : ""}`}
+                onClick={() => {
+                  setBkDay("tomorrow");
+                  setBkSlot("");
+                }}
+              >
+                tomorrow (day {day + 1})
+              </button>
+            </div>
+          </div>
+          <div className="sns-field">
+            <span>time slot</span>
+            <div className="sns-tool-grid">
+              {TIME_SLOTS.map((slot) => {
+                const svc = SERVICES.find((s) => s.id === bkService);
+                const taken = slotTaken(bkDay === "tomorrow" ? day + 1 : day, slot, svc?.van ? "van" : mode);
+                return (
+                  <button
+                    key={slot}
+                    type="button"
+                    disabled={taken}
+                    className={`sns-btn sns-tool${bkSlot === slot ? " is-picked" : ""}${taken ? " is-tried" : ""}`}
+                    data-testid="sns-bk-slot"
+                    onClick={() => setBkSlot(slot)}
+                  >
+                    {slot}
+                    {taken ? " · booked" : ""}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="sns-row">
+            <button
+              type="button"
+              className="sns-btn is-gold"
+              data-testid="sns-bk-confirm"
+              disabled={!bkClientId || !bkSlot}
+              onClick={confirmBooking}
+            >
+              confirm booking ✦
+            </button>
+            <button type="button" className="sns-btn" onClick={() => setPhase("reception")}>
+              ← reception
+            </button>
+          </div>
+        </section>
+      )}
+
+      {phase === "addClient" && (
+        <section className="sns-panel">
+          <h2 className="sns-h2">✚ {LINES.addClient}</h2>
+          <p className="sns-groomer-line" role="status">
+            <strong>Ri:</strong> New client? Card first, groom second. Name them or the book
+            names them. The book has taste.
+          </p>
+          <label className="sns-field">
+            pet name (blank = book picks)
+            <input
+              type="text"
+              className="sns-input"
+              value={ncName}
+              maxLength={24}
+              placeholder="e.g. Pickle"
+              onChange={(e) => setNcName(e.target.value)}
+              data-testid="sns-nc-name"
+            />
+          </label>
+          <div className="sns-field">
+            <span>species</span>
+            <div className="sns-species-grid">
+              {NEW_CLIENT_SPECIES.map((s) => (
+                <button
+                  key={s.sprite}
+                  type="button"
+                  className={`sns-species${ncSprite === s.sprite ? " is-picked" : ""}`}
+                  data-testid="sns-nc-species"
+                  onClick={() => setNcSprite(s.sprite)}
+                  aria-pressed={ncSprite === s.sprite}
+                >
+                  <ClientSprite
+                    sprite={s.sprite}
+                    palette={{ body: "#cdbcf0", belly: "#e8dcff", accent: "#ffd94d" }}
+                    className="sns-appt-sprite"
+                  />
+                  <span>{s.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="sns-field">
+            coat notes
+            <select className="sns-select" value={ncCoat} onChange={(e) => setNcCoat(e.target.value)} data-testid="sns-nc-coat">
+              {NEW_CLIENT_COATS.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="sns-field">
+            temperament
+            <select className="sns-select" value={ncTemp} onChange={(e) => setNcTemp(e.target.value)} data-testid="sns-nc-temp">
+              {NEW_CLIENT_TEMPERAMENTS.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="sns-field">
+            ⚠ warning for the card
+            <select className="sns-select" value={ncWarning} onChange={(e) => setNcWarning(e.target.value)} data-testid="sns-nc-warning">
+              {NEW_CLIENT_WARNINGS.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="sns-row">
+            <button type="button" className="sns-btn is-gold" data-testid="sns-nc-confirm" onClick={confirmAddClient}>
+              add to the book ✦
+            </button>
+            <button type="button" className="sns-btn" onClick={() => setPhase("reception")}>
+              ← reception
             </button>
           </div>
         </section>
@@ -822,9 +1469,20 @@ export default function SnipsAndSpells() {
       {phase === "card" && client && (
         <section className="sns-panel">
           {stage}
+          {mode === "van" && (
+            <p className="sns-groomer-line" role="status">
+              <strong>Romeo:</strong> {ROMEO.driveIn[save.groomed % ROMEO.driveIn.length]}
+            </p>
+          )}
           <p className="sns-groomer-line" role="status">
             {mode === "salon" ? client.introSalon : client.introVan}
           </p>
+          {activeAppointment && (
+            <p className="sns-appt-banner" data-testid="sns-appt-banner">
+              📅 booked: {SERVICES.find((s) => s.id === activeAppointment.serviceId)?.label} ·{" "}
+              {activeAppointment.slot}
+            </p>
+          )}
           <article className="sns-intake" data-testid="sns-intake">
             <h2 className="sns-h2">
               intake card — {client.name} <span>· {client.species}</span>
@@ -860,7 +1518,7 @@ export default function SnipsAndSpells() {
               </div>
               <div>
                 <dt>groom plan</dt>
-                <dd>{client.steps.map((s) => STEP_LABELS[s.kind]).join(" → ")}</dd>
+                <dd>{activeSteps.map((s) => STEP_LABELS[s.kind]).join(" → ")}</dd>
               </div>
             </dl>
             {!zionShown ? (
@@ -876,16 +1534,21 @@ export default function SnipsAndSpells() {
                 🐾 {LINES.zionAura}
               </button>
             ) : (
-              <p className="sns-aura" style={{ "--aura": client.aura.color }} role="status">
-                {client.aura.line}
-              </p>
+              <>
+                <p className="sns-aura" style={{ "--aura": client.aura.color }} role="status">
+                  {client.aura.line}
+                </p>
+                <p className="sns-zion-senior" role="status">
+                  🐾 {ZION_SENIOR_NOTES[allClients.findIndex((c) => c.id === client.id) % ZION_SENIOR_NOTES.length]}
+                </p>
+              </>
             )}
           </article>
           <div className="sns-row">
             <button type="button" className="sns-btn is-gold" data-testid="sns-start-groom" onClick={startGroom}>
               {LINES.startGroom}
             </button>
-            <button type="button" className="sns-btn" onClick={() => setPhase("book")}>
+            <button type="button" className="sns-btn" onClick={() => openBook("schedule")}>
               {LINES.backToBook}
             </button>
           </div>
@@ -896,7 +1559,7 @@ export default function SnipsAndSpells() {
         <section className="sns-panel">
           {stage}
           <div className="sns-steps" aria-label="Groom progress">
-            {client.steps.map((s, i) => (
+            {activeSteps.map((s, i) => (
               <span
                 key={i}
                 className={`sns-step-dot${i < scores.length ? " is-done" : ""}${i === stepIdx ? " is-now" : ""}`}
@@ -906,11 +1569,17 @@ export default function SnipsAndSpells() {
             ))}
           </div>
           <h2 className="sns-h2">
-            step {stepIdx + 1}/{client.steps.length} — {STEP_LABELS[step.kind]}
+            step {stepIdx + 1}/{activeSteps.length} — {STEP_LABELS[step.kind]}
           </h2>
           <p className="sns-prompt" role="status">
             <strong>{groomer.name}:</strong> {step.prompt}
           </p>
+          {romeoAssists && !stepResult && (
+            <p className="sns-assist-chip" data-testid="sns-romeo-assist">
+              🦎 {LINES.romeoAssist}
+              {step.game === "timing" ? " — glow zone widened" : " — steady claws, +5"}
+            </p>
+          )}
 
           {!stepResult && step.game === "mats" && (
             <div className="sns-stage-game">
@@ -918,7 +1587,13 @@ export default function SnipsAndSpells() {
             </div>
           )}
           {!stepResult && step.game === "timing" && (
-            <TimingGame key={`${client.id}-${stepIdx}`} step={step} unlockIds={unlockIds} onDone={handleStepDone} />
+            <TimingGame
+              key={`${client.id}-${stepIdx}`}
+              step={step}
+              unlockIds={unlockIds}
+              onDone={handleStepDone}
+              zoneMult={romeoAssists ? 1.25 : 1}
+            />
           )}
           {!stepResult && step.game === "tool" && (
             <ToolGame key={`${client.id}-${stepIdx}`} step={step} onDone={handleStepDone} />
@@ -938,11 +1613,16 @@ export default function SnipsAndSpells() {
               <p className="sns-groomer-line">
                 <strong>{groomer.name}:</strong> {stepResult.line}
               </p>
+              {stepResult.assist && (
+                <p className="sns-groomer-line" data-testid="sns-assist-line">
+                  <strong>Romeo:</strong> {stepResult.assist}
+                </p>
+              )}
               <p className="sns-score-line">
                 step score <strong>{stepResult.score}</strong>
               </p>
               <button type="button" className="sns-btn is-gold" data-testid="sns-step-continue" onClick={continueStep}>
-                {stepIdx + 1 >= client.steps.length ? "finish the groom ✂" : LINES.continue}
+                {stepIdx + 1 >= activeSteps.length ? "finish the groom ✂" : LINES.continue}
               </button>
             </div>
           )}
@@ -960,6 +1640,11 @@ export default function SnipsAndSpells() {
           <p className="sns-groomer-line">
             <strong>{groomer.name}:</strong> {groomerLineFor(groomer, result.avg)}
           </p>
+          {mode === "van" && (
+            <p className="sns-groomer-line" role="status">
+              <strong>Romeo:</strong> {ROMEO.pa[(save.groomed + 1) % ROMEO.pa.length]}
+            </p>
+          )}
           <p className="sns-tip" data-testid="sns-tip">
             tip: <strong>✦ {result.tip} glimmer</strong>
             {save.streak > 1 ? ` · streak x${save.streak}` : ""}
@@ -981,7 +1666,7 @@ export default function SnipsAndSpells() {
             <button type="button" className="sns-btn is-gold" data-testid="sns-next" onClick={nextAppointment}>
               {LINES.nextClient}
             </button>
-            <button type="button" className="sns-btn" onClick={() => openBook(mode === "salon" ? "van" : "salon")}>
+            <button type="button" className="sns-btn" onClick={() => openReception(mode === "salon" ? "van" : "salon")}>
               {LINES.switchMode}
             </button>
             <button type="button" className="sns-btn" onClick={() => setPhase("menu")}>
@@ -994,8 +1679,23 @@ export default function SnipsAndSpells() {
       <footer className="sns-foot">
         <p>
           Snips &amp; Spells sits on the Hexchange, next to Witch Better Have My Hex. The Butter Van
-          makes house calls. Zion supervises both. He has never once been wrong about an aura.
+          makes house calls — Romeo drives, Kat grooms, Zion supervises both from his cushion.
+          Thirteen years of aura duty and he has never once been wrong.
         </p>
+        {KAT_REAL_PAGE_URL && (
+          <p>
+            <a
+              className="sns-kat-real-link"
+              href={KAT_REAL_PAGE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="sns-kat-real-link"
+            >
+              🚐 {LINES.katRealVan}
+            </a>{" "}
+            — Kat's actual van, in the actual world. Book her for real.
+          </p>
+        )}
         <p className="sns-memorial">
           the framed photo by the tub: Luna &amp; Romeo — {LINES.memorial}
         </p>

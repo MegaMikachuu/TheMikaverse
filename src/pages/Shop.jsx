@@ -4,6 +4,7 @@ import LocationScene from "../components/LocationScene.jsx";
 import { ChaosShopArt } from "../components/scenes/SceneArt.jsx";
 import { LOCATIONS, CHARACTERS } from "../data/locations.js";
 import { SCENES } from "../data/scenes.js";
+import { KAT_REAL_PAGE_URL } from "../data/snipsAndSpells.js";
 import "./Shop.css";
 
 // Mikachu's Cosmic Chaos Shop of Wonders.
@@ -47,6 +48,17 @@ export default function Shop() {
         >
           ▶ enter the shop on Gumroad
         </a>
+
+        {KAT_REAL_PAGE_URL && (
+          <a
+            className="retro-btn shop-enter"
+            href={KAT_REAL_PAGE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            🚐 Kat's real-world van →
+          </a>
+        )}
 
         <p className="shop-note">
           story loading… Mikachu's still writing this one. the storm cloud

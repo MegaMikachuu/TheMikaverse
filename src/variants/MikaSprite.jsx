@@ -63,6 +63,24 @@ function AccessoryOne({ kind, accent, hair, skin }) {
           <rect x="3" y="4" width="18" height="2" fill={hair} />
         </g>
       );
+    case "dragonBeard":
+      // Bearded-dragon spikes around the jaw (Romeo).
+      return (
+        <g fill={hair}>
+          <path d="M36 58 l-8 4 8 3 M38 66 l-8 5 9 2 M45 72 l-5 8 9 0 M54 75 l-2 9 8 -2 M65 75 l2 9 7 -3 M74 72 l5 8 6 -4 M81 66 l8 5 3 -7 M83 58 l8 3 -3 -8" />
+          <path d="M44 36 l-3 -9 8 5 M56 32 l-1 -10 7 7 M68 32 l2 -10 6 8 M78 38 l6 -7 3 9" />
+        </g>
+      );
+    case "driverCap":
+      return (
+        <g>
+          <path d="M35 42 a25 17 0 0 1 50 0 Z" fill="#241733" />
+          <rect x="33" y="40" width="54" height="5" rx="2" fill="#241733" />
+          <path d="M51 44 h18 l4 5 h-26 Z" fill="#171221" />
+          <circle cx="60" cy="35" r="3.4" fill={accent} />
+          <path d="M37 42 h46" stroke={accent} strokeWidth="2" />
+        </g>
+      );
     case "apron":
       return (
         <g>

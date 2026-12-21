@@ -8,9 +8,24 @@
 // Mikachu's files). All copy here is draft-voice, hers to
 // tweak. Currency is "glimmer" (neutral — the Karma-vs-XP
 // ruling is still Mikachu's to make).
+//
+// Canon update (Dec 21, 2026): Romeo — humanoid bearded
+// dragon — is Kat's driver / personal assistant / bather
+// (the real Romeo, her bearded dragon, passed this year;
+// his presence here honors him — warm, never a joke).
+// Zion, Kat's German Shepherd, just turned 13: senior,
+// distinguished, still reading auras. Kat has a real-world
+// grooming van page — Mikachu will supply the URL; the
+// link slot below renders nothing until she does.
 // ============================================================
 
 export const SNS_SAVE_KEY = "mikaverse-snips-and-spells-v1";
+
+// Kat's real-world grooming van page. Mikachu is finding the
+// link — until she drops it here, every "Kat's real-world
+// van" link slot on the site renders nothing. Do not invent
+// a URL.
+export const KAT_REAL_PAGE_URL = null;
 
 export const SNS_DISCOVERIES = {
   firstGroom: "app:snips-and-spells:first-groom",
@@ -51,6 +66,11 @@ export const GROOMERS = {
       "New tool on the belt. I already labeled its hook. Obviously.",
       "Earned. Take care of it and it'll take care of the clients.",
     ],
+    zionLine: [
+      "Zion's thirteen now. Distinguished gentleman. The gray muzzle is earned — every aura he's ever read is in it.",
+      "Careful with Zion's cushion, Glitch. Thirteen years of aura duty. He naps like he owns the place because he does.",
+      "Zion read your aura when you walked in. Thirteen years in, he's never once been wrong. Don't test him.",
+    ],
   },
   van: {
     id: "kat",
@@ -79,8 +99,60 @@ export const GROOMERS = {
       "New toy for the toolbelt. Try not to look TOO powerful.",
       "Earned, darling. The glow-up is mutual.",
     ],
+    zionLine: [
+      "Zion turned thirteen, darling. Thirteen years of aura reading and he still supervises like it's day one. Distinguished. Iconic.",
+      "Careful, Glitch — Zion's a senior now. Gray muzzle, gold collar, zero patience for wrong auras. We adore him accordingly.",
+      "Thirteen years my familiar. He read your aura before you parked. He reads everyone's. It's his whole thing and he's never wrong.",
+    ],
   },
 };
+
+// ------------------------------------------------------------
+// Romeo — humanoid bearded dragon; Kat's driver, personal
+// assistant, and bather. (The real Romeo passed this year;
+// this Romeo carries his name with love. Warm, never a joke.)
+// ------------------------------------------------------------
+
+export const ROMEO = {
+  name: "Romeo",
+  title: "Driver · Personal Assistant · Bather",
+  driveIn: [
+    "Romeo eases the Butter Van to the curb, cap straight, route memorized. \"We have arrived. Hydration is in the side pocket.\"",
+    "The van rolls up smooth as butter. Romeo tips his cap. \"Traffic was a rumor. I do not entertain rumors.\"",
+    "Romeo parks in one motion, checks the mirrors twice, and nods. \"Schedule's on time. It is always on time. I see to it.\"",
+  ],
+  bathAssist: [
+    "Romeo rolls his sleeves — scales, technically — and takes the rinse cup. \"Four hands are better. Mine are excellent.\"",
+    "Romeo steadies the tub with one claw and the water temp with the other. \"Bather on duty. Carry on.\"",
+    "Romeo hums while he works the rinse. The client melts a little. Everyone melts a little around Romeo.",
+  ],
+  pa: [
+    "Romeo checks the book: \"Kat, your 2 o'clock is a griffin again. He has brought punctuation.\"",
+    "Romeo, clipboard in claw: \"Reminder — the 4:30 is a kraken. I have budgeted hug time. Eight arms. It is in the schedule.\"",
+    "Romeo adjusts his cap. \"Next house call is across the Hexchange. I have already warmed the van. And the towels.\"",
+    "Romeo: \"I have reorganized the glove box by size, then by vibes. Both systems are correct.\"",
+  ],
+  salonPopIn: [
+    "Romeo ducks in with a crate of fresh towels, nods to Ri, and is gone before the door chime finishes. Professional.",
+    "Romeo drops off Kat's spare shears, checks the salon book over Ri's shoulder, and approves of the alphabetizing. Ri glows for exactly one second.",
+    "Romeo pops in for the van's moonwater refill. \"Salon looks sharp,\" he says. \"The checklist energy in here. Immaculate.\"",
+  ],
+  memorial:
+    "Romeo pauses by the framed photo — Luna & Romeo, forever on the wall. He straightens the frame a degree. \"Still on the team,\" he says, soft. \"Both of us.\" Then back to work, gentle as ever.",
+  reception: [
+    "Romeo has the van book open and a pencil behind one ear-spike. \"House calls. I drive, I schedule, I bathe. Kat does the magic.\"",
+    "Romeo: \"The van book is color-coded. By day, then by client temperament. It brings me peace.\"",
+    "Romeo taps the schedule. \"Book a house call and I will have the van warm and the towels warmer. This is a promise.\"",
+  ],
+};
+
+// Zion, 13 — senior aura notes (shown with aura checks).
+export const ZION_SENIOR_NOTES = [
+  "Zion reads that aura slower now, the way you read a favorite book. Thirteen years of practice. He's never been wrong.",
+  "Zion's gray muzzle lifts. One sniff. Thirteen years of aura duty says: trust the card.",
+  "Zion settles onto his cushion like a distinguished gentleman, then reads the aura anyway. Seniority has perks. Accuracy is one.",
+  "Thirteen years in, Zion reads auras the way Ri reads checklists: completely, and with judgment.",
+];
 
 // ------------------------------------------------------------
 // Steps & interactions
@@ -865,6 +937,123 @@ export function pickLine(lines, rng = Math.random) {
 }
 
 // ------------------------------------------------------------
+// Reception + the Groomer Book (MoeGo-style front of house)
+// ------------------------------------------------------------
+
+export const TIME_SLOTS = ["9:00 AM", "10:30 AM", "12:00 PM", "1:30 PM", "3:00 PM", "4:30 PM"];
+
+export const SERVICES = [
+  { id: "full", label: "Full groom", sub: "the whole works — brush to finishing touch", kinds: null },
+  { id: "bath", label: "Bath only", sub: "brush-out, bath, dry — in and out glowing", kinds: ["brush", "bath", "dry"] },
+  { id: "nails", label: "Nails + tidy", sub: "brush, nails & claws, finishing touch", kinds: ["brush", "nails", "trim", "finish"] },
+  { id: "van", label: "Van house call", sub: "full groom, Butter Van comes to them", kinds: null, van: true },
+];
+
+// Steps for a booked service: filter the client's groom plan
+// to the service's kinds; always keep at least 2 steps.
+export function stepsForService(client, serviceId) {
+  const svc = SERVICES.find((s) => s.id === serviceId);
+  if (!svc || !svc.kinds) return client.steps;
+  const filtered = client.steps.filter((s) => svc.kinds.includes(s.kind));
+  return filtered.length >= 2 ? filtered : client.steps;
+}
+
+// Add-a-client generator pools.
+export const NEW_CLIENT_NAMES = [
+  "Pickle", "Waffles", "Biscotti", "Miso", "Pretzel", "Sundae", "Tofu", "Peaches",
+  "Gnocchi", "Boba", "Marmalade", "Pancake", "Sushi", "Taffy", "Wonton", "Fig",
+];
+
+export const NEW_CLIENT_SPECIES = [
+  { sprite: "dragon", label: "baby dragon" },
+  { sprite: "slime", label: "slime" },
+  { sprite: "unicorn", label: "unicorn" },
+  { sprite: "ghostdog", label: "ghost dog" },
+  { sprite: "cerberus", label: "three-headed pup" },
+  { sprite: "phoenix", label: "phoenix" },
+  { sprite: "kappa", label: "kappa" },
+  { sprite: "griffin", label: "griffin" },
+  { sprite: "noodle", label: "noodle dragon" },
+  { sprite: "bat", label: "vampire bat" },
+  { sprite: "kraken", label: "baby kraken" },
+  { sprite: "moth", label: "mothman jr." },
+];
+
+export const NEW_CLIENT_COATS = [
+  "fluffy beyond reason. needs the full works",
+  "a little tangled, a lot of personality",
+  "dusty from adventures (undisclosed)",
+  "gleaming already, here for the spa day",
+  "seasonal shedding situation. send help (and brushes)",
+];
+
+export const NEW_CLIENT_TEMPERAMENTS = [
+  "sweet, wiggly, treat-motivated",
+  "dramatic. deeply, operatically dramatic",
+  "shy at first, best friends by the bath",
+  "confident. possibly too confident",
+  "sleepy. will nap through the brush-out",
+];
+
+export const NEW_CLIENT_WARNINGS = [
+  "ticklish. approach with respect",
+  "nervous around dryers — gentle hands",
+  "will absolutely try to eat the bubbles",
+  "dramatic about nail trims (it's fine, it's theater)",
+  "no warnings — a perfect angel (suspicious)",
+];
+
+const NEW_CLIENT_PALETTES = [
+  { body: "#b98cff", belly: "#e8dcff", accent: "#ffd94d" },
+  { body: "#5cc8e8", belly: "#d8f5ff", accent: "#ff4fd8" },
+  { body: "#ff9d5c", belly: "#ffe3c8", accent: "#2ee6a8" },
+  { body: "#8fe86a", belly: "#eaffd8", accent: "#9b4dff" },
+  { body: "#ff6b9d", belly: "#ffe0ec", accent: "#ffd94d" },
+];
+
+// Build a bookable client profile from add-a-client picks.
+// Steps are cloned from the base client of the same sprite
+// with the new name woven in, so every interaction stays valid.
+export function buildCustomClient({ name, sprite, coat, temperament, warning }, rng = Math.random) {
+  const base = CLIENTS.find((c) => c.sprite === sprite) || CLIENTS[0];
+  const petName = (name || "").trim() || pickLine(NEW_CLIENT_NAMES, rng);
+  const swap = (text) => (typeof text === "string" ? text.split(base.name).join(petName) : text);
+  const swapStep = (step) => {
+    const out = { ...step, prompt: swap(step.prompt) };
+    if (step.hint) out.hint = swap(step.hint);
+    if (step.options) {
+      out.options = step.options.map((o) => ({ ...o, label: swap(o.label), react: swap(o.react) }));
+    }
+    return out;
+  };
+  const palette = pickLine(NEW_CLIENT_PALETTES, rng);
+  return {
+    id: `custom-${petName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.floor(rng() * 1e6)}`,
+    name: petName,
+    species: NEW_CLIENT_SPECIES.find((s) => s.sprite === sprite)?.label || base.species,
+    sprite,
+    palette,
+    temperament,
+    coat,
+    requests: ["the usual glow-up", "treats. always treats"],
+    warnings: [warning],
+    aura: {
+      color: palette.accent,
+      line: `Zion: a fresh aura, ${temperament.split(",")[0]}. New to the book — read the card, Glitch. Thirteen years of reading says start gentle.`,
+    },
+    salonTime: "walk-in",
+    vanSpot: "a Hexchange doorstep — first house call, Romeo has the route memorized already",
+    introSalon: `${petName} is new to the book and already acting like a regular. The salon approves.`,
+    introVan: `${petName} is waiting by the curb like the van was always coming. Romeo approves of the punctuality.`,
+    steps: base.steps.map(swapStep),
+    happy: `${petName} leaves glowing, already booked in spirit for next time.`,
+    meh: `${petName} leaves fluffy and mostly pleased. First visits are like that.`,
+    tipBase: 12,
+    custom: true,
+  };
+}
+
+// ------------------------------------------------------------
 // Copy
 // ------------------------------------------------------------
 
@@ -874,11 +1063,27 @@ export const LINES = {
   intro:
     "The Hexchange's finest magical grooming: Ri runs the salon floor at Snips & Spells, Kat takes the Butter Van on house calls. Brush, bathe, dry, style — every client is a magical being with opinions. Honor the craft, Glitch.",
   salonCard: "SALON — with Ri",
-  salonCardSub: "Snips & Spells · appointment book · Zion on aura duty",
+  salonCardSub: "Snips & Spells · reception + the groomer book · Zion on aura duty",
   vanCard: "BUTTER VAN — with Kat",
-  vanCardSub: "house calls around the Hexchange · Zion rides shotgun",
+  vanCardSub: "house calls around the Hexchange · Romeo drives · Zion rides shotgun",
   bookTitleSalon: "today's appointment book",
   bookTitleVan: "today's house calls",
+  receptionTitleSalon: "reception — Ri's desk",
+  receptionTitleVan: "the van book — Romeo's desk",
+  receptionRi: [
+    "Reception. Clipboard's out, book's open, Zion's supervising from his cushion. What are we doing, Glitch?",
+    "Welcome to Snips & Spells. Appointments here, walk-ins there, chaos nowhere. I alphabetized the chaos.",
+    "Book's open. Every client, every warning, every heart they've ever earned — it's all in here. I maintain it. Obviously.",
+  ],
+  bookAppointment: "book an appointment",
+  lookAtBook: "look at the book",
+  addClient: "add a client",
+  walkIns: "walk-ins (no booking)",
+  scheduleTitle: "today's schedule",
+  clientsTitle: "the client book",
+  searchPlaceholder: "search the book…",
+  katRealVan: "Kat's real-world van →",
+  romeoAssist: "Romeo assist — bather on duty",
   zionAura: "ask Zion (aura check)",
   startGroom: "start the groom ✂",
   continue: "continue →",

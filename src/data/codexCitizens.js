@@ -704,6 +704,49 @@ export const PEOPLE_OF_THE_VERSE = [
     behavior: { trigger: "afterDiscoveries", count: 3, delayMs: 4000, note: "shy — she appears once you've settled into her library a little" },
   },
   {
+    id: "romeo",
+    name: "Romeo",
+    epithet: "Driver · Personal Assistant · Bather",
+    kind: "person",
+    role: "Kat's right claw — drives the Butter Van, keeps the van book, and bathes the clientele",
+    look: {
+      skin: "#c9a86a",
+      hair: "#6b7a3f",
+      outfit: "#2a6a5f",
+      accent: "#ffd94d",
+      sigil: "✦",
+      accessory: ["driverCap", "dragonBeard", "apron"],
+    },
+    home: { placeId: "hexchange", label: "Snips & Spells · Butter Van", path: "/apps/snips-and-spells", sceneId: "hexchange" },
+    hint: "Somewhere on the Hexchange, a van is being parked perfectly. Follow the sound of a schedule being kept.",
+    lines: [
+      "Romeo, at your service. I drive the Butter Van, I keep Kat's book, and I bathe whoever the book says. Cap straight, towels warm.",
+      "The van book is color-coded. By day, then by client temperament. It brings me peace, and Kat's clients arrive calm. Both matter.",
+      "A good bather is half the groom. Water temp, steady claws, a little humming. The clients melt. It is in the schedule.",
+    ],
+    replies: [
+      {
+        label: "“The 2 o'clock is a griffin again?”",
+        reply: "It is always a griffin at 2. He brings punctuation. I have budgeted for both.",
+      },
+      {
+        label: "“How's Zion?”",
+        reply: "Thirteen years of aura duty and still supervising. I warm his cushion. He pretends not to notice. He notices.",
+      },
+    ],
+    behavior: { trigger: "afterDiscoveries", count: 2, delayMs: 4000 },
+    citizenFile: {
+      title: "Romeo — Driver, PA, Bather",
+      body:
+        "Romeo is a humanoid bearded dragon: scaled, beard-spiked, kind-eyed, cap always straight. He drives Kat's Butter Van, keeps her book like it owes him money, and bathes the magical clientele with four steady hands — well, two hands, two excellent claws. He carries the name of Kat's bearded dragon, who passed away this year. The framed photo in the salon is his too. Still on the team, both of them.",
+      notes: [
+        "Role: driver / personal assistant / bather at Snips & Spells (Butter Van)",
+        "Memorial note: named for Kat's Romeo, who passed this year — honored, always",
+        "Zion report: thirteen, distinguished, cushion warmed on schedule",
+      ],
+    },
+  },
+  {
     id: "reese",
     // PRIVACY: display name PENDING MIKACHU'S RENAME RULING.
     name: "Reese",

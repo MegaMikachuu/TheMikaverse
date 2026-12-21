@@ -1,9 +1,11 @@
 // ============================================================
 // SNIPS & SPELLS art — pixel-flavored SVG scenes + sprites.
-// Salon (Ri), Butter Van (Kat), Zion on aura duty, and one
-// cute critter system for the magical clientele. Luna &
-// Romeo appear only in the framed photo on the salon wall —
-// memorial, always.
+// Salon (Ri), Butter Van (Kat + Romeo driving), Zion on aura
+// duty (13 now — gray muzzle, birthday bandana), and one
+// cute critter system for the magical clientele. Romeo the
+// humanoid bearded dragon drives, assists, and bathes; Luna
+// & Romeo (the originals) watch from the framed photo on
+// the salon wall — memorial, always.
 // ============================================================
 
 function Eyes({ x1, x2, y, mood }) {
@@ -397,9 +399,10 @@ export function KatSprite({ mood = "neutral", className = "" }) {
 }
 
 export function ZionSprite({ className = "" }) {
-  // Zion, Kat's aura-reading German Shepherd familiar.
+  // Zion, Kat's aura-reading German Shepherd familiar — 13 now:
+  // graying muzzle, birthday bandana, distinguished gentleman.
   return (
-    <svg viewBox="0 0 140 110" className={className} role="img" aria-label="Zion the German Shepherd">
+    <svg viewBox="0 0 140 110" className={className} role="img" aria-label="Zion the German Shepherd, thirteen and distinguished">
       <path d="M104 84 Q 130 78 132 56" stroke="#8a5a3b" strokeWidth="9" fill="none" strokeLinecap="round" />
       <ellipse cx="72" cy="76" rx="42" ry="24" fill="#a8733f" />
       <path d="M44 62 Q 72 48 100 62 Q 96 78 72 80 Q 48 78 44 62 Z" fill="#2a2138" />
@@ -408,14 +411,92 @@ export function ZionSprite({ className = "" }) {
       <circle cx="34" cy="52" r="20" fill="#a8733f" />
       <path d="M22 40 L16 18 L32 30 Z" fill="#2a2138" />
       <path d="M44 38 L48 16 L56 32 Z" fill="#2a2138" />
-      <ellipse cx="24" cy="60" rx="12" ry="8" fill="#c98f57" />
+      {/* graying senior muzzle */}
+      <ellipse cx="24" cy="60" rx="12" ry="8" fill="#d8d3e0" />
       <ellipse cx="16" cy="58" rx="4.4" ry="3.4" fill="#171221" />
+      <path d="M20 66 q6 3 12 1" stroke="#b9b3c9" strokeWidth="2" fill="none" />
       <circle cx="34" cy="48" r="3.4" fill="#171221" />
+      <path d="M28 42 q6 -2 11 1" stroke="#d8d3e0" strokeWidth="2.2" fill="none" />
+      {/* gold collar + 13th-birthday bandana */}
       <path d="M40 64 q10 6 20 2" stroke="#ffd94d" strokeWidth="5" fill="none" />
       <circle cx="50" cy="70" r="3.6" fill="#ffd94d" />
+      <path d="M38 68 L62 64 L52 84 Z" fill="#7b2ff7" />
+      <text x="50" y="77" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="11" fill="#ffd94d">13</text>
       <g fill="#ffd94d" opacity="0.9">
         <path d="M104 30 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" />
         <path d="M122 52 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 Z" />
+      </g>
+    </svg>
+  );
+}
+
+export function RomeoSprite({ mood = "neutral", duty = "drive", className = "" }) {
+  // Romeo — humanoid bearded dragon. Kat's driver, personal
+  // assistant, and bather. Scaled, kind-eyed, cap always
+  // straight. duty: drive (cap) · bath (cap + apron) · pa
+  // (cap + clipboard). The real Romeo passed this year;
+  // this Romeo carries his name with love.
+  const scale = "#c9a86a";
+  const scaleDark = "#a8834f";
+  const spike = "#6b7a3f";
+  return (
+    <svg viewBox="0 0 120 190" className={className} role="img" aria-label="Romeo, humanoid bearded dragon, driver and bather">
+      {/* tail */}
+      <path d="M84 150 Q 112 156 114 132" stroke={scaleDark} strokeWidth="9" fill="none" strokeLinecap="round" />
+      <path d="M110 140 l8 -2 -4 8 Z" fill={spike} />
+      {/* legs + shoes */}
+      <rect x="44" y="140" width="13" height="34" rx="5" fill="#2a2138" />
+      <rect x="63" y="140" width="13" height="34" rx="5" fill="#2a2138" />
+      <rect x="40" y="170" width="20" height="8" rx="3" fill="#171221" />
+      <rect x="60" y="170" width="20" height="8" rx="3" fill="#171221" />
+      {/* torso: neat shirt */}
+      <rect x="38" y="78" width="44" height="64" rx="10" fill="#2a6a5f" />
+      <path d="M60 78 v64" stroke="#1e4d44" strokeWidth="3" />
+      <circle cx="60" cy="92" r="2.2" fill="#ffd94d" />
+      <circle cx="60" cy="104" r="2.2" fill="#ffd94d" />
+      {/* belly scales peeking at the collar */}
+      <path d="M52 78 q8 8 16 0 l-2 8 q-6 4 -12 0 Z" fill="#e8d9b0" />
+      {duty === "bath" && (
+        <g>
+          <path d="M46 86 h28 l4 56 h-36 Z" fill="#7be8c3" />
+          <rect x="54" y="112" width="14" height="11" rx="2" fill="#2ee6a8" />
+          <path d="M60 94 l2 4 4 .6 -3 3 .8 4.4 -3.8 -2 -3.8 2 .8 -4.4 -3 -3 4 -.6 Z" fill="#ffd94d" />
+        </g>
+      )}
+      {/* arms with scale texture */}
+      <rect x="26" y="84" width="12" height="42" rx="6" fill={scale} />
+      <rect x="82" y="84" width="12" height="42" rx="6" fill={scale} />
+      <path d="M28 96 h8 M28 106 h8 M84 96 h8 M84 106 h8" stroke={scaleDark} strokeWidth="2" />
+      {/* clawed hands */}
+      <path d="M28 126 l-2 6 M32 127 l0 6 M36 126 l2 6" stroke={scaleDark} strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M84 126 l-2 6 M88 127 l0 6 M92 126 l2 6" stroke={scaleDark} strokeWidth="2.2" strokeLinecap="round" />
+      {duty === "pa" && (
+        <g transform="rotate(8 90 130)">
+          <rect x="78" y="118" width="24" height="30" rx="2" fill="#f5e6c8" stroke="#8a6a3b" strokeWidth="2" />
+          <rect x="86" y="115" width="8" height="6" rx="2" fill="#8a6a3b" />
+          <path d="M82 126 h16 M82 132 h16 M82 138 h11" stroke="#2a6a5f" strokeWidth="2" />
+        </g>
+      )}
+      {/* head: bearded dragon */}
+      <ellipse cx="60" cy="52" rx="25" ry="23" fill={scale} />
+      {/* beard spikes */}
+      <path d="M38 58 l-7 4 7 3 M40 66 l-7 5 8 2 M46 72 l-5 7 8 0 M54 75 l-2 8 7 -2 M64 75 l2 8 6 -3 M74 72 l5 7 5 -4 M80 66 l7 5 3 -6 M82 58 l7 3 -3 -7" fill={spike} />
+      {/* head spikes */}
+      <path d="M44 34 l-3 -8 7 4 M56 30 l-1 -9 6 6 M68 30 l2 -9 5 7 M78 36 l6 -6 2 8" fill={spike} />
+      {/* snout */}
+      <ellipse cx="60" cy="62" rx="13" ry="8" fill="#e8d9b0" />
+      <circle cx="55" cy="60" r="1.8" fill="#241733" />
+      <circle cx="65" cy="60" r="1.8" fill="#241733" />
+      <Eyes x1={50} x2={70} y={50} mood={mood} />
+      <Mouth x={60} y={67} mood={mood} />
+      <Blush x1={42} x2={78} y={58} />
+      {/* driver cap */}
+      <g>
+        <path d="M36 40 a24 16 0 0 1 48 0 Z" fill="#241733" />
+        <rect x="34" y="38" width="52" height="5" rx="2" fill="#241733" />
+        <path d="M52 42 h16 l4 5 h-24 Z" fill="#171221" />
+        <circle cx="60" cy="34" r="3.4" fill="#ffd94d" />
+        <path d="M38 40 h44" stroke="#ffd94d" strokeWidth="2" />
       </g>
     </svg>
   );
@@ -496,10 +577,13 @@ export function SalonScene({ className = "" }) {
         <path d="M655 240 c-3 -5 -12 -3 -12 3 c0 5 7 8 12 12 c5 -4 12 -7 12 -12 c0 -6 -9 -8 -12 -3 Z" fill="#ff9db8" />
         <text x="655" y="298" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#e8dcff">Luna &amp; Romeo</text>
       </g>
-      {/* Zion's bed corner */}
-      <ellipse cx="690" cy="392" rx="74" ry="20" fill="#4a1f7a" />
-      <ellipse cx="690" cy="386" rx="58" ry="14" fill="#7b2ff7" />
-      <text x="690" y="392" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#e8dcff">ZION'S SPOT</text>
+      {/* Zion's bed corner — senior cushion, 13th year */}
+      <ellipse cx="690" cy="394" rx="78" ry="21" fill="#3a1a63" />
+      <ellipse cx="690" cy="390" rx="66" ry="17" fill="#4a1f7a" />
+      <ellipse cx="690" cy="386" rx="52" ry="12" fill="#7b2ff7" />
+      <rect x="724" y="372" width="30" height="16" rx="6" fill="#ffd94d" />
+      <text x="739" y="384" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="13" fill="#4a1f7a">13</text>
+      <text x="682" y="392" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#e8dcff">ZION'S SPOT</text>
     </svg>
   );
 }
@@ -542,6 +626,18 @@ export function VanScene({ className = "" }) {
         <rect x="220" y="190" width="360" height="150" rx="26" fill="#ffd94d" />
         <path d="M220 216 a26 26 0 0 1 26 -26 h308 a26 26 0 0 1 26 26 v18 h-360 Z" fill="#ffe98a" />
         <rect x="492" y="212" width="66" height="52" rx="8" fill="#bff5e4" stroke="#8a6a00" strokeWidth="4" />
+        {/* Romeo at the wheel */}
+        <g>
+          <ellipse cx="525" cy="242" rx="15" ry="14" fill="#c9a86a" />
+          <path d="M512 248 l-4 3 4 2 M538 248 l4 3 -4 2 M518 254 l-2 4 4 0 M532 254 l2 4 3 -2" fill="#6b7a3f" />
+          <path d="M510 234 a15 10 0 0 1 30 0 Z" fill="#241733" />
+          <rect x="508" y="232" width="34" height="3.4" rx="1.6" fill="#241733" />
+          <circle cx="525" cy="228" r="2.2" fill="#ffd94d" />
+          <circle cx="519" cy="242" r="1.8" fill="#241733" />
+          <circle cx="531" cy="242" r="1.8" fill="#241733" />
+          <ellipse cx="525" cy="248" rx="6" ry="3.6" fill="#e8d9b0" />
+          <path d="M506 260 a20 12 0 0 1 38 0" stroke="#241733" strokeWidth="4" fill="none" />
+        </g>
         {/* open side door with tub inside */}
         <rect x="262" y="216" width="150" height="112" rx="8" fill="#2a1745" />
         <path d="M282 296 h110 l-10 24 h-90 Z" fill="#cdbcf0" />
