@@ -63,6 +63,62 @@ export const ITEMS = {
     glyph: "📜",
     blurb: "Signed in something that is definitely not ink. The store's copy. There is always a store's copy.",
   },
+  // --- Dec 21, 2026 abundance pass: findable oddities ---
+  "almost-coupon": {
+    label: "Almost Coupon",
+    glyph: "🎟",
+    blurb: "50% off almost anything. Redeemable almost anywhere. Expires almost soon.",
+    usable: true,
+    useEffects: { sanity: 8, log: "You redeemed the Almost Coupon against the concept of dread. The register accepted it. Almost." },
+  },
+  "vintage-name-tag": {
+    label: "Vintage Name Tag",
+    glyph: "🏷",
+    blurb: "CORNER PROVISIONS, 1987. The name on it is yours, spelled the way your grandmother spells it.",
+  },
+  "humming-box": {
+    label: "Humming Box",
+    glyph: "📦",
+    blurb: "A stockroom box that hums at 112.9. Something inside is keeping time with the radio.",
+    usable: true,
+    useEffects: { xp: 20, sanity: -4, log: "You opened the Humming Box. Inside: a smaller box, humming in harmony. You closed it gently. Some doors are boxes." },
+  },
+  "almost-name-tag": {
+    label: "Almost Name Tag",
+    glyph: "🪪",
+    blurb: "Your name, one letter off. The store keeps almost getting it right. Wearable, probably.",
+  },
+  "snow-globe": {
+    label: "Snow Globe of This Store",
+    glyph: "🔮",
+    blurb: "Shake it and tiny snow falls on a tiny Check Out. Tiny you is at the tiny register. Tiny you waves.",
+    usable: true,
+    useEffects: { sanity: 10, log: "You shook the snow globe. Inside, tiny you looked up from the tiny register and mouthed: 'we got this.'" },
+  },
+  "expired-exit-coupon": {
+    label: "ONE FREE EXIT (EXPIRED)",
+    glyph: "🧾",
+    blurb: "Printed by the register in a fit of honesty. Expired. The store respects audacity, though.",
+  },
+  "pigeon-feather": {
+    label: "Pigeon Feather",
+    glyph: "🪶",
+    blurb: "From the roof pigeons, who see the whole store from above and judge it kindly.",
+    usable: true,
+    useEffects: { sanity: 6, log: "You tucked the pigeon feather behind your ear. The roof pigeons approve. Somewhere, a coo of solidarity." },
+  },
+  "static-in-a-jar": {
+    label: "Static in a Jar",
+    glyph: "🫙",
+    blurb: "Canned television static, lost & found, unclaimed since 1987. It shows a store when shaken.",
+  },
+  "gumball-store": {
+    label: "Gumball With a Store Inside",
+    glyph: "🍬",
+    blurb: "A gumball containing a perfect tiny Check Out. The tiny sign flickers. The tiny K drops out.",
+    usable: true,
+    useEffects: { xp: 15, sanity: 5, log: "You held the gumball store up to the light. Tiny shelves. Tiny hum. You are the giant now. It feels fine." },
+  },
 };
 
 export const SANITY_STAGES = [
@@ -215,6 +271,11 @@ export const NODES = {
       { id: "hub-storage", label: "Storage", icon: "plain", goto: "storage", effects: { minutes: 5 } },
       { id: "hub-entrance", label: "Entrance & gum machine", icon: "plain", goto: "entrance", effects: { minutes: 5 } },
       { id: "hub-basement", label: "Basement door", icon: "lock", goto: "basement_door", requires: { item: "store-keys" }, showLocked: true, lockedLabel: "Basement door — locked. Needs Store Keys.", effects: { minutes: 5 } },
+      { id: "hub-aisle0", label: "Aisle 0 (shouldn't exist)", icon: "sparkle", goto: "aisle0", effects: { minutes: 5 } },
+      { id: "hub-stockroom", label: "The stockroom", icon: "plain", goto: "stockroom", effects: { minutes: 5 } },
+      { id: "hub-lostfound", label: "Lost & Found", icon: "plain", goto: "lostfound", effects: { minutes: 5 } },
+      { id: "hub-parking", label: "Parking lot", icon: "plain", goto: "parking", effects: { minutes: 5 } },
+      { id: "hub-roof", label: "Roof access", icon: "sparkle", goto: "roof", effects: { minutes: 5 } },
     ],
   },
 
@@ -245,6 +306,7 @@ export const NODES = {
     choices: [
       { id: "frost-touch", label: "Touch the frost door", icon: "skull", goto: "freezer", effects: { xp: 15, align: -1, sanity: -5, minutes: 5, flags: { frostSeen: true }, sound: "glitchZap", log: "You touched the frost. It touched back, politely." } },
       { id: "frost-leave", label: "Step away from the glass", icon: "heart", goto: "freezer", effects: { xp: 10, align: 1, sanity: 3, minutes: 5, flags: { frostSeen: true } } },
+      { id: "frost-smiley", label: "Draw a smiley in the frost", icon: "sparkle", goto: "freezer", effects: { xp: 15, sanity: 2, minutes: 3, flags: { frostSeen: true, frostSmiley: true }, log: "You drew a smiley in the frost. Your reflection, a half-second behind, drew one too. Teamwork." } },
     ],
   },
   freezer_deep: {
@@ -345,6 +407,7 @@ export const NODES = {
       { id: "reg-receipt", label: "Print a receipt", icon: "sparkle", goto: "register_receipt", once: true, effects: { minutes: 5, sound: "chaChing" } },
       { id: "reg-keys", label: "Press the symbol keys", icon: "sparkle", goto: "register", once: true, effects: { xp: 10, item: "strange-coin", minutes: 5, sound: "chaChing", log: "The symbol keys opened a drawer that shouldn't exist. Inside: a Strange Coin." } },
       { id: "reg-prices", label: "Ask what things cost", icon: "plain", goto: "register_prices", effects: { minutes: 5 } },
+      { id: "reg-total", label: "Ask for your total", icon: "sparkle", goto: "register_total", requires: { flag: "registerHint" }, showLocked: true, lockedLabel: "The register is waiting for a question. (Ask prices here — or watch CAM 05.)", effects: { minutes: 5 } },
       { id: "reg-back", label: "Back to the aisles", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
     ],
   },
@@ -370,7 +433,7 @@ export const NODES = {
       { who: "mikachu", text: "Everything has a price, but not everything is for sale. Write that on my tombstone. Actually don't, I'm immortal and busy." },
     ],
     choices: [
-      { id: "prices-back", label: "Step back from the register", icon: "plain", goto: "register", effects: { xp: 10, minutes: 3, flags: { pricesSeen: true } } },
+      { id: "prices-back", label: "Step back from the register", icon: "plain", goto: "register", effects: { xp: 10, minutes: 3, flags: { pricesSeen: true, registerHint: true } } },
     ],
   },
 
@@ -389,7 +452,24 @@ export const NODES = {
       { id: "brk-tv", label: "Watch the TV", icon: "plain", goto: "breakroom_tv", effects: { minutes: 5 } },
       { id: "brk-schedule", label: "Read the schedule board", icon: "plain", goto: "breakroom_schedule", effects: { minutes: 5 } },
       { id: "brk-coffee", label: "Drink the coffee", icon: "plain", goto: "breakroom", effects: { xp: 5, sanity: 5, minutes: 5, log: "The coffee tasted like 1987 and resolve. Sanity restored, mostly." } },
+      { id: "brk-monitors", label: "Check the security monitors", icon: "sparkle", goto: "monitors", effects: { minutes: 3 } },
+      { id: "brk-microwave", label: "Use the forbidden microwave", icon: "sparkle", goto: "breakroom_microwave", effects: { minutes: 3 } },
       { id: "brk-back", label: "Back to the aisles", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
+    ],
+  },
+  breakroom_microwave: {
+    scene: "breakroom",
+    chip: "BREAK ROOM",
+    cam: "CAM 06",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The microwave has a sign: DO NOT MICROWAVE: METAL. SOULS. TUESDAYS. Inside, a burrito rotates slowly, perfectly, forever. It has been rotating since 1987. It is done. It is so done." },
+      { who: "mikachu", text: "The forbidden microwave. Every workplace has one; ours has a sign with lore. The burrito is load-bearing. Do not free the burrito." },
+    ],
+    choices: [
+      { id: "mw-watch", label: "Watch it rotate (meditative)", icon: "heart", goto: "breakroom", effects: { xp: 10, sanity: 4, minutes: 5, log: "You watched the eternal burrito rotate. Meditation is just watching something finish forever. Sanity restored." } },
+      { id: "mw-open", label: "Open it. Free the burrito.", icon: "skull", goto: "breakroom", effects: { xp: 20, align: -1, sanity: -6, minutes: 5, flags: { burritoFreed: true }, sound: "glitchZap", log: "You freed the burrito. It was warm. It was perfect. The microwave sighed like a door closing somewhere far away." } },
+      { id: "mw-tuesday", label: "Microwave a Tuesday (against the sign)", icon: "sparkle", goto: "breakroom", requires: { flag: "tuesdayReturned" }, effects: { xp: 25, sanity: -4, minutes: 5, flags: { tuesdayMicrowaved: true }, sound: "chaChing", log: "You microwaved the returned Tuesday for 30 seconds. It came out warm and smelling faintly of rain. The sign has been updated: TUESDAYS (30 SEC MAX)." } },
     ],
   },
   breakroom_tv: {
@@ -430,6 +510,7 @@ export const NODES = {
       { id: "rosa-kind", label: "“Then we'll get you out. Together.”", icon: "heart", goto: "rosa_talk2", effects: { xp: 15, align: 2, minutes: 10, flags: { rosaTrust: "+1" } } },
       { id: "rosa-ask", label: "“What does it want?”", icon: "plain", goto: "rosa_talk2", effects: { xp: 10, minutes: 10, flags: { rosaTrust: "+1" } } },
       { id: "rosa-cold", label: "“Not my problem. I'm just here for the shift.”", icon: "skull", goto: "breakroom", effects: { xp: 5, align: -2, sanity: -3, minutes: 5, log: "Rosa nodded like she'd heard it before. The store fed a little." } },
+      { id: "rosa-1987", label: "“Rosa… I saw you. On the monitors. In 1987.”", icon: "sparkle", goto: "rosa_1987", requires: { flag: "sawRosa1987" }, effects: { minutes: 5 } },
     ],
   },
   rosa_talk2: {
@@ -533,6 +614,7 @@ export const NODES = {
       { id: "ent-nurse", label: "A customer is approaching…", icon: "plain", goto: "entrance_nurse", requires: { notFlag: "nurseFreed" }, effects: { minutes: 5 } },
       { id: "ent-gum", label: "Use the Bubble Gum Machine", icon: "sparkle", goto: "gum_machine", effects: { minutes: 3 } },
       { id: "ent-dawn", label: "Step into the dawn", icon: "heart", goto: "@ending:dawn", requires: { clockAfter: 420 }, showLocked: true, lockedLabel: "The night isn't done with you yet. (Dawn comes at 06:00.)", effects: { xp: 20, minutes: 5 } },
+      { id: "ent-coupon", label: "Present ONE FREE EXIT (EXPIRED)", icon: "sparkle", goto: "entrance_coupon", requires: { item: "expired-exit-coupon", clockAfter: 240 }, showLocked: true, lockedLabel: "The door respects audacity after 02:00 — with the right coupon. (Dispute a bill. Watch the register.)", effects: { minutes: 3 } },
       { id: "ent-back", label: "Back to the aisles", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
     ],
   },
@@ -644,6 +726,7 @@ export const NODES = {
       { id: "voice-give", label: "Give the Voice your name", icon: "skull", goto: "@ending:store", effects: { xp: 20, align: -3, minutes: 5 } },
       { id: "voice-refuse", label: "“My name is mine. Say it right or not at all.”", icon: "heart", goto: "basement", effects: { xp: 30, align: 2, sanity: 5, minutes: 5, flags: { voiceRefused: true }, log: "You refused the Voice. It repeated your name correctly, once, like a door closing." } },
       { id: "voice-ask", label: "“What are you keeping down here?”", icon: "sparkle", goto: "basement", effects: { xp: 20, sanity: -6, minutes: 10, flags: { voiceAsked: true }, log: "The Voice keeps the undigested: names, loops, almost-people. It is very full." } },
+      { id: "voice-almost", label: "Let it call the almost-name", icon: "sparkle", goto: "basement", requires: { flag: "almostNamed" }, effects: { xp: 30, sanity: 4, minutes: 5, flags: { voiceAlmostNamed: true }, log: "The Voice called the almost-name from your tag. It took the wrong name like a wrong turn. Your real name stayed yours, untouched. Almost is a shield." } },
     ],
   },
   basement_sight: {
@@ -688,6 +771,420 @@ export const NODES = {
       { id: "slip-quiet", label: "Take the coin. Say nothing.", icon: "skull", goto: "@hub", effects: { xp: 20, align: -1, sanity: -8, item: "strange-coin", minutes: 15, flags: { timeSlipped: true }, log: "2003: you said nothing. The store appreciates discretion. That's not a compliment." } },
     ],
   },
+
+  // ------------------------------------------------ Aisle 0 (Dec 21, 2026 abundance pass)
+  aisle0: {
+    scene: "aisles",
+    chip: "AISLE 0",
+    cam: "CAM 10",
+    sprite: null,
+    hub: true,
+    lines: [
+      { who: "narrator", text: "Between Aisle 1 and the wall there is Aisle 0. It was not on the tour. It was not on the floor plan. The cans here have no labels, and the price tags are blank in a way that feels deliberate." },
+      { who: "mikachu", text: "Aisle 0. The store's junk drawer dimension. Everything here is almost something. Almost soup. Almost soap. Almost an exit." },
+    ],
+    choices: [
+      { id: "a0-walk", label: "Walk Aisle 0 to its end", icon: "sparkle", goto: "aisle0_walk", effects: { xp: 15, sanity: -5, minutes: 10 } },
+      { id: "a0-can", label: "Read an unlabeled can", icon: "plain", goto: "aisle0_can", effects: { minutes: 5 } },
+      { id: "a0-sight", label: "Look with Shadow Sight", icon: "sparkle", goto: "aisle0_sight", requires: { ability: "shadowSight" }, showLocked: true, lockedLabel: "The blank labels itch — needs Shadow Sight (Lv.3).", effects: { minutes: 5 } },
+      { id: "a0-blood", label: "Look with Bloodlight Vision", icon: "sparkle", goto: "aisle0_blood", requires: { ability: "bloodlightVision" }, showLocked: true, lockedLabel: "The aisle's true length hides — needs Bloodlight Vision (Lv.5).", effects: { minutes: 5 } },
+      { id: "a0-back", label: "Back to the aisles (the numbered ones)", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
+    ],
+  },
+  aisle0_walk: {
+    scene: "aisles",
+    chip: "AISLE 0 (CONT.)",
+    cam: "CAM 10",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "You walk. Cans, cans, a door labeled AISLE -1 (STAFF ONLY), cans — and then the entrance, from inside the wall. You exit Aisle 0 through a shelf that apologizes as you pass." },
+      { who: "mikachu", text: "Aisle -1 is staff only and the staff is nobody. We do not knock on that door, Glitch. We have enough doors." },
+    ],
+    choices: [
+      { id: "a0walk-knock", label: "Knock on the Aisle -1 door anyway", icon: "skull", goto: "aisle0", effects: { xp: 20, align: -1, sanity: -8, minutes: 5, flags: { aisle0Knocked: true }, sound: "glitchZap", log: "You knocked on Aisle -1. Something knocked back, in rhythm. You left in rhythm too. Faster." } },
+      { id: "a0walk-back", label: "Return to Aisle 0", icon: "plain", goto: "aisle0", effects: { xp: 10, minutes: 5, flags: { aisle0Walked: true } } },
+    ],
+  },
+  aisle0_can: {
+    scene: "aisles",
+    chip: "AISLE 0",
+    cam: "CAM 10",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The can is warm. Its label, blank a second ago, now reads in friendly type: CONTENTS: ALMOST. BEST BY: DAWN. SHAKE WELL. DO NOT SHAKE." },
+      { who: "mikachu", text: "Almost is a whole food group in here. The store stocks potential and sells it at a markup." },
+    ],
+    choices: [
+      { id: "a0can-shake", label: "Shake it (gently, rebelliously)", icon: "sparkle", goto: "aisle0", effects: { xp: 15, sanity: -3, minutes: 3, flags: { canShaken: true }, sound: "dialBlip", log: "You shook the Almost can. Inside: the sound of a door almost opening. It settled. So did you, eventually." } },
+      { id: "a0can-shelf", label: "Put it back, label facing out", icon: "heart", goto: "aisle0", effects: { xp: 10, align: 1, sanity: 2, minutes: 3, log: "You faced the Almost can outward. The aisle approved. Facing is a love language here." } },
+      { id: "a0can-deal", label: "Ask the Products what it is", icon: "skull", goto: "aisle0", requires: { flag: "productsDeal" }, effects: { xp: 15, align: -1, sanity: -4, minutes: 5, log: "The Products whispered: '…almost is what the store eats between meals…' You did not ask follow-ups." } },
+    ],
+  },
+  aisle0_sight: {
+    scene: "aisles",
+    chip: "AISLE 0",
+    cam: "CAM 10",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "Shadow Sight reads the blank labels: ALMOST EXIT. ALMOST NAME. ALMOST DAWN. One shelf holds coupons for things that nearly happened. A coupon flutters down, addressed to almost-you." },
+    ],
+    choices: [
+      { id: "a0sight-take", label: "Take the Almost Coupon", icon: "sparkle", goto: "aisle0", once: true, effects: { xp: 15, item: "almost-coupon", minutes: 3, flags: { aisle0Sight: true }, log: "Took the Almost Coupon: 50% off almost anything. The store almost minds." } },
+      { id: "a0sight-back", label: "Back to Aisle 0", icon: "plain", goto: "aisle0", effects: { xp: 10, minutes: 3, flags: { aisle0Sight: true } } },
+    ],
+  },
+  aisle0_blood: {
+    scene: "aisles",
+    chip: "AISLE 0",
+    cam: "CAM 10",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "Bloodlight Vision shows Aisle 0's true length: it runs the whole store's history, 1987 to next week, shelved in order. At the far end, tiny and patient, a sunrise is stocked between two cans of almost." },
+      { who: "mikachu", text: "The dawn is IN STOCK, Glitch. It's just not on sale. Earned, not sold. The store is consistent if nothing else." },
+    ],
+    choices: [
+      { id: "a0blood-back", label: "Back to Aisle 0", icon: "plain", goto: "aisle0", effects: { xp: 20, minutes: 5, flags: { aisle0Blood: true }, log: "Bloodlight: Aisle 0 shelves the store's whole history. The dawn is in stock. Earned, not sold." } },
+    ],
+  },
+
+  // ------------------------------------------------ the stockroom
+  stockroom: {
+    scene: "storage",
+    chip: "STOCKROOM",
+    cam: "CAM 11",
+    sprite: null,
+    hub: true,
+    lines: [
+      { who: "narrator", text: "The stockroom is bigger than the store. Boxes rise in labeled years: 1987, 1996, 2003, NEXT WEEK, DO NOT COUNT. A forklift sleeps in the corner, dreaming in beeps." },
+      { who: "mikachu", text: "Inventory: infinite. Audits: theoretical. The store keeps its years back here like other stores keep soup." },
+    ],
+    choices: [
+      { id: "stkrm-1987", label: "Open a box labeled 1987", icon: "sparkle", goto: "stockroom_1987", effects: { minutes: 5 } },
+      { id: "stkrm-count", label: "Count the boxes", icon: "plain", goto: "stockroom", effects: { xp: 10, sanity: -3, minutes: 10, log: "You counted the stockroom boxes. 412. Then 413. Then a number that isn't a number. You stopped counting and the boxes stopped helping." } },
+      { id: "stkrm-climb", label: "Climb the box skyline", icon: "plain", goto: "stockroom_climb", effects: { minutes: 10 } },
+      { id: "stkrm-blood", label: "Find the humming box (Bloodlight)", icon: "sparkle", goto: "stockroom_blood", requires: { ability: "bloodlightVision" }, showLocked: true, lockedLabel: "One box hums at 112.9 — needs Bloodlight Vision (Lv.5).", effects: { minutes: 5 } },
+      { id: "stkrm-back", label: "Back to the aisles", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
+    ],
+  },
+  stockroom_1987: {
+    scene: "storage",
+    chip: "STOCKROOM — 1987",
+    cam: "CAM 11",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "Inside the 1987 box: aprons, a schedule board (blank), and a name tag. The name on it is yours, spelled the way your grandmother spells it. The plastic is warm." },
+    ],
+    choices: [
+      { id: "stk87-take", label: "Take the Vintage Name Tag", icon: "sparkle", goto: "stockroom", once: true, effects: { xp: 15, item: "vintage-name-tag", minutes: 3, flags: { stockroom1987: true }, log: "Took the Vintage Name Tag, 1987. Your name, grandmother-spelled. The store has had it a while." } },
+      { id: "stk87-back", label: "Close the box gently", icon: "heart", goto: "stockroom", effects: { xp: 10, align: 1, minutes: 3, flags: { stockroom1987: true } } },
+    ],
+  },
+  stockroom_climb: {
+    scene: "storage",
+    chip: "STOCKROOM — ABOVE",
+    cam: "CAM 11",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "From the top of the boxes, the store's layout resolves: aisles like sentences, the basement door like a period, Aisle 0 like a typo that learned to walk. The whole place is shaped, faintly, like a mouth mid-word." },
+      { who: "mikachu", text: "Cartography update: the store is a sentence and we are punctuation. Rude. Accurate. Moving on." },
+    ],
+    choices: [
+      { id: "stkclimb-down", label: "Climb down", icon: "plain", goto: "stockroom", effects: { xp: 15, sanity: 2, minutes: 5, flags: { stockroomClimbed: true }, log: "From above, the store is shaped like a mouth mid-word. Aisle 0 is the typo. Noted." } },
+    ],
+  },
+  stockroom_blood: {
+    scene: "storage",
+    chip: "STOCKROOM",
+    cam: "CAM 11",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "Bloodlight Vision picks out one box glowing faintly gold, humming at exactly 112.9. The label reads: FRAGILE: RADIO. Inside, something keeps time with the Velvet Rift." },
+    ],
+    choices: [
+      { id: "stkblood-take", label: "Take the Humming Box", icon: "sparkle", goto: "stockroom", once: true, effects: { xp: 20, item: "humming-box", minutes: 3, flags: { stockroomBlood: true }, log: "Took the Humming Box. It hums at 112.9. The radio in the walls hums back." } },
+      { id: "stkblood-back", label: "Leave it humming", icon: "heart", goto: "stockroom", effects: { xp: 10, align: 1, minutes: 3, flags: { stockroomBlood: true } } },
+    ],
+  },
+
+  // ------------------------------------------------ lost & found
+  lostfound: {
+    scene: "storage",
+    chip: "LOST & FOUND",
+    cam: "CAM 14",
+    sprite: null,
+    hub: true,
+    lines: [
+      { who: "narrator", text: "The Lost & Found is a dimension with bins. Single socks in geological layers. Umbrellas for rain that fell indoors. A bin labeled: LOST — ONE (1) DAWN, SLIGHTLY USED." },
+      { who: "mikachu", text: "Everything anyone ever lost in this store ends up here, including, briefly, me. I got out. The socks were supportive." },
+    ],
+    choices: [
+      { id: "lf-rummage", label: "Rummage the bins", icon: "sparkle", goto: "lostfound_rummage", effects: { minutes: 5 } },
+      { id: "lf-name", label: "Check the name tags", icon: "plain", goto: "lostfound_name", effects: { minutes: 5 } },
+      { id: "lf-leave", label: "Leave something of yours", icon: "heart", goto: "lostfound", effects: { xp: 10, align: 2, sanity: 3, minutes: 5, flags: { leftSomething: true }, log: "You left a paperclip and a kind thought in the Lost & Found. The bins accepted both. The thought is cataloged under 'found, eventually.'" } },
+      { id: "lf-sight", label: "Look with Shadow Sight", icon: "sparkle", goto: "lostfound_sight", requires: { ability: "shadowSight" }, showLocked: true, lockedLabel: "The bins have echoes — needs Shadow Sight (Lv.3).", effects: { minutes: 5 } },
+      { id: "lf-back", label: "Back to the aisles", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
+    ],
+  },
+  lostfound_rummage: {
+    scene: "storage",
+    chip: "LOST & FOUND",
+    cam: "CAM 14",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "You rummage: a glove for a third hand, a receipt for a purchase of 'one (1) goodbye,' and — canned, labeled in 1987 marker — a jar of television static. It shows a store when shaken." },
+    ],
+    choices: [
+      { id: "lfrum-jar", label: "Take the Static in a Jar", icon: "sparkle", goto: "lostfound", once: true, requires: { flag: "sawDouble" }, showLocked: true, lockedLabel: "The jar shows a store when shaken — it wants you to have seen the footage first. (Check the break-room monitors.)", effects: { xp: 20, item: "static-in-a-jar", minutes: 3, flags: { jarTaken: true }, log: "Took the Static in a Jar. Unclaimed since 1987. It shows a store when shaken. It shows YOU, sometimes." } },
+      { id: "lfrum-back", label: "Put everything back neatly", icon: "heart", goto: "lostfound", effects: { xp: 10, align: 1, minutes: 3 } },
+    ],
+  },
+  lostfound_name: {
+    scene: "storage",
+    chip: "LOST & FOUND",
+    cam: "CAM 14",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The name-tag bin holds hundreds: MARROW (crossed out), ROSA (eleven of them), DON (one, pristine), and one with your name spelled almost right. One letter off. It pulses faintly, like it's deciding." },
+    ],
+    choices: [
+      { id: "lfname-take", label: "Take the Almost Name Tag", icon: "sparkle", goto: "lostfound", once: true, effects: { xp: 15, item: "almost-name-tag", minutes: 3, flags: { almostNamed: true }, log: "Took the Almost Name Tag. One letter off. The store almost gets you right. Almost is a shield, sometimes." } },
+      { id: "lfname-back", label: "Leave the names be", icon: "plain", goto: "lostfound", effects: { xp: 5, minutes: 3 } },
+    ],
+  },
+  lostfound_sight: {
+    scene: "storage",
+    chip: "LOST & FOUND",
+    cam: "CAM 14",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "Shadow Sight shows the owners' echoes: a woman still looking for her Tuesday, a man still looking for his nerve, Rosa — eleven times — looking for the door. The echoes nod at you like colleagues." },
+    ],
+    choices: [
+      { id: "lfsight-back", label: "Back to the bins", icon: "plain", goto: "lostfound", effects: { xp: 15, sanity: -2, minutes: 5, flags: { lostfoundSight: true }, log: "Shadow Sight: the Lost & Found keeps echoes of owners. Rosa's echo is looking for the door. Eleven times." } },
+    ],
+  },
+
+  // ------------------------------------------------ parking lot
+  parking: {
+    scene: "exterior",
+    chip: "PARKING LOT",
+    cam: "CAM 12",
+    sprite: null,
+    hub: true,
+    lines: [
+      { who: "narrator", text: "The parking lot: Hexchange cobblestones, lamplight, one car with its lights on and nobody inside. The lot is exactly the size of the store's patience." },
+      { who: "mikachu", text: "Fresh air! Ish. The lot loops, but the sky is real. Probably. Count the stars if you need a hobby; the count changes when you're polite." },
+    ],
+    choices: [
+      { id: "pk-car", label: "Approach the car with its lights on", icon: "plain", goto: "parking_car", effects: { minutes: 5 } },
+      { id: "pk-sky", label: "Count the stars", icon: "sparkle", goto: "parking", effects: { xp: 10, sanity: 4, minutes: 5, log: "You counted the stars over Hexchange. 112. Then 113. One of them winked. You let it." } },
+      { id: "pk-leave", label: "Try to leave the lot", icon: "plain", goto: "parking", effects: { xp: 10, sanity: -3, minutes: 5, log: "You walked out of the parking lot and arrived at the entrance, from the inside of the walk. The lot is a circle with good lighting." } },
+      { id: "pk-sight", label: "Look with Shadow Sight", icon: "sparkle", goto: "parking_sight", requires: { ability: "shadowSight" }, showLocked: true, lockedLabel: "The asphalt hides seams — needs Shadow Sight (Lv.3).", effects: { minutes: 5 } },
+      { id: "pk-back", label: "Back inside", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
+    ],
+  },
+  parking_car: {
+    scene: "exterior",
+    chip: "PARKING LOT",
+    cam: "CAM 12",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The car's radio is on: Velvet Rift 112.9, bass lo-fi, playing to an empty driver's seat. The seat is warm. A paper coffee cup in the holder is still steaming." },
+      { who: "mikachu", text: "112.9 follows you everywhere. It's not stalking, it's ambiance. There's a difference and the difference is also ambiance." },
+    ],
+    choices: [
+      { id: "pkcar-listen", label: "Listen a while", icon: "heart", goto: "parking", effects: { xp: 10, sanity: 6, minutes: 10, flags: { carListened: true }, log: "You listened to 112.9 in an empty lot at the end of the world. It helped. Music usually does." } },
+      { id: "pkcar-hazards", label: "She left the hazards on for you", icon: "heart", goto: "parking", requires: { flag: "nurseFreed" }, effects: { xp: 15, align: 1, sanity: 5, minutes: 5, log: "The hazards blink twice, grateful. Somewhere, a nurse is home safe, and her car is saying thanks the only way cars can." } },
+      { id: "pkcar-knock", label: "Knock on the window", icon: "skull", goto: "parking", effects: { xp: 15, sanity: -5, minutes: 3, sound: "glitchZap", log: "You knocked. From inside the empty car, something knocked back — politely, twice. You walked away at a professional pace." } },
+    ],
+  },
+  parking_sight: {
+    scene: "exterior",
+    chip: "PARKING LOT",
+    cam: "CAM 12",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "Shadow Sight: ley lines run under the asphalt like veins under skin, all converging beneath the store. The lot isn't a lot. It's a lid." },
+    ],
+    choices: [
+      { id: "pksight-back", label: "Back to the lot", icon: "plain", goto: "parking", effects: { xp: 15, minutes: 5, flags: { parkingSight: true }, log: "Shadow Sight: the parking lot is a lid over converging ley lines. The store sits on the knot." } },
+    ],
+  },
+
+  // ------------------------------------------------ roof
+  roof: {
+    scene: "exterior",
+    chip: "ROOF",
+    cam: "CAM 13",
+    sprite: null,
+    hub: true,
+    lines: [
+      { who: "narrator", text: "The roof: gravel, an AC unit humming in a key you almost know, a chalk circle somebody drew and somebody else swept half away, and pigeons. The pigeons have the posture of a board of directors." },
+      { who: "mikachu", text: "The pigeons see the whole store from up here. They know things. They charge in crumbs and respect, in that order." },
+    ],
+    choices: [
+      { id: "rf-pigeons", label: "Consult the pigeons", icon: "sparkle", goto: "roof_pigeons", effects: { minutes: 5 } },
+      { id: "rf-view", label: "Look over Hexchange", icon: "heart", goto: "roof", effects: { xp: 10, sanity: 5, minutes: 5, flags: { roofVisited: true }, log: "From the roof, Hexchange glows: the Grudge's purple portal, the radio tower beaming 112.9, streets shifting like they're dreaming. It's beautiful. It's all beautiful and weird." } },
+      { id: "rf-circle", label: "Study the chalk circle", icon: "sparkle", goto: "roof", effects: { xp: 15, sanity: -3, minutes: 5, flags: { roofCircle: true, roofVisited: true }, log: "The roof chalk circle is drawn on the DOOR side of the roof hatch. 'Chalk the door, not the floor' — somebody up here read the same journal." } },
+      { id: "rf-blood", label: "See the store's true shape (Bloodlight)", icon: "sparkle", goto: "roof_blood", requires: { ability: "bloodlightVision" }, showLocked: true, lockedLabel: "The store's shape hides — needs Bloodlight Vision (Lv.5).", effects: { minutes: 5 } },
+      { id: "rf-down", label: "Climb back down", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
+    ],
+  },
+  roof_pigeons: {
+    scene: "exterior",
+    chip: "ROOF",
+    cam: "CAM 13",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The pigeons convene. The eldest pigeon, who has seen things, coos a report: the store's hunger is oldest at the basement, the dawn comes up the east side of the lot, and somebody should really check the monitors." },
+      { who: "mikachu", text: "Pigeon intelligence: unmatched. Pigeon discretion: zero. They will tell anyone. They told YOU. That's the system working." },
+    ],
+    choices: [
+      { id: "rfpig-thanks", label: "Thank the pigeons", icon: "heart", goto: "roof", effects: { xp: 15, align: 1, sanity: 3, minutes: 5, flags: { roofVisited: true, pigeonsConsulted: true }, log: "Pigeon report: hunger is oldest at the basement; dawn comes up the east side; check the monitors. Filed under: reliable." } },
+      { id: "rfpig-feather", label: "Accept the feather they offer", icon: "sparkle", goto: "roof", once: true, effects: { xp: 10, item: "pigeon-feather", minutes: 3, flags: { roofVisited: true }, log: "The eldest pigeon presented a feather with ceremony. You accepted with ceremony. Diplomacy achieved." } },
+    ],
+  },
+  roof_blood: {
+    scene: "exterior",
+    chip: "ROOF",
+    cam: "CAM 13",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "Bloodlight Vision: from above, the store is a heart of receipt paper and old names, ley lines for arteries, Aisle 0 for a scar. It is not evil. It is hungry in a direction. The direction is down." },
+    ],
+    choices: [
+      { id: "rfblood-back", label: "Back to the roof", icon: "plain", goto: "roof", effects: { xp: 20, minutes: 5, flags: { roofVisited: true, roofBlood: true }, log: "Bloodlight from the roof: the store is a heart of receipt paper. Hungry in a direction. The direction is down." } },
+    ],
+  },
+
+  // ------------------------------------------------ security monitors (CCTV diegesis)
+  monitors: {
+    scene: "breakroom",
+    chip: "SECURITY MONITORS",
+    cam: "CAM 06",
+    sprite: null,
+    monitors: true,
+    lines: [
+      { who: "narrator", text: "Four monitors hum in the break-room corner, older than the TV and twice as honest. CAM 02: the aisles. CAM 03: the freezer. CAM 05: the register. CAM 06: this room, watching itself watch." },
+      { who: "mikachu", text: "Security footage, Glitch. The store's memory, with timestamps. Flip the feeds. One of them is lying and it's not the one you'd pick." },
+    ],
+    choices: [
+      { id: "mon-cam2", label: "Watch CAM 02 — the aisles", icon: "plain", goto: "monitors", feed: "cam-02", effects: { minutes: 3 } },
+      { id: "mon-cam3", label: "Watch CAM 03 — the freezer", icon: "plain", goto: "monitors", feed: "cam-03", effects: { minutes: 3 } },
+      { id: "mon-cam5", label: "Watch CAM 05 — the register", icon: "plain", goto: "monitors", feed: "cam-05", effects: { minutes: 3 } },
+      { id: "mon-cam6", label: "Watch CAM 06 — this room", icon: "plain", goto: "monitors", feed: "cam-06", effects: { minutes: 3 } },
+      { id: "mon-broadcast", label: "Step into the footage", icon: "sparkle", goto: "monitors_broadcast", requires: { item: "static-in-a-jar", flag: "sawDouble" }, showLocked: true, lockedLabel: "The footage pulls at you — it wants the Static in a Jar, and proof you've seen yourself. (Lost & Found. CAM 02.)", effects: { minutes: 5 } },
+      { id: "mon-back", label: "Back to the break room", icon: "plain", goto: "breakroom", effects: { minutes: 3 } },
+    ],
+  },
+  monitors_broadcast: {
+    scene: "breakroom",
+    chip: "CAM 02 — INSIDE THE FOOTAGE",
+    cam: "CAM 02",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The jar opens. Static pours upward like reverse rain, and the monitor's glass goes soft as water. On CAM 02, the aisles are empty — except for a space exactly your shape, waiting to be filled." },
+      { who: "mikachu", text: "Okay. Okay okay. The footage wants a Glitch in it. Somebody has to be the figure on the tape who waves the next hire away from storage. It could be you. It kind of already is." },
+    ],
+    choices: [
+      { id: "bcast-step", label: "Step into CAM 02. Become the warning.", icon: "sparkle", goto: "@ending:signal", effects: { xp: 30, minutes: 5, removeItem: "static-in-a-jar" } },
+      { id: "bcast-back", label: "Step back. Not tonight.", icon: "heart", goto: "monitors", effects: { xp: 10, sanity: 3, minutes: 3, log: "You stepped back from the footage. The empty Glitch-shaped space on CAM 02 filled with static, patiently." } },
+    ],
+  },
+
+  // ------------------------------------------------ Rosa, 1987 (twist)
+  rosa_1987: {
+    scene: "breakroom",
+    chip: "BREAK ROOM — 1987",
+    cam: "CAM 06",
+    sprite: "rosa",
+    lines: [
+      { who: "narrator", text: "The break room, but the fluorescent light is young. Rosa — younger, red apron bright as a flag — is arguing with the schedule board. She doesn't know you. She knows the store." },
+      { who: "rosa", text: "—eleven times I've tried the door, and the lot just hands me back. So I warn people now. You're people, aren't you? You have that new-hire shine. It wears off. Everything here wears off except the hum." },
+      { who: "mikachu", text: "Glitch. That's Rosa before the loops wore her down. The footage let you in because she needed somebody to hear this. Choose like it matters. It does." },
+    ],
+    choices: [
+      { id: "r87-contract", label: "“The contract. Storage. Burn it and the door is just a door.”", icon: "heart", goto: "breakroom", effects: { xp: 25, align: 2, minutes: 10, flags: { rosaTrust: "+1", rosa1987: true }, log: "You told 1987 Rosa about the contract. She wrote it on the board in pencil: 'burn it. door = door.' The pencil is still there. It was always there." } },
+      { id: "r87-quiet", label: "Say nothing. Let her find it herself.", icon: "skull", goto: "breakroom", effects: { xp: 15, align: -1, sanity: -5, minutes: 10, flags: { rosa1987: true }, log: "You said nothing to 1987 Rosa. She found it herself, eventually, the slow way. The store respects timelines. You respect them less, now." } },
+      { id: "r87-coffee", label: "Make her the coffee first. Then talk.", icon: "heart", goto: "breakroom", effects: { xp: 20, align: 1, sanity: 4, minutes: 10, flags: { rosaTrust: "+1", rosa1987: true }, log: "You made 1987 Rosa coffee that predates you both. She laughed, surprised. The laugh is still in the break room somewhere, load-bearing." } },
+    ],
+  },
+
+  // ------------------------------------------------ register total (twist)
+  register_total: {
+    scene: "register",
+    chip: "REGISTER",
+    cam: "CAM 05",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "You ask the register for your total. It considers you the way ledgers consider ink. Then it prints: 1× COURAGE (USED). 1× NAME (RENTAL, OVERDUE). 1× EXIT (PENDING). MEMORIES: ITEMIZED ON REQUEST." },
+      { who: "narrator", text: "TOTAL: 1 MEMORY. Or — the display flickers, generous — PAYMENT PLANS AVAILABLE. THE STORE ACCEPTS INSTALLMENTS OF COURAGE." },
+      { who: "mikachu", text: "It totals your memories, Glitch. That's the whole business model in one receipt. Pay, dispute, or finance. Choose like a person, not a line item." },
+    ],
+    choices: [
+      { id: "rtot-pay", label: "Pay one memory", icon: "skull", goto: "register", effects: { xp: 25, align: -1, sanity: -8, minutes: 5, flags: { memoryPaid: true }, sound: "chaChing", log: "You paid the register one memory. You can't recall which. The drawer closed like a satisfied mouth." } },
+      { id: "rtot-dispute", label: "Dispute the bill", icon: "heart", goto: "register", effects: { xp: 20, align: 1, sanity: 2, minutes: 5, item: "expired-exit-coupon", flags: { billDisputed: true }, log: "You disputed the bill. The register, flustered, printed a coupon: ONE FREE EXIT (EXPIRED). Audacity: legal tender here." } },
+      { id: "rtot-plan", label: "Ask for a payment plan", icon: "sparkle", goto: "register", effects: { xp: 15, sanity: 3, minutes: 5, flags: { paymentPlan: true }, log: "Payment plan approved: installments of courage, due nightly, no interest. The store respects a budget." } },
+    ],
+  },
+
+  // ------------------------------------------------ early clock-out (coupon path)
+  entrance_coupon: {
+    scene: "entrance",
+    chip: "ENTRANCE",
+    cam: "CAM 08",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "You present the coupon at the door: ONE FREE EXIT (EXPIRED). The bell considers it. The PA clears its throat. Somewhere, a register recalculates the entire night." },
+      { who: "narrator", text: "“COUPON… EXPIRED,” the PA admits. “BUT PRESENTED WITH… AUDACITY. THE STORE RESPECTS AUDACITY. CLOCK OUT, {name}. THE STORE WILL REMEMBER THIS.”" },
+      { who: "mikachu", text: "You couponed your way out of a haunted store. I have never been prouder of a Glitch. Frame the receipt. Frame the audacity." },
+    ],
+    choices: [
+      { id: "coupon-out", label: "Clock out early. Head high.", icon: "sparkle", goto: "@ending:early", effects: { xp: 25, minutes: 5, removeItem: "expired-exit-coupon" } },
+      { id: "coupon-stay", label: "Pocket it. Finish the shift properly.", icon: "heart", goto: "entrance", effects: { xp: 10, align: 1, minutes: 3, flags: { couponKept: true }, log: "You kept the expired coupon and stayed. The store respects that too, quieter." } },
+    ],
+  },
+
+  // ------------------------------------------------ gum machine: the coin choice
+  gum_coin: {
+    scene: "entrance",
+    chip: "ENTRANCE",
+    cam: "CAM 08",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The Strange Coin drops. The machine considers it — heads: a door; tails: also a door, but it's open. The dial spins itself to a third setting nobody labeled: CHOOSE." },
+    ],
+    choices: [
+      { id: "gumcoin-portal", label: "A door (portal gumball)", icon: "sparkle", goto: "@gumPortal", effects: { minutes: 3 } },
+      { id: "gumcoin-keep", label: "An open door (keepsake gumball)", icon: "sparkle", goto: "@gumKeep", effects: { minutes: 3 } },
+    ],
+  },
+  gum_portal: {
+    scene: "entrance",
+    chip: "ENTRANCE",
+    cam: "CAM 08",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The gumball is purple and tastes like elsewhere. The entrance tilts — politely, like a door held open — and deposits you somewhere else in the store." },
+      { who: "mikachu", text: "Portal gumball! Zero calories, one relocation. The machine giveth, and the machine is a travel agent." },
+    ],
+    choices: [
+      { id: "gumportal-go", label: "See where you landed", icon: "sparkle", goto: "@gumLand", effects: { xp: 10, sanity: -2, minutes: 2, log: "Portal gumball: the store relocated you, politely. Travel by candy. Five stars." } },
+    ],
+  },
+  gum_keep: {
+    scene: "entrance",
+    chip: "ENTRANCE",
+    cam: "CAM 08",
+    sprite: null,
+    lines: [
+      { who: "narrator", text: "The gumball is clear, and inside it: a perfect tiny Check Out. Tiny shelves. Tiny hum. A tiny sign whose tiny K drops out, right on schedule." },
+      { who: "mikachu", text: "A store in a gumball. The recursion is load-bearing and adorable. Pocket it before it hires you." },
+    ],
+    choices: [
+      { id: "gumkeep-take", label: "Pocket the gumball store", icon: "sparkle", goto: "entrance", effects: { xp: 15, item: "gumball-store", minutes: 3, log: "Took the Gumball With a Store Inside. The tiny K drops out. Some things scale." } },
+    ],
+  },
 };
 
 // ----------------------------------------------------------
@@ -708,6 +1205,7 @@ export const ENCOUNTERS = [
       { id: "col-trade", label: "Trade a memory", icon: "skull", goto: "@return", effects: { xp: 30, align: -2, sanity: -8, minutes: 5, flags: { collectorTraded: true }, log: "You traded a memory to the Collector. You can't remember which one. That's the receipt." } },
       { id: "col-refuse", label: "“My memories are not stock.”", icon: "heart", goto: "@return", effects: { xp: 20, align: 2, sanity: 2, minutes: 5, log: "You refused the Collector. It closed the ledger like a mouth." } },
       { id: "col-coin", label: "Offer the Strange Coin instead", icon: "sparkle", goto: "@return", requires: { item: "strange-coin" }, effects: { xp: 25, align: 1, minutes: 5, removeItem: "strange-coin", flags: { collectorCoin: true }, log: "The Collector accepted the Strange Coin. 'A door for a door,' it said. Fair." } },
+      { id: "col-meta", label: "Trade the memory of trading a memory", icon: "sparkle", goto: "@return", effects: { xp: 20, align: -1, sanity: -3, minutes: 5, flags: { collectorMeta: true }, log: "You traded the Collector the memory of trading a memory. It paused. Somewhere, a ledger developed a footnote." } },
     ],
   },
   {
@@ -723,6 +1221,7 @@ export const ENCOUNTERS = [
       { id: "shd-stand", label: "Stand your ground", icon: "heart", goto: "@return", effects: { xp: 25, align: 1, sanity: -4, minutes: 5, log: "You stood your ground. The Shadow Entity respected it the way winter respects a coat." } },
       { id: "shd-bargain", label: "“Teach me the teeth, then.”", icon: "skull", goto: "@return", effects: { xp: 35, align: -2, sanity: -10, minutes: 5, flags: { shadowTaught: true }, log: "The Shadow Entity taught you how the store dreams. You wish it hadn't. You use it anyway." } },
       { id: "shd-sight", label: "See it with Shadow Sight", icon: "sparkle", goto: "@return", requires: { ability: "shadowSight" }, effects: { xp: 30, sanity: -2, minutes: 5, log: "Shadow Sight: it's not teeth. It's a door wearing teeth. Doors can be closed." } },
+      { id: "shd-selfie", label: "Ask for a selfie", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -5, minutes: 5, flags: { shadowSelfie: true }, log: "You asked the Shadow Entity for a selfie. It posed. The photo is just you, smiling, and a darker dark behind you. Ten out of ten." } },
     ],
   },
   {
@@ -736,6 +1235,7 @@ export const ENCOUNTERS = [
     choices: [
       { id: "wat-look", label: "Look back", icon: "skull", goto: "@return", effects: { xp: 20, align: -1, sanity: -8, minutes: 5, log: "You looked back. The Watcher blinked first. Somewhere, a camera got jealous." } },
       { id: "wat-away", label: "Keep walking. Don't feed it.", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 3, minutes: 5, log: "You kept walking. The eyes lost interest, which for eyes is a kind of death." } },
+      { id: "wat-wave", label: "Wave at the eyes. Politely.", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, flags: { watcherWaved: true }, log: "You waved at the Watcher. After a moment, something in the dark waved back — with too many fingers, but the spirit was there." } },
     ],
   },
   {
@@ -750,6 +1250,7 @@ export const ENCOUNTERS = [
     choices: [
       { id: "vc-answer", label: "Answer: “What?”", icon: "skull", goto: "@return", effects: { xp: 20, align: -2, sanity: -12, minutes: 5, flags: { voiceAnswered: true }, sound: "glitchZap", log: "You answered the storage call. Rule two is broken. The store wrote it down." } },
       { id: "vc-ignore", label: "Don't answer. Rule two.", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, sanity: 4, minutes: 5, log: "You didn't answer. The call faded like a song through a wall. Rule two holds." } },
+      { id: "vc-don", label: "Answer in Don's voice: “We're closed.”", icon: "sparkle", goto: "@return", effects: { xp: 25, sanity: -4, minutes: 5, flags: { voiceDonVoiced: true }, log: "You answered storage in Don's voice. The call stopped, confused. Somewhere, the real Don felt a disturbance and polished the counter harder." } },
     ],
   },
 ];
@@ -765,6 +1266,10 @@ export const TASKS = [
   { id: "task-pudding", text: "Restock the pudding cups. Leave one space empty. You know why.", accept: { xp: 15, align: 1, log: "Shift task done: pudding restocked, one space left empty. For Room 4." }, ignore: { sanity: -2, log: "You ignored the pudding. The empty space stayed empty anyway." } },
   { id: "task-cameras", text: "Count the security cameras. Report any new ones.", accept: { xp: 15, sanity: -4, log: "Shift task done: 9 cameras. Yesterday there were 8. You reported it. The PA said 'noted.'" }, ignore: { sanity: -1, log: "You ignored the cameras. They counted you instead." } },
   { id: "task-plant", text: "Water the plant. (There is no plant. Water it anyway.)", accept: { xp: 15, sanity: -2, log: "Shift task done: you watered where the plant would be. Something green thanked you, quietly." }, ignore: { sanity: -1, log: "You ignored the plant task. The absence of plant wilted slightly." } },
+  { id: "task-aisle0", text: "Count the cans in Aisle 0. Do not read them. They read you back.", accept: { xp: 15, sanity: -3, log: "Shift task done: Aisle 0 cans counted. The number was 'almost.' You logged it as such." }, ignore: { sanity: -1, log: "You ignored Aisle 0. It counted you instead. Almost." } },
+  { id: "task-pigeons", text: "Feed the roof pigeons. They accept crumbs and respect, in that order.", accept: { xp: 15, sanity: 3, align: 1, log: "Shift task done: pigeons fed. The board of directors cooed a motion of thanks." }, ignore: { sanity: -2, log: "You ignored the pigeons. The board noted it in the minutes. Pigeons keep minutes." } },
+  { id: "task-labels", text: "Label the unlabeled cans. They will relabel themselves. Label them anyway.", accept: { xp: 15, sanity: -2, log: "Shift task done: cans labeled. By morning they'll say 'almost' again. Effort is its own inventory." }, ignore: { sanity: -1, log: "You ignored the cans. They labeled you: 'almost employee of the month.'" } },
+  { id: "task-cam10", text: "Check CAM 10. (There is no CAM 10. Check it anyway.)", accept: { xp: 15, sanity: -4, log: "Shift task done: CAM 10 checked. It shows Aisle 0, from inside the wall. You reported it. The PA said 'noted.'" }, ignore: { sanity: -1, log: "You ignored CAM 10. CAM 10 did not ignore you." } },
 ];
 
 // ----------------------------------------------------------
@@ -897,6 +1402,60 @@ export const EMAILS = [
       { id: "store-out", label: "Reply: “Let me out.”", icon: "skull", effects: { xp: 10, sanity: -3 }, response: "Reply, instant: “checkout is not guaranteed. but dawn is. earn it.” The store is many things. It is not, technically, wrong." },
     ],
   },
+  {
+    id: "cam10-alert",
+    from: "SECURITY (AUTOMATED)",
+    subject: "MOTION DETECTED — CAM 10",
+    date: "tonight, repeatedly",
+    unlock: { clockAfter: 150 },
+    body: [
+      "MOTION DETECTED ON CAM 10 (AISLE 0).",
+      "CAM 10 IS NOT IN THE CAMERA REGISTRY. CAM 10 IS NOT IN THE BUILDING REGISTRY. MOTION WAS DETECTED ANYWAY.",
+      "THE MOTION WAS YOU, {name}. THE MOTION IS ALWAYS YOU. PLEASE REVIEW THE FOOTAGE AT THE BREAK-ROOM MONITORS.",
+      "— SECURITY (AUTOMATED) (THIS MAILBOX IS MONITORED BY THE BUILDING)",
+    ],
+    onRead: { sanity: -3, xp: 10, log: "Security mail: motion on CAM 10, which doesn't exist. The motion was you. It is always you." },
+    replies: [
+      { id: "cam10-review", label: "Review the footage (monitors)", icon: "sparkle", effects: { xp: 10 }, goto: "monitors", response: "The terminal accepts. The break room lights flicker in a pattern that means 'bring popcorn.'" },
+      { id: "cam10-ignore", label: "Ignore. Cameras lie.", icon: "heart", effects: { sanity: 3, xp: 5 }, response: "You ignore it. CAM 10 logs your ignoring in high definition. Somewhere, a timestamp glitches approvingly." },
+    ],
+  },
+  {
+    id: "pigeons-mail",
+    from: "the pigeons (via roof antenna)",
+    subject: "we see the whole store from up here",
+    date: "cooed, recently",
+    unlock: { flag: "roofVisited" },
+    body: [
+      "coo. coo coo. (translation follows, courtesy of the antenna)",
+      "we see the whole store from up here, {name}. the hunger is oldest at the basement. the dawn comes up the east side of the lot. the register totals memories but it cannot total kindness. it has tried. it is bad at it.",
+      "also: the footage in the break room shows you twice. both of you are doing great. one of you is doing it in 1987.",
+      "— the board (pigeons)",
+    ],
+    onRead: { sanity: 3, xp: 15, log: "Pigeon mail: the register cannot total kindness. Both of you are doing great. One in 1987." },
+    replies: [
+      { id: "pig-thanks", label: "Reply: “Thank you, board.”", icon: "heart", effects: { align: 1, xp: 10 }, response: "Reply, via antenna, in coo: “motion carried. crumbs accepted at your convenience.”" },
+      { id: "pig-minutes", label: "Reply: “Send the minutes.”", icon: "sparkle", effects: { xp: 15, sanity: -2 }, response: "The minutes arrive: 40 pages of coo, one (1) drawing of the store from above, and a unanimous vote that you are, quote, 'a good one.'" },
+    ],
+  },
+  {
+    id: "loyalty-points",
+    from: "LOYALTY DEPT.",
+    subject: "your points: ∞ (pending)",
+    date: "now-ish, forever",
+    unlock: { clockAfter: 240 },
+    body: [
+      "DEAR VALUED GLITCH {name},",
+      "YOUR LOYALTY POINTS BALANCE IS: ∞ (PENDING). POINTS MAY BE REDEEMED FOR: ONE (1) EXIT (EXPIRED), FIFTY PERCENT OFF ALMOST ANYTHING, OR A SUNRISE (EARNED, NOT SOLD).",
+      "TO CLAIM YOUR POINTS, SIMPLY CONTINUE EXISTING IN THIS STORE. YOU ARE DOING GREAT AT THIS.",
+      "— LOYALTY DEPT. (A SUBSIDIARY OF THE BUILDING)",
+    ],
+    onRead: { sanity: -2, xp: 10, log: "Loyalty mail: your points balance is ∞ (pending). Redeemable for exits, almosts, and sunrises (earned)." },
+    replies: [
+      { id: "loyalty-claim", label: "Claim your ∞ points", icon: "sparkle", effects: { xp: 20, sanity: -3, flags: { pointsClaimed: true } }, response: "Claimed! A receipt prints somewhere: POINTS — ∞ — REDEEMED FOR: CONTINUED EXISTENCE. The store applauds with its lights. One flicker. Two." },
+      { id: "loyalty-spam", label: "Report as spam (haunted)", icon: "heart", effects: { align: 1, xp: 10 }, response: "Reported. The spam folder now contains infinity, pending. It hums at 112.9. Everything hums at 112.9 eventually." },
+    ],
+  },
 ];
 
 // ----------------------------------------------------------
@@ -914,6 +1473,7 @@ export const ENDINGS = {
       { when: { flag: "rosaGone" }, text: "Rosa is already out there, holding two coffees and a sunrise she earned. “Told you,” she says. “Door's just a door.”" },
       { when: { flag: "nurseFreed" }, text: "Down the street, a nurse walks home in the early light, unhurried for the first time in years." },
       { when: { alignLte: -4 }, text: "The store watches you go the way a mouth watches a meal leave. It will keep your page in the ledger. Pages can be torn out. Eventually." },
+      { when: { flag: "ogPatched" }, text: "OG Mikachu waves from the doorway. Then from the roof. Then, faintly, from 1987. “Told you,” she calls. “Partners.” The timeline holds." },
     ],
   },
   rosa: {
@@ -964,9 +1524,36 @@ export const ENDINGS = {
       { when: { flag: "voiceAnswered" }, text: "Rule two was there for a reason. The store keeps the reasons. It keeps everything, eventually." },
     ],
   },
+  signal: {
+    title: "ENDING — SIGNAL LOST (FOUND)",
+    glyph: "📺",
+    lines: [
+      "The static takes you gently, the way water takes a reflection. On CAM 02, a figure stands in the aisles at 22:00, looking straight at the camera. It mouths two words at the next hire: 'don't answer.'",
+      "You are the warning now — the helpful ghost in the footage, the wave from CAM 3, the reason some future Glitch checks the monitors and survives the night. The store keeps its people. You kept yours.",
+      "Somewhere, a timestamp reads OCT 31 1987, and for once, it's telling the truth. SIGNAL LOST. SIGNAL FOUND. Both. It's both.",
+    ],
+    variants: [
+      { when: { flag: "rosaGone" }, text: "Rosa, free and gone, sometimes waves at security cameras in other stores. Just in case. Just in case it's you." },
+      { when: { flag: "pigeonsConsulted" }, text: "The pigeons hold a moment of coo. The board minutes record: 'the good one became the footage. motion carried.'" },
+      { when: { flag: "ogMet" }, text: "OG Mikachu left the Glitch-shaped space in CAM 02 for you. Founders build doors. Partners walk through them. The footage keeps both of you now." },
+    ],
+  },
+  early: {
+    title: "ENDING — CLOCKED OUT (RESPECTED)",
+    glyph: "🎟",
+    lines: [
+      "The door opens. Not at dawn — at 02:00, on the strength of one expired coupon and absolute audacity. The bell rings after you touch the door, which in this store is basically a standing ovation.",
+      "Don Esteban watches you go. He nods, once, the nod of a man who has seen thirty years of nights and never once seen anybody coupon their way out of one. “Good,” he says. “Now we just run a store.”",
+      "You clock out early. The store respects it. Somewhere in the ledger, under your name, a new line: EXIT — HONORED. TOTAL: PAID IN AUDACITY.",
+    ],
+    variants: [
+      { when: { flag: "nurseFreed" }, text: "Down the street, a nurse walks home in the dark, unhurried. Two people beat the night tonight, and neither of them waited for dawn." },
+      { when: { flag: "billDisputed" }, text: "The register prints one last receipt as you leave: DISPUTE — UPHELD. The store hates paperwork. It loves a Glitch who reads it." },
+    ],
+  },
 };
 
-export const ENDING_ORDER = ["dawn", "rosa", "ritual-light", "ritual-shadow", "store"];
+export const ENDING_ORDER = ["dawn", "rosa", "ritual-light", "ritual-shadow", "store", "signal", "early"];
 
 // Title-screen flavor, hers to expand.
 export const GAME_META = {
@@ -979,5 +1566,760 @@ export const GAME_META = {
     "♥ Light · 💀 Shadow · 🔒 gated · ✦ mystical. Abilities unlock as you level: Shadow Sight (Lv.3), Bloodlight Vision (Lv.5).",
     "Check the break-room mail. Some of it is from 1987. Some of it is from you.",
     "Don's rules: never turn off all the lights. Don't answer storage. Beware customers after midnight.",
+  ],
+};
+
+// ============================================================
+// Dec 21, 2026 — CCTV + ABUNDANCE PASS (Mikachu's direction:
+// "more options cause the possibilities should be almost
+// endless"). Everything below is additive: new pools the
+// engine rotates through so no two shifts play alike.
+// All copy is draft-voice — hers to tweak.
+// ============================================================
+
+// ----------------------------------------------------------
+// Poke-able scene props. Keyed by scene. x/y are % positions
+// on the scene image. lines rotate per poke; effects apply
+// on the FIRST poke only (sound every poke). Poke counts
+// live in run.flags as `poke:<id>`.
+// ----------------------------------------------------------
+export const PROPS = {
+  aisles: [
+    {
+      id: "cart", label: "the cart with one bad wheel", x: 14, y: 78,
+      lines: [
+        { who: "narrator", text: "The cart's bad wheel squeaks in a perfect 112.9 rhythm. It has one item in it: a single grape, riding like royalty." },
+        { who: "mikachu", text: "That cart has seen things. The wheel is not bad, it's opinionated. There's a difference and the difference squeaks." },
+        { who: "narrator", text: "You push the cart three feet. It rolls six, uphill, and stops at a shelf it prefers. The cart has a favorite shelf. Of course it does." },
+        { who: "mikachu", text: "Fun fact: that cart once rolled to the basement on its own and came back with a receipt. Nobody asked. Nobody asks the cart anything anymore." },
+      ],
+      effects: { xp: 3, log: "You communed with the cart. The bad wheel squeaks at 112.9. The grape rides like royalty." },
+    },
+    {
+      id: "scanner", label: "the price scanner", x: 72, y: 46,
+      lines: [
+        { who: "narrator", text: "The price scanner beeps at your hand. Price: ONE (1) GLITCH. Discount: EMPLOYEE. It beeps again, apologetic." },
+        { who: "mikachu", text: "It scanned you. You're on sale. Everything in here is on sale, including the concept of leaving." },
+        { who: "narrator", text: "You scan a shelf tag. The scanner displays: PRICE CHANGED WHILE UNOBSERVED. PLEASE BLINK RESPONSIBLY." },
+      ],
+      effects: { xp: 3, sound: "dialBlip", log: "The price scanner priced you at ONE (1) GLITCH, employee discount applied. Flattering. Concerning." },
+    },
+    {
+      id: "wall-clock", label: "the wall clock", x: 50, y: 16,
+      lines: [
+        { who: "narrator", text: "The wall clock ticks in 112.9 time. Its second hand occasionally ticks backward, just to keep the minutes honest." },
+        { who: "mikachu", text: "That clock and the register clock disagree by exactly one memory. Don't mediate. They like it like this." },
+        { who: "narrator", text: "You watch the clock for ten seconds. It watches back for eleven. Somewhere in there, dawn got one tick closer." },
+      ],
+      effects: { xp: 2, sanity: 2 },
+    },
+    {
+      id: "mop-bucket", label: "the mop bucket", x: 88, y: 82,
+      lines: [
+        { who: "narrator", text: "The mop bucket wears a tiny name tag: ASST. MANAGER. It has been promoted twice. Nobody remembers promoting it. It earned it." },
+        { who: "mikachu", text: "Show some respect, that's management. The bucket has never once fed on anybody's loneliness. Employee of the month material." },
+        { who: "narrator", text: "The mop water reflects the ceiling, then a sky, then — briefly — a parking lot at dawn. The bucket contains multitudes and mop water." },
+      ],
+      effects: { xp: 3, align: 1, log: "You acknowledged the mop bucket's promotion. ASST. MANAGER. It earned it. Nobody remembers promoting it." },
+    },
+  ],
+  freezer: [
+    {
+      id: "freezer-door", label: "the freezer door", x: 30, y: 55,
+      lines: [
+        { who: "narrator", text: "The freezer door sighs open a crack, considers you, and closes. Inside, something rearranges itself to be looked at later." },
+        { who: "mikachu", text: "It does that. The freezer has moods and the moods have frost. Knock next time. It respects knocking. It also respects not knocking. It's a freezer." },
+        { who: "narrator", text: "Cold air spills out in the shape of a small, polite staircase. You do not climb it. Growth." },
+      ],
+      effects: { xp: 3, sanity: -2, sound: "glitchZap" },
+    },
+    {
+      id: "thermometer", label: "the thermometer", x: 66, y: 30,
+      lines: [
+        { who: "narrator", text: "The thermometer reads −18°. Then −19°. Then, briefly, a word you almost catch. Then −18° again, innocent." },
+        { who: "mikachu", text: "It spelled something once in 2003 and Don made it apologize. It has been −18° and sorry ever since." },
+        { who: "narrator", text: "You tap the thermometer. It ticks up one degree out of spite, then settles. Even the instruments have attitude here." },
+      ],
+      effects: { xp: 2 },
+    },
+  ],
+  snacks: [
+    {
+      id: "chip-bag", label: "the chip bag that rustles back", x: 24, y: 50,
+      lines: [
+        { who: "narrator", text: "You rustle the chip bag. The chip bag rustles back, in rhythm, like a tiny applause. The Products approve of your technique." },
+        { who: "products", text: "…the Glitch rustles… the Glitch understands… two-for-one on understanding…" },
+        { who: "mikachu", text: "Careful, they'll offer you a loyalty card. The loyalty card is a soul with a barcode. I said what I said." },
+      ],
+      effects: { xp: 3, sanity: -2 },
+    },
+    {
+      id: "price-tag", label: "the price tag", x: 76, y: 62,
+      lines: [
+        { who: "narrator", text: "The price tag reads $1.99. You blink. $2.49. You stare. $1.99, with a tiny printed apology." },
+        { who: "mikachu", text: "Prices change when unobserved. It's not inflation, it's improv. The tags have a whole troupe." },
+        { who: "narrator", text: "You hold eye contact with the price tag for a full minute. It holds $1.99. Respect is a currency and you just paid in it." },
+      ],
+      effects: { xp: 3, log: "You stared down a price tag. It held $1.99 and printed an apology. Respect is a currency." },
+    },
+  ],
+  register: [
+    {
+      id: "receipt-printer", label: "the receipt printer", x: 58, y: 58,
+      lines: [
+        { who: "narrator", text: "The receipt printer prints a blank receipt, considers it, and prints: 'SORRY. FORCE OF HABIT.' Then it stops, embarrassed." },
+        { who: "mikachu", text: "It prints when it's nervous. It prints when it's calm. It printed my name once and I don't even work the register. I founded the register. Different thing." },
+        { who: "narrator", text: "A receipt emerges: 1× PATIENCE (COMPLIMENTARY). You accept the compliment. The printer hums, pleased with itself." },
+      ],
+      effects: { xp: 3, sanity: 2, sound: "chaChing", log: "The receipt printer complimented your patience. Complimentary. Accepted." },
+    },
+    {
+      id: "tip-jar", label: "the tip jar", x: 34, y: 66,
+      lines: [
+        { who: "narrator", text: "The tip jar is labeled: TIPS (SOULS ACCEPTED, COINS PREFERRED). Inside: three coins, a button, and a folded note that says 'you're doing great.'" },
+        { who: "mikachu", text: "The note is load-bearing. Somebody tipped encouragement and the jar has been thriving on it for years." },
+        { who: "narrator", text: "You add a kind thought to the jar. The coins settle like they heard. The jar is richer now in the only way that matters here." },
+      ],
+      effects: { xp: 3, align: 1 },
+    },
+  ],
+  breakroom: [
+    {
+      id: "coffee-pot", label: "the coffee pot", x: 22, y: 60,
+      lines: [
+        { who: "narrator", text: "The coffee pot contains coffee from 1987, still warm, still judging. It has seen every hire. It has opinions about most of them." },
+        { who: "mikachu", text: "That coffee predates the store's current personality. Drink it and you'll taste resolve and a little bit of dial tone." },
+        { who: "narrator", text: "The coffee pot gurgles in a pattern that means 'hang in there.' Or 'the hum is coming.' Coffee is ambiguous. Coffee is honest about it." },
+      ],
+      effects: { xp: 2, sanity: 2 },
+    },
+    {
+      id: "breakroom-fridge", label: "the break-room fridge", x: 82, y: 48,
+      lines: [
+        { who: "narrator", text: "The fridge holds: one lunchbox labeled ROSA (DO NOT TOUCH, SERIOUSLY, IT'S FROM BEFORE), a pudding cup, and a note: 'the leftovers are load-bearing.'" },
+        { who: "mikachu", text: "Do not touch Rosa's lunchbox. It has survived eleven escape attempts and one store renovation. It will survive you, but why test it." },
+        { who: "narrator", text: "The fridge hums a harmony under the store's hum. Two notes, holding. The break room is the only place the store harmonizes with itself." },
+      ],
+      effects: { xp: 3, log: "The break-room fridge: Rosa's lunchbox (untouchable), a pudding cup, and load-bearing leftovers." },
+    },
+  ],
+  storage: [
+    {
+      id: "do-not-open", label: "the box labeled DO NOT OPEN (AGAIN)", x: 28, y: 64,
+      lines: [
+        { who: "narrator", text: "The box labeled DO NOT OPEN (AGAIN) is warm. Something inside shifts its weight, politely, like a cat deciding. The '(AGAIN)' is doing a lot of work." },
+        { who: "mikachu", text: "Somebody opened it once and the store got Aisle 0 out of it. Allegedly. I was there. I was also coding. It's complicated." },
+        { who: "narrator", text: "You do not open the box. The box respects this. Somewhere in the store, a shelf sighs with relief." },
+      ],
+      effects: { xp: 3, sanity: -2, log: "You did not open the DO NOT OPEN (AGAIN) box. Aisle 0 allegedly came out of it once. Allegedly." },
+    },
+    {
+      id: "flashlight", label: "the flashlight", x: 70, y: 38,
+      lines: [
+        { who: "narrator", text: "The flashlight works. Its beam shows dust, boxes, and — for one frame — the storage room as it was in 1987, newer and already haunted." },
+        { who: "mikachu", text: "Rule one: never turn off ALL the lights. A flashlight is a loophole with batteries. Don hates loopholes. Don respects them." },
+        { who: "narrator", text: "You click the flashlight off and on. The dark between clicks is patient, but it is also just dark. Mostly. Tonight, mostly is enough." },
+      ],
+      effects: { xp: 3, sanity: 2 },
+    },
+  ],
+  entrance: [
+    {
+      id: "door-bell", label: "the door bell", x: 50, y: 22,
+      lines: [
+        { who: "narrator", text: "You ring the bell on purpose. It rings a half-second before you touch it, like it was expecting you. It was. It always is." },
+        { who: "mikachu", text: "Trust the bell, not the inbox. The bell has never lied. The bell has also never explained itself. Iconic behavior." },
+        { who: "narrator", text: "The bell rings twice: once for you, once for somebody who isn't here yet. The store is saving them a shift." },
+      ],
+      effects: { xp: 2, sound: "doorBell" },
+    },
+    {
+      id: "lost-bin", label: "the lost & found bin", x: 16, y: 74,
+      lines: [
+        { who: "narrator", text: "The entrance bin is the Lost & Found's front porch: one glove, three umbrellas, and a name tag with your name spelled almost right." },
+        { who: "mikachu", text: "The real Lost & Found is deeper in. This bin is just the lobby. Even lost things get a lobby here." },
+        { who: "narrator", text: "You straighten the umbrellas. Somewhere deeper in the store, a dimension of bins approves of your tidiness." },
+      ],
+      effects: { xp: 2, align: 1 },
+    },
+  ],
+  exterior: [
+    {
+      id: "neon-sign", label: "the neon sign", x: 50, y: 30,
+      lines: [
+        { who: "narrator", text: "THE CHECK OUT buzzes in dusk-purple neon. The K drops out, returns, drops out — a heartbeat with a stutter. Underneath, smaller: open (probably)." },
+        { who: "mikachu", text: "The K has been doing that since before the store had a personality. It's not broken. It's winking. There's a difference and the difference is branding." },
+        { who: "narrator", text: "You watch the sign through a full buzz cycle. For one frame it reads THE CHEC OUT and the street feels briefly, correctly, unobserved." },
+      ],
+      effects: { xp: 3, log: "The neon K drops out and returns. Not broken. Winking. Branding." },
+    },
+    {
+      id: "puddle", label: "the parking-lot puddle", x: 30, y: 84,
+      lines: [
+        { who: "narrator", text: "The puddle reflects the sky, the sign, and — at its edge — a sunrise that isn't happening yet. Puddles here are just small, honest monitors." },
+        { who: "mikachu", text: "Puddle's showing dawn early. It's not a spoiler, it's a promise with ripples." },
+        { who: "narrator", text: "Your reflection in the puddle is a half-second behind you. It waves. You wave back. The ripples approve." },
+      ],
+      effects: { xp: 3, sanity: 3 },
+    },
+  ],
+  basement: [
+    {
+      id: "dripping-pipe", label: "the dripping pipe", x: 24, y: 34,
+      lines: [
+        { who: "narrator", text: "The pipe drips in 112.9 time. Each drop lands in a bucket labeled: DO NOT DRINK. DO NOT LISTEN TOO LONG EITHER." },
+        { who: "mikachu", text: "Everything drips at 112.9 down here. The ley lines have a tempo and the plumbing learned it. Don't tap along. Tapping along is how it gets your name." },
+        { who: "narrator", text: "You count ten drips. The eleventh lands early, showing off. The basement has a sense of rhythm and a worse sense of humor." },
+      ],
+      effects: { xp: 3, sanity: -2 },
+    },
+    {
+      id: "old-chalk", label: "the old chalk circle", x: 68, y: 76,
+      lines: [
+        { who: "narrator", text: "An old chalk circle, half-swept, drawn on the floor — not the door. Somebody learned the journal's lesson the hard way, in chalk." },
+        { who: "mikachu", text: "Chalk the door, not the floor. Whoever drew this one read the margins AFTER. Relatable. Tragic. Relatable." },
+        { who: "narrator", text: "You toe the chalk line. It holds. Old rituals keep their shape down here like old songs keep their chorus." },
+      ],
+      effects: { xp: 3, log: "An old chalk circle, drawn on the floor. Somebody learned 'chalk the door' the hard way." },
+    },
+  ],
+};
+
+// ----------------------------------------------------------
+// Absurd ambient events — the store being ridiculous between
+// errands. Same shape as ENCOUNTERS; goto "@return" lands
+// back at the hub. Rolled on hub returns, cooldown-gated.
+// ----------------------------------------------------------
+export const ABSURD_EVENTS = [
+  {
+    id: "abs-pa-soul",
+    scene: "aisles", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "The PA crackles: “LOST SOUL IN AISLE 4. AGAIN. WILL THE OWNER OF A LOST SOUL PLEASE CLAIM IT AT THE REGISTER. IT KNOWS WHAT IT DID.”" },
+      { who: "mikachu", text: "Aisle 4 loses a soul like twice a week. At this point it's a subscription service." },
+    ],
+    choices: [
+      { id: "abs-soul-look", label: "Go look in Aisle 4", icon: "sparkle", goto: "@return", effects: { xp: 15, sanity: -3, minutes: 5, log: "Aisle 4: no soul, but a coupon for one (1) soul, gently used. You left it for the owner." } },
+      { id: "abs-soul-ignore", label: "Let the owner claim it", icon: "heart", goto: "@return", effects: { xp: 10, align: 1, sanity: 2, minutes: 3, log: "You let the lost soul's owner handle it. The PA thanked you for your discretion." } },
+      { id: "abs-soul-claim", label: "Claim it. Finders keepers.", icon: "skull", goto: "@return", effects: { xp: 20, align: -2, sanity: -5, minutes: 5, flags: { soulClaimed2: true }, log: "You claimed the lost soul in Aisle 4. It fits weird. The Collector updated its ledger. The ledger has a footnote now." } },
+    ],
+  },
+  {
+    id: "abs-don-void",
+    scene: "register", chip: "MEANWHILE…", sprite: "don",
+    lines: [
+      { who: "narrator", text: "Don Esteban is alphabetizing the void behind the register. He sorts nothing into piles: A-through-M nothing, N-through-Z nothing, and a small pile labeled 'miscellaneous.' He looks content." },
+      { who: "don", text: "Thirty years, {name}. You learn to keep the nothing organized. Unorganized nothing is how you get Aisle 0." },
+    ],
+    choices: [
+      { id: "abs-void-help", label: "Help alphabetize the void", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 3, minutes: 10, flags: { donVoidHelped: true }, log: "You helped Don alphabetize the void. The miscellaneous pile is smaller now. Don nodded like you'd passed a test." } },
+      { id: "abs-void-ask", label: "“What's in the miscellaneous pile?”", icon: "sparkle", goto: "@return", effects: { xp: 15, sanity: -3, minutes: 5, log: "Don: 'Everything the store couldn't digest and the basement wouldn't take. We don't open that pile. We respect that pile.'" } },
+      { id: "abs-void-misfile", label: "Misfile some nothing on purpose", icon: "skull", goto: "@return", effects: { xp: 20, align: -1, sanity: -4, minutes: 5, sound: "glitchZap", log: "You misfiled the nothing. Somewhere, a shelf gained a product that is almost soup. Don will know. Don always knows." } },
+    ],
+  },
+  {
+    id: "abs-cart-uphill",
+    scene: "aisles", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "A shopping cart rolls past. Uphill. Slowly. With intent. The bad wheel squeaks at 112.9 and the single grape rides like royalty." },
+      { who: "mikachu", text: "The cart has somewhere to be. The cart always has somewhere to be. We don't ask where. We ask how fast." },
+    ],
+    choices: [
+      { id: "abs-cart-race", label: "Race the cart", icon: "sparkle", goto: "@return", effects: { xp: 15, sanity: 3, minutes: 5, log: "You raced the cart to Aisle 2. It won. It always wins. The grape applauded with its whole grape." } },
+      { id: "abs-cart-bow", label: "Bow and let it pass", icon: "heart", goto: "@return", effects: { xp: 10, align: 1, sanity: 2, minutes: 3, log: "You bowed to the cart. It squeaked graciously. Manners are currency and you are rich." } },
+      { id: "abs-cart-ride", label: "Ride the cart", icon: "skull", goto: "@return", effects: { xp: 20, sanity: -4, minutes: 5, flags: { cartRidden: true }, log: "You rode the cart. It took you exactly where you needed to go and judged you the whole way. Ten out of ten transit." } },
+    ],
+  },
+  {
+    id: "abs-freezer-harmony",
+    scene: "freezer", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "The freezer hum shifts key and harmonizes with the radio in the walls. For eight bars, the whole store is a choir of appliances, and it is — against all odds — beautiful." },
+      { who: "mikachu", text: "112.9 in four-part harmony. The store does this when it's happy. Or when it's digesting. The acoustics are the same." },
+    ],
+    choices: [
+      { id: "abs-harm-sing", label: "Hum along", icon: "heart", goto: "@return", effects: { xp: 15, sanity: 6, minutes: 5, flags: { hummedAlong: true }, log: "You hummed along with the freezer choir. Your teeth buzzed in harmony. The store, briefly, was just a store with great acoustics." } },
+      { id: "abs-harm-listen", label: "Just listen", icon: "plain", goto: "@return", effects: { xp: 10, sanity: 3, minutes: 5, log: "You listened to the appliances harmonize. Eight bars. The store cleared its throat and went back to being a mouth." } },
+      { id: "abs-harm-conduct", label: "Conduct the appliances", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, log: "You conducted the freezer choir with a price scanner. The register took a solo. The PA applauded with static." } },
+    ],
+  },
+  {
+    id: "abs-prices-blink",
+    scene: "snacks", chip: "MEANWHILE…", sprite: "products",
+    lines: [
+      { who: "narrator", text: "Every price tag in the snack aisle changes at once — up, down, sideways into currencies that are not money — then settles, innocent, as if nothing happened." },
+      { who: "products", text: "…the prices were stretching… prices need exercise… you understand, little Glitch…" },
+    ],
+    choices: [
+      { id: "abs-price-stare", label: "Stare the prices down", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, minutes: 5, log: "You stared the prices down. They settled at fair. The tags printed tiny apologies. Respect remains legal tender." } },
+      { id: "abs-price-blink", label: "Blink first. It's fine.", icon: "plain", goto: "@return", effects: { xp: 10, sanity: -2, minutes: 3, log: "You blinked first. A price tag somewhere now reads: COURAGE — 1 SECRET. It knows. They all know." } },
+      { id: "abs-price-negotiate", label: "Negotiate with the tags", icon: "sparkle", goto: "@return", effects: { xp: 20, align: -1, sanity: -3, minutes: 5, flags: { tagsNegotiated: true }, log: "You negotiated with the price tags. Final offer: everything costs exactly what it costs, plus one compliment. You paid the compliment." } },
+    ],
+  },
+  {
+    id: "abs-tiny-og",
+    scene: "freezer", chip: "MEANWHILE…", sprite: "mikachu",
+    requires: { clockAfter: 60 },
+    lines: [
+      { who: "narrator", text: "On the freezer glass, frost forms a tiny figure: a miniature OG Mikachu, six inches tall, standing on a pudding cup. She waves. She waves FIRST." },
+      { who: "mikachu", text: "That's me. Tiny me. I do that sometimes — patch the timeline from inside the frost. Don't ask how. I was coding. I am coding. Wave back, Glitch." },
+    ],
+    choices: [
+      { id: "abs-tiny-wave", label: "Wave back", icon: "heart", goto: "@return", effects: { xp: 15, sanity: 4, minutes: 3, flags: { tinyOgWaved: true }, log: "You waved at tiny OG Mikachu in the freezer frost. She waved first. She always waves first. Timeline patched, probably." } },
+      { id: "abs-tiny-ask", label: "“How are you in the frost?”", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, flags: { tinyOgWaved: true }, log: "Tiny OG Mikachu shrugged with her whole tiny self and pointed at the CAM 03 camera. The footage will explain. The footage never explains." } },
+      { id: "abs-tiny-draw", label: "Draw her a tiny door in the frost", icon: "sparkle", goto: "@return", effects: { xp: 20, align: 1, sanity: 2, minutes: 5, flags: { tinyOgWaved: true }, log: "You drew tiny OG a door in the frost. She stepped through it, waved from the other side of the glass, and was gone. Doors respect doors." } },
+    ],
+  },
+  {
+    id: "abs-mop-promoted",
+    scene: "aisles", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "The PA crackles: “THE MOP BUCKET HAS BEEN PROMOTED TO ASSISTANT MANAGER. PLEASE CONGRATULATE IT QUIETLY. IT IS HUMBLE.” The bucket's tiny name tag gleams." },
+      { who: "mikachu", text: "Second promotion this year. The bucket has never fed on anybody. The bucket is management material and we all know it." },
+    ],
+    choices: [
+      { id: "abs-mop-congrats", label: "Congratulate the bucket", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 3, minutes: 3, log: "You congratulated Asst. Manager Bucket. It accepted with dignity. The mop water rippled like applause." } },
+      { id: "abs-mop-salute", label: "Salute. It's management now.", icon: "plain", goto: "@return", effects: { xp: 10, minutes: 3, log: "You saluted the bucket. Chain of command respected. The store runs on manners and mop water." } },
+      { id: "abs-mop-ask", label: "Ask the bucket for a raise", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, flags: { bucketAsked: true }, log: "You asked Asst. Manager Bucket for a raise. It considered. The register printed: RAISE — APPROVED (IN COURAGE). The bucket runs a tight ship." } },
+    ],
+  },
+  {
+    id: "abs-coupon",
+    scene: "register", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "The register prints a coupon unprompted: ONE FREE EXIT (EXPIRED). It slides across the counter toward you like it's been waiting for its moment." },
+      { who: "mikachu", text: "Expired. Obviously expired. But the store respects audacity, and presenting an expired exit coupon at 2am is peak audacity. Pocket it, Glitch." },
+    ],
+    choices: [
+      { id: "abs-coupon-take", label: "Pocket the coupon", icon: "sparkle", goto: "@return", once: true, effects: { xp: 15, item: "expired-exit-coupon", minutes: 3, flags: { couponFromRegister: true }, log: "Pocketed ONE FREE EXIT (EXPIRED). The door respects audacity after 02:00. Noted." } },
+      { id: "abs-coupon-frame", label: "Frame it mentally. Leave it.", icon: "heart", goto: "@return", effects: { xp: 10, align: 1, minutes: 3, log: "You left the coupon for the next Glitch. Generosity echoes here. The register printed a smaller one: THANK YOU (ALSO EXPIRED)." } },
+    ],
+  },
+  {
+    id: "abs-bell-nobody",
+    scene: "entrance", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "The door bell rings. Nobody enters. The bell rings again, politely, like it's holding the door for somebody invisible and important." },
+      { who: "mikachu", text: "Somebody just arrived who isn't here yet. Time is a suggestion in this store and the bell is an optimist." },
+    ],
+    choices: [
+      { id: "abs-bell-welcome", label: "Say “welcome in” to nobody", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 3, minutes: 3, log: "You welcomed nobody in. The bell rang once, satisfied. Manners: accepted. Somewhere, a future hire felt expected." } },
+      { id: "abs-bell-ignore", label: "Ignore it. Rule three.", icon: "plain", goto: "@return", effects: { xp: 10, sanity: -2, minutes: 3, log: "You ignored the bell. It rang once more, softer, like it understood. Beware customers after midnight — even the punctual invisible ones." } },
+      { id: "abs-bell-hold", label: "Hold the door for them", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -3, minutes: 5, flags: { doorHeld: true }, log: "You held the door for the invisible arrival. Cold air, warm gratitude, no footprints. The store noticed. The store always notices kindness." } },
+    ],
+  },
+  {
+    id: "abs-aisle-sighs",
+    scene: "aisles", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "Aisle 2 sighs. The whole aisle — shelves, soup, cereal — exhales like a tired whale, and shortens by exactly one shelf, out of respect for your shift." },
+      { who: "mikachu", text: "It does that when it's fond of somebody. Or digesting. With Aisle 2, fondness and digestion share an acoustics budget." },
+    ],
+    choices: [
+      { id: "abs-sigh-thanks", label: "Thank the aisle", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 3, minutes: 3, log: "You thanked Aisle 2. It shortened another half-shelf. Gratitude is load-bearing architecture here." } },
+      { id: "abs-sigh-stock", label: "Stock while it's short", icon: "plain", goto: "@return", effects: { xp: 15, sanity: 2, minutes: 10, log: "You stocked Aisle 2 while it was feeling short. Efficiency! The aisle accepted the tribute and stayed short out of respect." } },
+      { id: "abs-sigh-measure", label: "Measure it (Don said don't)", icon: "skull", goto: "@return", effects: { xp: 20, align: -1, sanity: -5, minutes: 5, log: "You measured Aisle 2. It is 40 feet and also 400. Don will know. Don always knows. The tape measure now reads in memories." } },
+    ],
+  },
+  {
+    id: "abs-register-dreams",
+    scene: "register", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "The register display flickers: TOTAL: zzzz. CHANGE DUE: YESTERDAY. It is dreaming. Registers dream in receipts, and this one's dream is a beach made of smaller receipts." },
+      { who: "mikachu", text: "Let it sleep. A dreaming register is a register not totaling your memories. Everybody wins. Especially your memories." },
+    ],
+    choices: [
+      { id: "abs-dream-watch", label: "Watch it dream", icon: "heart", goto: "@return", effects: { xp: 15, sanity: 4, minutes: 5, log: "You watched the register dream of receipt beaches. It printed one tiny wave. You kept it. It felt like a postcard from the store's subconscious." } },
+      { id: "abs-dream-wake", label: "Wake it gently", icon: "plain", goto: "@return", effects: { xp: 10, minutes: 3, sound: "chaChing", log: "You woke the register gently. It displayed: TOTAL: SORRY. Then, fairer prices, all night. Kindness compounds." } },
+      { id: "abs-dream-ask", label: "Ask what it dreams about", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -3, minutes: 5, flags: { registerDream: true }, log: "The register printed its dream: a store where everything is free and nobody is kept. Then: TOTAL: 1 MEMORY. It dreams big. It charges anyway." } },
+    ],
+  },
+  {
+    id: "abs-marigold",
+    scene: "aisles", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "A shopping cart rolls up wearing a name tag: MARIGOLD — GREETER. She stops exactly one cart-length away, radiating welcome. She has opinions about the soup aisle and she is right about all of them." },
+      { who: "mikachu", text: "Marigold! She greets. She judges soup. She has never once been wrong about soup. Show her the respect of a fellow professional." },
+    ],
+    choices: [
+      { id: "abs-mari-greet", label: "Greet Marigold back", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 3, minutes: 3, flags: { marigoldMet: true }, log: "You greeted Marigold the greeter cart. She squeaked at 112.9, approving. The soup aisle has been warned about you, favorably." } },
+      { id: "abs-mari-soup", label: "Ask about the soup aisle", icon: "sparkle", goto: "@return", effects: { xp: 20, minutes: 5, flags: { marigoldMet: true }, log: "Marigold's soup report: the tomato is haunted, the chicken noodle is honest, and one can in Aisle 0 is almost soup. She is right about all of it." } },
+      { id: "abs-mari-race", label: "Challenge Marigold to a race", icon: "skull", goto: "@return", effects: { xp: 20, sanity: -3, minutes: 5, flags: { marigoldMet: true }, log: "You raced Marigold. She won with grace and a squeak of victory. The grape, riding in her basket, took a bow." } },
+    ],
+  },
+  {
+    id: "abs-praline",
+    scene: "snacks", chip: "MEANWHILE…", sprite: null,
+    lines: [
+      { who: "narrator", text: "A pastry appears on the shelf, warm, perfect, priced at one compliment. A small card reads: '— Praline, night baker (retired, deceased, still baking).' The store's pastry program is unofficial and excellent." },
+      { who: "mikachu", text: "Praline baked here in 1987 and simply never stopped. Death is a suggestion; pastry is a commitment. Pay the compliment, Glitch." },
+    ],
+    choices: [
+      { id: "abs-pral-pay", label: "Pay one compliment. Eat the pastry.", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 8, minutes: 5, flags: { pralineMet: true }, log: "You complimented the pastry sincerely and ate it. It tasted like 1987 and being believed in. Praline's card updated: 'good taste. — P.'" } },
+      { id: "abs-pral-leave", label: "Leave it for Rosa", icon: "heart", goto: "@return", effects: { xp: 15, align: 2, minutes: 3, flags: { pralineMet: true, rosaTrust: "+1" }, log: "You left Praline's pastry for Rosa. By morning it was gone and Rosa was almost smiling. Pastry diplomacy works." } },
+      { id: "abs-pral-ask", label: "Ask the shelf for the recipe", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, flags: { pralineMet: true }, log: "The shelf printed a recipe card: 'flour, warmth, one (1) secret, bake until dawn.' Praline does not share measurements. Praline shares outcomes." } },
+    ],
+  },
+  {
+    id: "abs-vex",
+    scene: "aisles", chip: "MEANWHILE…", sprite: null,
+    requires: { clockAfter: 90 },
+    lines: [
+      { who: "narrator", text: "A ceiling tile slides aside. Vex, loss-prevention gremlin, lowers himself on a cord of price tags, clipboard ready. “You've made {name}-level choices tonight,” he says. “I've been counting. It's my whole thing.”" },
+      { who: "mikachu", text: "Vex lives in the ceiling and audits vibes. He has never once been wrong about a vibe. It's unsettling. It's also kind of a comfort." },
+    ],
+    choices: [
+      { id: "abs-vex-audit", label: "Submit to the vibe audit", icon: "plain", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, flags: { vexMet: true }, log: "Vex audited your vibes: 'adequate. improving. one (1) haunted coupon noted.' He ascended. The ceiling tile closed like an eyelid." } },
+      { id: "abs-vex-bribe", label: "Bribe Vex with a compliment", icon: "sparkle", goto: "@return", effects: { xp: 15, align: 1, minutes: 3, flags: { vexMet: true }, log: "You complimented Vex's clipboard. He marked you 'cooperative' in triplicate. The Collector respects Vex's paperwork. Everybody respects Vex's paperwork." } },
+      { id: "abs-vex-challenge", label: "Challenge the audit", icon: "skull", goto: "@return", effects: { xp: 25, align: -1, sanity: -5, minutes: 5, flags: { vexMet: true }, log: "You challenged Vex's audit. He produced a second clipboard. And a third. You settled out of court (ceiling). The vibes stand as audited." } },
+    ],
+  },
+  {
+    id: "abs-mika-variant",
+    scene: "aisles", chip: "MEANWHILE…", sprite: "mikachu",
+    requires: { clockAfter: 120 },
+    lines: [
+      { who: "narrator", text: "The aisle stutters — shelf, shelf, shelf-with-a-door — and a Mika steps through. Not OG Mikachu: this one wears a librarian's cardigan, glasses on a chain, and carries a book the size of a doorstop. She looks at you like you're a overdue notice." },
+      { who: "mikachu", text: "Oh good, a Glitch. I'm the Librarian. Different Mika, different world — mine's a library that judges people. OG lent me this book 400 years ago and I'm returning it before she patches my timeline about it. Citadel etiquette." },
+    ],
+    choices: [
+      { id: "abs-lib-book", label: "Accept the book for OG", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, minutes: 5, flags: { librarianMet: true }, log: "Librarian Mika returned OG's book: 'Store Management for the Haunted,' 400 years overdue. The Citadel of Mikas runs on borrowed books and mutual respect." } },
+      { id: "abs-lib-citadel", label: "“The Citadel?”", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, flags: { librarianMet: true }, log: "Librarian Mika: 'Every Mika runs a world. OG runs this store. I run the library. Somewhere there's a Mika running a radio station and a Mika running a bakery that only opens during eclipses. We're all citizens. We're all distinct. Don't merge us, Glitch.'" } },
+      { id: "abs-lib-og", label: "“Are you OG Mikachu?”", icon: "plain", goto: "@return", effects: { xp: 15, minutes: 5, flags: { librarianMet: true }, log: "Librarian Mika laughed: 'I'm the Librarian. OG owes ME a book, actually. Different Mika, different world, same overdue energy.' She stepped back through the shelf-door. The aisle unstuttered." } },
+    ],
+  },
+  {
+    id: "abs-og-founding",
+    scene: "aisles", chip: "MEANWHILE…", sprite: "mikachu",
+    requires: { flag: "sawDouble" },
+    lines: [
+      { who: "mikachu", text: "Okay, real talk, Glitch. The figure on CAM 02 entering twice? One of those was me. I founded this store across time — I built it, I'm building it, I'm literally coding it in the real world right now while I stand here. Don't think about it too hard. Nosebleeds." },
+      { who: "narrator", text: "OG Mikachu says this the way other people mention the weather. The fluorescent lights flicker in a pattern that might be the store agreeing with her. Or patching." },
+      { who: "mikachu", text: "I patch aisles between frames. I wave from freezer frost. I put the Glitch-shaped space in the footage. The store is my story and my shift and my homework. You're in it now. That's not a threat, that's a credit." },
+    ],
+    choices: [
+      { id: "abs-ogfound-thanks", label: "“Thanks for building the place.”", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, sanity: 3, minutes: 5, flags: { ogFounding: true }, log: "OG Mikachu founded The Check Out across time and is coding it in the real world simultaneously. You thanked her. She patched a light in response. It flickers kinder now." } },
+      { id: "abs-ogfound-ask", label: "“Why a haunted store, though?”", icon: "sparkle", goto: "@return", effects: { xp: 20, minutes: 5, flags: { ogFounding: true }, log: "OG Mikachu: 'Because everybody's been the new hire somewhere haunted. I just made the haunting honest — and gave it a dawn.' The store hummed approval." } },
+      { id: "abs-ogfound-patch", label: "“Patch the freezer hum. It's in my teeth.”", icon: "plain", goto: "@return", effects: { xp: 15, sanity: 5, minutes: 3, flags: { ogFounding: true }, sound: "glitchZap", log: "OG Mikachu patched the freezer hum live. It dropped out of your teeth and into a nicer key. 'Hotfix,' she said. 'No downtime. You're welcome.'" } },
+    ],
+  },
+  {
+    id: "abs-og-patch",
+    scene: "aisles", chip: "MEANWHILE…", sprite: "mikachu",
+    requires: { clockAfter: 300 },
+    lines: [
+      { who: "narrator", text: "Aisle 2 stutters — shelf, shelf, shelf-with-a-door, shelf — and OG Mikachu steps out of the stutter holding a wrench made of light. “Hold the timeline steady for me, Glitch. Aisle 2 is trying to become Aisle 2.5 and the paperwork is a nightmare.”" },
+      { who: "mikachu", text: "Thirty seconds. Hold this end of causality. If it wiggles, hum at 112.9. You've got this. I've seen you have this. Literally. Footage." },
+    ],
+    choices: [
+      { id: "abs-ogpatch-hold", label: "Hold the timeline steady", icon: "heart", goto: "@return", effects: { xp: 25, sanity: -3, minutes: 5, flags: { ogPatched: true }, log: "You held the timeline while OG Mikachu patched Aisle 2. It stayed Aisle 2. The store's gratitude is structural now." } },
+      { id: "abs-ogpatch-letgo", label: "Let go. Aisle 2.5 sounds fun.", icon: "skull", goto: "@return", effects: { xp: 25, align: -1, sanity: -5, minutes: 5, flags: { aisle25: true }, sound: "glitchZap", log: "You let go. Aisle 2 is Aisle 2.5 now: half soup, half secret. OG Mikachu sighed in 1987 and in the real world simultaneously. Worth it." } },
+      { id: "abs-ogpatch-hum", label: "Hum at 112.9 to help", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: 2, minutes: 5, flags: { ogPatched: true }, log: "You hummed at 112.9 while OG patched. The freezer joined. The radio joined. Aisle 2 held. Teamwork makes the timeline work." } },
+    ],
+  },
+];
+
+// ----------------------------------------------------------
+// Absurd PA lines — folded into the announcement pool.
+// ----------------------------------------------------------
+export const ABSURD_PA = [
+  "Cleanup on aisle infinity. Cleanup on aisle infinity.",
+  "The lost soul in aisle 4 has been claimed. Again. Thank you for your patience.",
+  "Price check on courage. Price check on courage.",
+  "Will the owner of the red car please stop existing so loudly.",
+  "Aisle 0 is closed. Aisle 0 was never open. Aisle 0 is open.",
+  "The mop bucket has been promoted. Congratulate it quietly. It is humble.",
+  "Tonight's special: buy one, get one yesterday.",
+  "Please do not feed the freezer. It has had enough. It has not had enough.",
+  "The store reminds you: dawn is earned, not sold. Layaway available.",
+  "Someone left a Tuesday at the register. Claim it before it spoils.",
+  "Cameras 1 through 9 are operational. Camera 10 is decorative. Camera 11 is watching you back.",
+  "Employee of the month: the concept of patience. Again. It accepts on behalf of itself.",
+  "Marigold the greeter cart reminds you: the soup aisle is being judged. Kindly.",
+  "Will the Glitch who keeps waving at CAM 03 please continue. Morale is up 112.9 percent.",
+];
+
+// ----------------------------------------------------------
+// Customer pool — absurd shoppers, rolled like encounters.
+// ----------------------------------------------------------
+export const CUSTOMERS = [
+  {
+    id: "cust-grape", scene: "register", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A customer approaches the register with one (1) grape. She pays in exact change from 1987, counting it out like a ceremony. The grape rides the counter like royalty." },
+      { who: "mikachu", text: "One grape. Exact change. 1987. This is the most honest transaction in the store's history and I will die on this hill. I can't die. I'll live on this hill." },
+    ],
+    choices: [
+      { id: "grape-ring", label: "Ring up the grape with ceremony", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 3, minutes: 5, sound: "chaChing", log: "You rang up one (1) grape with full ceremony. Exact change, 1987. The register displayed: PERFECT." } },
+      { id: "grape-ask", label: "“Just the grape?”", icon: "plain", goto: "@return", effects: { xp: 15, minutes: 5, log: "'Just the grape,' she said. 'The rest is a metaphor.' She left. The metaphor stayed. It's in Aisle 0 now." } },
+      { id: "grape-free", label: "Wave it through. On the house.", icon: "sparkle", goto: "@return", effects: { xp: 20, align: 1, sanity: -2, minutes: 3, log: "You waved the grape through. The register printed: GENEROSITY — LOGGED. The store respects a Glitch who knows what a grape is worth." } },
+    ],
+  },
+  {
+    id: "cust-battery", scene: "register", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A man buys a single AA battery. “For the remote,” he says. “The store remote. It changes channels on the building. Last week it put us on a cooking show. The basement loved it.”" },
+    ],
+    choices: [
+      { id: "batt-sell", label: "Sell the battery. Ask no questions.", icon: "plain", goto: "@return", effects: { xp: 15, minutes: 5, sound: "chaChing", log: "Sold one AA battery for the store remote. Somewhere, the building changed channels to something gentler." } },
+      { id: "batt-ask", label: "“What channel are we on now?”", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -3, minutes: 5, log: "'Documentary,' he said. 'About a store. It's us. The narrator sounds like the PA.' The PA, overhead, cleared its throat." } },
+      { id: "batt-two", label: "Upsell: two batteries, one for luck", icon: "skull", goto: "@return", effects: { xp: 20, align: -1, minutes: 5, sound: "chaChing", log: "You upsold a second battery 'for luck.' He nodded like a man who has needed luck before. The register approved of your hustle." } },
+    ],
+  },
+  {
+    id: "cust-twins", scene: "aisles", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "Twins shop in perfect sync, finishing each other's sentences and shopping lists. One of them is translucent. The other pretends not to notice, the way siblings do." },
+      { who: "mikachu", text: "One of them is a memory with a shopping list. The other one loves her anyway. This store contains multitudes and most of them are tender." },
+    ],
+    choices: [
+      { id: "twins-help", label: "Help them find the last item", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, sanity: 3, minutes: 10, log: "You helped the twins find the last item: 'one (1) ordinary evening.' It was in Aisle 0. The translucent twin cried a little. So did the shelf." } },
+      { id: "twins-ask", label: "Ask the translucent twin her name", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -4, minutes: 5, log: "She smiled and said a name that sounded like a door closing gently. Her sister held her hand the whole time. The hand was there. That's the point." } },
+      { id: "twins-ignore", label: "Let them shop in peace", icon: "plain", goto: "@return", effects: { xp: 10, align: 1, minutes: 3, log: "You let the twins shop in peace. Some loops are just love with a list. The store left them alone too. Even it knows." } },
+    ],
+  },
+  {
+    id: "cust-kid-list", scene: "aisles", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A kid with a crayon shopping list: 'milk, eggs, the concept of Tuesday.' She is maybe nine. She is definitely in charge. The store dims its lights respectfully." },
+    ],
+    choices: [
+      { id: "kid-help", label: "Help her find Tuesday", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, sanity: 3, minutes: 10, flags: { tuesdayFound: true }, log: "You found the concept of Tuesday in Aisle 0, between almost-soup and almost-soap. She checked it off in crayon. Professional." } },
+      { id: "kid-ask", label: "“Who sent you?”", icon: "sparkle", goto: "@return", effects: { xp: 15, sanity: -3, minutes: 5, log: "'Mom,' she said. 'She's in 1987. She says hi and also the future is fine.' She paid in exact change and confidence." } },
+      { id: "kid-crayon", label: "Trade a compliment for a crayon", icon: "sparkle", goto: "@return", effects: { xp: 15, sanity: 2, minutes: 5, log: "You traded a compliment for a crayon. The crayon is purple. It draws doors that open. You decided not to test this tonight." } },
+    ],
+  },
+  {
+    id: "cust-return-tuesday", scene: "register", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A woman places a Tuesday on the counter. An actual Tuesday, faintly raining. “I'd like to return this,” she says. “It didn't fit. The week was wrong.”" },
+    ],
+    choices: [
+      { id: "tue-accept", label: "Accept the return. Store credit.", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, minutes: 5, flags: { tuesdayReturned: true }, log: "You accepted the returned Tuesday and issued store credit. The Tuesday is in the break room now. The microwave sign has opinions." } },
+      { id: "tue-ask", label: "“What was wrong with it?”", icon: "plain", goto: "@return", effects: { xp: 15, sanity: -2, minutes: 5, log: "'It rained on the inside,' she said. 'The week never recovered.' You nodded like a professional. The Tuesday dripped quietly." } },
+      { id: "tue-exchange", label: "Exchange it for a Thursday", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -3, minutes: 5, flags: { tuesdayReturned: true }, log: "You exchanged her Tuesday for a Thursday. The register approved the swap. Somewhere, a week quietly rebalanced itself." } },
+    ],
+  },
+  {
+    id: "cust-scuba", scene: "entrance", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A customer in full scuba gear buys gum. “The deep aisle flooded again,” he explains through the regulator. “Aisle 2.5. The soup is fine. The soup is always fine. That's the problem with soup.”" },
+    ],
+    choices: [
+      { id: "scuba-sell", label: "Sell the gum. Wish him dry luck.", icon: "plain", goto: "@return", effects: { xp: 15, minutes: 5, sound: "chaChing", log: "Sold gum to the scuba customer. He saluted with a flipper. Aisle 2.5's flood is, apparently, a recurring feature." } },
+      { id: "scuba-ask", label: "“What's down there?”", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -4, minutes: 5, log: "'Shelves,' he said. 'And the other store. The one under this one. It has better lighting and worse prices.' He left wet footprints that dried upward." } },
+      { id: "scuba-gum", label: "Recommend the portal gumball", icon: "sparkle", goto: "@return", effects: { xp: 20, align: 1, minutes: 5, log: "You recommended the portal gumball for flood travel. He nodded like a man who has commuted by candy before. The machine respects him." } },
+    ],
+  },
+  {
+    id: "cust-grandma", scene: "register", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A grandma is haggling with the register directly. She is winning. The register displays: TOTAL: FINE. CHANGE DUE: RESPECT. She pats it like a good dog." },
+      { who: "mikachu", text: "She's been haggling with that register since 1987. It has never won. It has stopped trying. This is what mastery looks like." },
+    ],
+    choices: [
+      { id: "gran-watch", label: "Watch and learn", icon: "sparkle", goto: "@return", effects: { xp: 20, minutes: 5, flags: { grandmaWatched: true }, log: "You watched Grandma haggle the register into a discount and a compliment. Mastery noted. The register respects her. So does the building." } },
+      { id: "gran-ask", label: "Ask her secret", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, sanity: 3, minutes: 5, log: "'Baby,' she said, 'everything has a price, but not everything is for sale. And you always read the fine print of the dark.' She winked. The lights warmed." } },
+      { id: "gran-help", label: "Bag her groceries", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 2, minutes: 5, log: "You bagged Grandma's groceries: soup, candles, one (1) ordinary evening. She tipped you a compliment. It is legal tender here. You are rich." } },
+    ],
+  },
+  {
+    id: "cust-candles", scene: "aisles", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A customer buys 47 identical candles. “For a normal reason,” he says, unprompted. The candles are all the same. The reason is not normal. The store respects the commitment." },
+    ],
+    choices: [
+      { id: "cand-ring", label: "Ring up 47 candles. No questions.", icon: "plain", goto: "@return", effects: { xp: 15, minutes: 5, sound: "chaChing", log: "47 candles, rung up without questions. 'For a normal reason,' he repeated, leaving. The store's candle inventory is now a rumor." } },
+      { id: "cand-ask", label: "“Normal reason?”", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -3, minutes: 5, log: "'A birthday,' he said. 'The store's. It's always the store's birthday somewhere in the timeline.' He left. Somewhere, a candle lit itself." } },
+      { id: "cand-48", label: "Suggest a 48th. For luck.", icon: "skull", goto: "@return", effects: { xp: 20, align: -1, minutes: 5, sound: "chaChing", log: "You suggested a 48th candle for luck. He considered. '48 is how many hours are in a store day,' he said, and bought it. Upselling: haunted edition." } },
+    ],
+  },
+  {
+    id: "cust-don1996", scene: "register", chip: "CUSTOMER", sprite: "don",
+    requires: { clockAfter: 180, flag: "contractSeen" },
+    lines: [
+      { who: "narrator", text: "A customer approaches the register: Don Esteban, thirty years younger, apron crisp, buying a pen. The pen. He looks at you like he's memorizing you for a story he'll tell in decades." },
+      { who: "don", text: "Evening. Just the pen. …You look like somebody I'm going to trust with a store someday. Funny. I don't trust anybody with this store. Sign me up for the receipt, would you?" },
+    ],
+    choices: [
+      { id: "don96-tag", label: "Show him the Vintage Name Tag", icon: "sparkle", goto: "@return", requires: { item: "vintage-name-tag" }, effects: { xp: 30, align: 1, sanity: -4, minutes: 5, flags: { don1996Tag: true }, log: "You showed 1996 Don the Vintage Name Tag — your name, grandmother-spelled. He went quiet. 'The store keeps its people,' he said. 'Keep yours kinder.' He bought the pen anyway. Timelines are stubborn." } },
+      { id: "don96-warn", label: "“Read the renewal clause.”", icon: "heart", goto: "@return", effects: { xp: 25, align: 1, minutes: 5, flags: { don1996Warned: true }, log: "You warned 1996 Don about the renewal clause. He nodded slowly, like a man hearing weather from the future. He still bought the pen. Some signatures are load-bearing." } },
+      { id: "don96-ring", label: "Ring up the pen. Say nothing.", icon: "plain", goto: "@return", effects: { xp: 20, sanity: -5, minutes: 5, sound: "chaChing", log: "You rang up the pen in silence. 1996 Don tipped you a compliment and left into the parking lot of the past. The register displayed: TOTAL: 30 YEARS." } },
+    ],
+  },
+  {
+    id: "cust-globe", scene: "register", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A customer buys a snow globe of this exact store. Inside the globe: tiny aisles, a tiny register, and tiny you, ringing up a tiny customer buying a tiny snow globe." },
+      { who: "mikachu", text: "Recursion! The store loves recursion. It's how it keeps the lights on. That and loneliness. Mostly recursion tonight." },
+    ],
+    choices: [
+      { id: "globe-sell", label: "Sell the globe. Wave at tiny you.", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: -2, minutes: 5, sound: "chaChing", log: "You sold the snow globe and waved at tiny you. Tiny you waved back, a half-second early. Recursion respects recursion." } },
+      { id: "globe-keep", label: "Buy it yourself. Employee discount.", icon: "heart", goto: "@return", once: true, effects: { xp: 20, item: "snow-globe", minutes: 5, sound: "chaChing", log: "You bought the snow globe of this store. Tiny you is at the tiny register. Tiny you mouths: 'we got this.'" } },
+      { id: "globe-shake", label: "Shake it before selling", icon: "skull", goto: "@return", effects: { xp: 20, sanity: -5, minutes: 5, log: "You shook the globe. Outside, for one second, it snowed indoors. The customer applauded. The store added 'indoor snow' to its repertoire." } },
+    ],
+  },
+  {
+    id: "cust-coupons", scene: "register", chip: "CUSTOMER", sprite: null,
+    lines: [
+      { who: "narrator", text: "A customer pays entirely in coupons: other stores, other decades, one for a store that hasn't been built yet, one for a store that burned down in a dream. The register considers each like scripture." },
+    ],
+    choices: [
+      { id: "coup-accept", label: "Accept every coupon", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, sanity: 2, minutes: 5, sound: "chaChing", log: "You accepted every coupon, including the one from the unbuilt store. The register honored them all. Generosity is a currency and the exchange rate is kind." } },
+      { id: "coup-ask", label: "“Where did you get these?”", icon: "sparkle", goto: "@return", effects: { xp: 15, sanity: -3, minutes: 5, log: "'Aisle 0,' she said. 'Everything almost expires there, so nothing does.' She left a coupon for one (1) ordinary evening. You kept it. Obviously." } },
+      { id: "coup-one", label: "Honor one. Decline the rest.", icon: "plain", goto: "@return", effects: { xp: 15, minutes: 5, log: "You honored one coupon and declined the rest with professional grace. She respected the boundary. The register respected the boundary. Boundaries: also currency." } },
+    ],
+  },
+  {
+    id: "cust-auditor", scene: "aisles", chip: "CUSTOMER", sprite: null,
+    requires: { clockAfter: 120 },
+    lines: [
+      { who: "narrator", text: "The Night Auditor materializes by the soup with a clipboard of your choices. “Standard audit,” he says. “We're counting how you've treated people, things, and magic. The store keeps books. I keep the store honest.”" },
+      { who: "mikachu", text: "The Auditor. Vex's boss, technically, though Vex would deny it in triplicate. Be honest, be kind, or be interesting. He accepts all three currencies." },
+    ],
+    choices: [
+      { id: "aud-honest", label: "Submit to the audit, honestly", icon: "heart", goto: "@return", effects: { xp: 25, align: 1, sanity: -2, minutes: 10, flags: { audited: true }, log: "The Night Auditor reviewed your choices: people, things, magic. 'Adequate. Improving. The kindness is load-bearing.' Audit passed." } },
+      { id: "aud-bribe", label: "Bribe him with an Energy Drink", icon: "sparkle", goto: "@return", requires: { item: "energy-drink" }, effects: { xp: 20, align: -1, minutes: 5, removeItem: "energy-drink", flags: { audited: true }, log: "You bribed the Night Auditor with an Energy Drink. He logged it as 'refreshments' and passed you with honors. Paperwork respects paperwork." } },
+      { id: "aud-vex", label: "“Vex already audited my vibes.”", icon: "sparkle", goto: "@return", requires: { flag: "vexMet" }, effects: { xp: 25, align: 1, minutes: 5, flags: { audited: true }, log: "'Vex's paperwork is impeccable,' the Auditor admitted, stamping your file. 'Vibes: audited. Choices: noted. Carry on, Glitch.' The ceiling tile somewhere felt proud." } },
+      { id: "aud-refuse", label: "Refuse the audit", icon: "skull", goto: "@return", effects: { xp: 20, align: -2, sanity: -6, minutes: 5, flags: { audited: true }, log: "You refused the audit. The Auditor made a note in a ledger that resembles the Collector's. 'Refusal noted,' he said. 'The store will remember. It remembers everything. That's the job.'" } },
+    ],
+  },
+];
+
+// ----------------------------------------------------------
+// Monitor feeds — CAM 02 / 03 / 05 / 06. firstCaption plays
+// on first view (with firstEffects); caption rotates after.
+// ----------------------------------------------------------
+export const MONITOR_FEEDS = {
+  "cam-02": {
+    scene: "aisles", cam: "CAM 02", label: "THE AISLES",
+    firstEffects: { xp: 15, sanity: -5, flags: { sawDouble: true }, log: "CAM 02 footage: you entered the store at 22:00. Twice. The second you looked at the camera and mouthed rule two." },
+    firstCaption: { who: "narrator", text: "CAM 02, timestamp OCT 31 1987 22:00:04: you push open the door and clock in. Timestamp 22:00:09: you push open the door and clock in. The second you looks directly at the camera and mouths: 'don't answer.'" },
+    caption: [
+      { who: "narrator", text: "CAM 02: the aisles, humming. Aisle 2 is currently 40 feet long. It is also, in the corner of the frame, 400. The camera does not comment. Cameras here have manners." },
+      { who: "narrator", text: "CAM 02: Marigold the greeter cart rolls through, squeaking at 112.9. She stops, faces the camera, and dips slightly. A bow. For you." },
+      { who: "mikachu", text: "CAM 02 is my favorite feed. It's where I patch. If you see the shelves stutter, that's me, fixing the timeline between frames. You're welcome." },
+    ],
+  },
+  "cam-03": {
+    scene: "freezer", cam: "CAM 03", label: "FREEZER AISLE",
+    firstEffects: { xp: 15, sanity: -2, flags: { sawTinyOg: true }, log: "CAM 03: a tiny OG Mikachu stood on a pudding cup in the freezer and waved first. The freezer keeps what the store could not digest." },
+    firstCaption: { who: "narrator", text: "CAM 03: the freezer aisle. On a pudding cup, six inches tall, a tiny OG Mikachu stands in the frost. She looks at the camera. She waves. She waves FIRST. Then the frost closes over her like a curtain." },
+    caption: [
+      { who: "narrator", text: "CAM 03: frost feathers the glass from within, forming a door, a mouth, a door again. The pudding cup sits reserved. The freezer keeps what the store could not digest." },
+      { who: "mikachu", text: "CAM 03 is where tiny me does maintenance. If the frost spells something, it's probably a patch note. I write them in frost. It's a whole system." },
+      { who: "narrator", text: "CAM 03: the freezer hum harmonizes with the radio for eight bars. The camera's timestamp ticks in time. Even the footage keeps the beat." },
+    ],
+  },
+  "cam-05": {
+    scene: "register", cam: "CAM 05", label: "REGISTER",
+    firstEffects: { xp: 15, flags: { registerHint: true, sawRegisterFeed: true }, log: "CAM 05: the register display read TOTAL: 1 MEMORY, then, generous: ASK ME YOUR TOTAL. Noted." },
+    firstCaption: { who: "narrator", text: "CAM 05: the register, unattended, cycles its display. TOTAL: $∞.44. CHANGE DUE: YESTERDAY. Then, slowly, like it's deciding to trust you: ASK ME YOUR TOTAL." },
+    caption: [
+      { who: "narrator", text: "CAM 05: the register dreams. Its display reads TOTAL: zzzz. A receipt prints a tiny wave. The tip jar gleams with encouragement." },
+      { who: "narrator", text: "CAM 05: Grandma's haggling echoes in the footage, though she's gone. The register displays: TOTAL: FINE. It has not recovered. It respects her." },
+      { who: "mikachu", text: "CAM 05 catches the register being honest. Ask it your total sometime. It totals memories, but it also accepts installments of courage. I negotiated that. You're welcome." },
+    ],
+  },
+  "cam-06": {
+    scene: "breakroom", cam: "CAM 06", label: "BREAK ROOM",
+    firstEffects: { xp: 15, sanity: -3, flags: { sawRosa1987: true }, log: "CAM 06, timestamped 1987: Rosa, younger, arguing with the schedule board. The footage let you see her before the loops wore her down." },
+    firstCaption: { who: "narrator", text: "CAM 06: this room. But the timestamp reads 1987, the fluorescent light is young, and Rosa — red apron bright as a flag — is arguing with the schedule board. She looks up, straight at the camera, like she can see you seeing her." },
+    caption: [
+      { who: "narrator", text: "CAM 06: the break room, watching itself watch. The TV shows the break room. In the TV, you are watching the monitors. It waves. You are getting used to this." },
+      { who: "narrator", text: "CAM 06: Marigold rolls through the break room, greets the coffee pot, and leaves. The coffee pot gurgles approvingly. The footage has range." },
+      { who: "mikachu", text: "CAM 06 is recursive and I love it. A camera filming a room with a TV showing the room. I built that loop on purpose. It's a screensaver for the timeline." },
+      { who: "narrator", text: "CAM 06: between frames, a Mika in a librarian's cardigan crosses the break room carrying a doorstop of a book. Next frame: gone. The timestamp insists she was never there. The coffee pot disagrees." },
+    ],
+  },
+};
+
+// ----------------------------------------------------------
+// OG Mikachu — shift partner system data.
+// She founded The Check Out across time and is simultaneously
+// coding it in the real world (Mikachu's canon seed, Dec 21,
+// 2026 — hers to expand). Her relation to Mikachu the Fifth
+// and Mikachu the Eternal is OPEN — she dodges the question.
+// ----------------------------------------------------------
+export const OG_HINTS = {
+  hub: "Pick a direction, Glitch. Freezer if you're brave, break room if you're smart, Aisle 0 if you're curious. Curious is my favorite flavor of doomed.",
+  freezer: "The frost talks if you let it. Shadow Sight reads it properly. And that Energy Drink? Pocket it. Future you says thanks.",
+  snacks: "The Products gossip, and gossip is load-bearing — but their exchange rate is garbage. The pudding, though? That pudding is a whole quest. Take it to the Nurse.",
+  register: "Ask the register prices, then ask it your total. It totals memories, but it accepts installments of courage. I negotiated that clause myself.",
+  breakroom: "Rosa first, mail second, monitors third. And check CAM 02. Trust me. I'm in the footage. I'm also right here. Both. It's both.",
+  storage: "Journal, keys, compartment — in that order, and the ritual stuff after the journal. Rule two lives here. Don't answer the dark, Glitch.",
+  entrance: "The Nurse comes through here. The gum machine is fifty-fifty and proud of it. And if you ever hold an expired exit coupon after 2am… present it. Audacity works.",
+  basement: "Chalk the door, not the floor. Light seals, Shadow takes the pen. And if the Voice calls your name — it collects them. Yours is yours. Say it right or not at all.",
+  aisle0: "Aisle 0 is the store's junk drawer. Shadow Sight reads the blank labels. The dawn is in stock here, by the way. Earned, not sold.",
+  stockroom: "Boxes by year. 1987 has a name tag with your name on it — grandmother spelling. Bloodlight finds the humming one. It hums at my frequency.",
+  lostfound: "Everything lost ends up here, including almost-names. An almost-name is a shield, Glitch. The Voice can't collect what it can't spell.",
+  parking: "The lot loops, but the car radio is real. 112.9. Sit a minute. Sanity is a resource and the sky is free.",
+  roof: "The pigeons know everything and charge in crumbs. Consult the board. Also — I can see my tower from here. I built that beam. Not to brag. To brag a little.",
+  monitors: "Flip all four feeds. CAM 02 shows you twice. CAM 03 shows tiny me. CAM 05 shows the register being honest. CAM 06 shows Rosa before the loops. The footage is the tutorial, Glitch.",
+  basement_door: "Keys turn, dark waits. Bring the ritual stuff and a tier you're proud of. I'll be right here. I'm also in 1987. Scheduling is hard.",
+  default: [
+    "You're doing great. The store hasn't even started flirting with you yet.",
+    "Hint from your founder: kindness is load-bearing in here. So is audacity. Use both, in that order.",
+    "If a price changes when you blink, stare it down. Respect is legal tender. I wrote that rule. I write all the rules. Don enforces three of them.",
+    "Check your logbook sometimes. The store writes in it too. It has terrible handwriting and excellent intel.",
+    "Sanity low? Coffee, gum machine, parking-lot sky, pigeons. In that order. Doctor's orders. I'm not a doctor. I'm better: I'm the founder.",
+    "If a Mika in a cardigan shows up owing me a book, that's the Librarian. Different Mika, different world. The Citadel runs on borrowed books. Be nice, she's family. Sort of. Don't merge us.",
+  ],
+};
+
+export const OG_NODE_LINES = {
+  freezer: "Freezer. My least favorite child. The frost is showing off because you're here. It does that for Glitches it likes.",
+  basement: "Basement. The store's oldest hunger lives down here and it knows your name. Stay cute, stay you. I'll be patching the dark between frames.",
+  aisle0: "Aisle 0! I built this one by accident and kept it on purpose. Everything here is almost something. Almost is a whole food group.",
+  roof: "Roof! My favorite patch notes spot. The pigeons run quality assurance up here. They have never once been wrong about soup OR timelines.",
+  lostfound: "Lost & Found. Everything lost ends up here — socks, Tuesdays, almost-names. I lost a whole Tuesday here once. Found it. Microwaved it. Long story.",
+  monitors: "The monitors. My memory, with timestamps. Flip the feeds, Glitch. One of them is lying and it's not the one you'd pick.",
+  stockroom: "Stockroom. Bigger than the store, older than the street. I keep the years back here. 1987 is load-bearing. Handle with respect.",
+  register_total: "It totals memories, Glitch. Pay, dispute, or finance — but choose like a person, not a line item. I built the register to respect audacity. Use it.",
+};
+
+export const OG_WARNINGS = {
+  "voice-give": "Glitch. GLITCH. Giving the Voice your name is the one ending with no dawn in it. I'm not saying don't. I'm saying I've seen the footage of people who did. It loops. Choose again, on purpose this time.",
+  "deal-trade": "Heads up: the Products' 'knowing' is mostly gossip and their exchange rate is garbage. Trade if you want — just know you're paying calm for tea. Expensive tea.",
+  "contract-sign": "Signing under Don's name makes you store property with excellent posture. I've read the renewal clause. I've READ it. Choose again like you read it too.",
+  "vc-answer": "Rule two, Glitch. RULE TWO. Storage is calling in nobody's voice. Answer if you must — but know that I'm going to patch around whatever happens next, and patches cost sanity. Yours.",
+  "nurse-sell": "Selling her the usual keeps her loop closed. She'll be back tomorrow. And tomorrow. The pudding breaks the loop. I'm just saying. I'm saying it with my whole chest.",
+  "col-trade": "The Collector pays in exits and charges in memories. The math works and the math is haunted. One more click if you mean it. Mean it like a founder.",
+};
+
+export const OG_RESCUE_LINE =
+  "Nope. Not tonight. I just patched your sanity back from the edge — founder privileges. The store can have your shift, Glitch. It cannot have you. Breathe. Dawn's coming.";
+
+export const OG_MEET = {
+  scene: "aisles",
+  chip: "THE AISLES",
+  cam: "CAM 02",
+  sprite: "mikachu",
+  lines: [
+    { who: "narrator", text: "The fluorescent lights stutter — shelf, shelf, shelf-with-a-door, shelf — and a girl with curly hair, a cream sweater, and ripped jeans steps out of the stutter like it's a doorway she built. Because it is." },
+    { who: "mikachu", text: "Hi. OG Mikachu. Founder, shift partner, and — full disclosure — I'm also coding this store in the real world right now. Simultaneously. Don't think about it too hard, you'll get a nosebleed." },
+    { who: "mikachu", text: "I built The Check Out across time, Glitch. Every aisle, every rule, every almost. Don runs it, Rosa survives it, and you? You're my partner tonight. I float, you walk, the store does whatever it wants. Teamwork." },
+  ],
+  choices: [
+    { id: "ogmeet-founded", label: "“You founded this place?”", icon: "sparkle", goto: "og_meet2", effects: { xp: 15, minutes: 5, flags: { ogMet: true } } },
+    { id: "ogmeet-coding", label: "“You're coding it right now?”", icon: "sparkle", goto: "og_meet2", effects: { xp: 15, minutes: 5, flags: { ogMet: true } } },
+    { id: "ogmeet-fifth", label: "“Are you Mikachu the Fifth? The Eternal?”", icon: "sparkle", goto: "og_meet2", effects: { xp: 15, minutes: 5, flags: { ogMet: true, ogDodged: true } } },
+    { id: "ogmeet-shift", label: "“Okay. Let's work the shift.”", icon: "heart", goto: "@hub", effects: { xp: 15, align: 1, minutes: 5, flags: { ogMet: true }, log: "Met OG Mikachu: founder, shift partner, simultaneously coding the store in the real world. Teamwork." } },
+  ],
+};
+
+export const OG_MEET2 = {
+  scene: "aisles",
+  chip: "THE AISLES",
+  cam: "CAM 02",
+  sprite: "mikachu",
+  lines: [
+    { who: "mikachu", text: "Founded it, yes. Coding it, also yes. The Fifth? The Eternal? — Glitch, I plead the fifth. Pun intended. Ask me again at dawn and I'll dodge you with better material." },
+    { who: "mikachu", text: "Here's how tonight works: you make choices, I patch timelines, warn you before the haunted ones, and occasionally wave at you from freezer frost. The store feeds on loneliness, so we don't do lonely. We do partners." },
+    { who: "narrator", text: "She offers a fist bump. Her hand is warm, solid, and — for exactly one frame — transparent at the edges, like footage of a person rather than a person. Then solid again. She grins like she knows you noticed." },
+  ],
+  choices: [
+    { id: "ogmeet2-shift", label: "Fist bump. Start the shift.", icon: "heart", goto: "@hub", effects: { xp: 15, align: 1, minutes: 5, flags: { ogMet: true }, log: "OG Mikachu dodged the Fifth/Eternal question with a pun and a fist bump. Partners. The store does not do lonely tonight." } },
+    { id: "ogmeet2-ask", label: "“What do I do first?”", icon: "plain", goto: "@hub", effects: { xp: 10, minutes: 5, flags: { ogMet: true }, log: "OG Mikachu's first-shift advice: Rosa, mail, monitors. Kindness is load-bearing. So is audacity." } },
   ],
 };

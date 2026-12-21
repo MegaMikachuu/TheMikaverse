@@ -5,7 +5,7 @@
 // palette, dither, hard shadows. `distortion` (0-4) warps
 // colors/flicker as sanity falls; reduced-motion calms it.
 // The neon sign reads THE CHECK OUT and flickers — her call.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 // scene key -> [public/art file, gameArt key, object-position]
 const SCENE_ART_MAP = {
@@ -981,12 +981,12 @@ function SvgScene({ scene, sprite, distortion = 0, reducedMotion = false }) {
   const spriteArt = sprite ? SPRITES[sprite] : null;
   const warp =
     distortion >= 3
-      ? "saturate(1.3) hue-rotate(-12deg) contrast(1.08)"
+      ? "saturate(1.1) hue-rotate(-12deg) contrast(1.1) brightness(1.02)"
       : distortion === 2
-        ? "saturate(1.15) hue-rotate(-6deg)"
+        ? "saturate(1.0) hue-rotate(-6deg) contrast(1.09) brightness(1.02)"
         : distortion === 1
-          ? "saturate(1.05)"
-          : "none";
+          ? "saturate(0.9) contrast(1.07) brightness(1.03)"
+          : "saturate(0.85) contrast(1.07) brightness(1.03)";
   return (
     <svg
       className={`cog-scene-svg${distortion >= 2 && !reducedMotion ? " is-flickering" : ""}`}
@@ -1034,27 +1034,118 @@ function SvgScene({ scene, sprite, distortion = 0, reducedMotion = false }) {
   );
 }
 
-export default function GameScene({ scene, sprite, distortion = 0, reducedMotion = false }) {
+// ----------------------------------------------------------
+// CCTV treatment (Dec 21, 2026 — Mikachu: "I want the images
+// to look like security camera footage"). Grade + scanlines +
+// grain + vignette always; HUD (CAM label, REC, timestamp)
+// when the cctv prop is present. Footage degrades with
+// sanity: tracking lines, static bursts, signal loss.
+// Reduced motion calms every animated layer.
+// ----------------------------------------------------------
+const CCTV_GRADE = [
+  "saturate(0.85) contrast(1.07) brightness(1.03)",
+  "saturate(0.9) contrast(1.07) brightness(1.03)",
+  "saturate(1.0) hue-rotate(-6deg) contrast(1.09) brightness(1.02)",
+  "saturate(1.1) hue-rotate(-12deg) contrast(1.1) brightness(1.02)",
+  "saturate(1.15) hue-rotate(-16deg) contrast(1.12) brightness(1.02)",
+];
+
+function CctvTimestamp({ elapsedMin, stageIdx, glitchClocks }) {
+  const [sec, setSec] = useState(() => elapsedMin * 60);
+  const tickRef = useRef(0);
+  useEffect(() => {
+    setSec(elapsedMin * 60);
+  }, [elapsedMin]);
+  useEffect(() => {
+    const t = setInterval(() => {
+      tickRef.current += 1;
+      setSec((s) => s + 20); // 1 game-minute = 3 real seconds
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+  const total = 22 * 3600 + sec;
+  const h = Math.floor(total / 3600) % 24;
+  const m = Math.floor(total / 60) % 60;
+  const s = total % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  let date = "OCT 31 1987";
+  let time = `${pad(h)}:${pad(m)}:${pad(s)}`;
+  // Low sanity: the footage clock lies, briefly.
+  if (stageIdx >= 3 && glitchClocks?.length && tickRef.current % 9 === 0) {
+    time = `${glitchClocks[tickRef.current % glitchClocks.length]}:${pad(s)}`;
+  }
+  if (stageIdx >= 4 && tickRef.current % 13 === 0) {
+    date = "OCT 32 1987";
+  }
+  return (
+    <span className="cog-cctv-time">
+      {date} {time}
+    </span>
+  );
+}
+
+function CctvOverlay({ cctv, distortion, reducedMotion, mini }) {
+  const [signalLost, setSignalLost] = useState(false);
+  const tickRef = useRef(0);
+  useEffect(() => {
+    if (distortion < 4 || reducedMotion || mini) return undefined;
+    const t = setInterval(() => {
+      tickRef.current += 1;
+      if (tickRef.current % 11 === 0) {
+        setSignalLost(true);
+        setTimeout(() => setSignalLost(false), 700);
+      }
+    }, 1000);
+    return () => clearInterval(t);
+  }, [distortion, reducedMotion, mini]);
+  const showFigure = signalLost && tickRef.current % 3 === 0;
+  return (
+    <div className={`cog-cctv stage-${distortion}${reducedMotion ? " is-reduced" : ""}`} aria-hidden="true">
+      <span className="cog-cctv-scanlines" />
+      <span className="cog-cctv-grain" />
+      <span className="cog-cctv-vignette" />
+      {distortion >= 2 && <span className="cog-cctv-tracking" />}
+      {distortion >= 3 && <span className="cog-cctv-burst" />}
+      {cctv && !mini && (
+        <div className="cog-cctv-hud">
+          <span className="cog-cctv-cam">
+            {cctv.cam} — {cctv.label}
+          </span>
+          <span className="cog-cctv-rec">
+            <i /> REC
+          </span>
+          <CctvTimestamp elapsedMin={cctv.elapsedMin} stageIdx={distortion} glitchClocks={cctv.glitchClocks} />
+          <span className="cog-cctv-play">{distortion >= 3 ? "⚠ SIGNAL WEAK" : "▶ PLAY"}</span>
+        </div>
+      )}
+      {signalLost && (
+        <div className="cog-cctv-lost">
+          {showFigure && <GameSprite sprite="shadow" className="cog-cctv-figure" />}
+          <span>▓ SIGNAL LOST — REACQUIRING… ▓</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const PEOPLE_SPRITES = ["mikachu", "don", "rosa", "nurse"];
+
+export default function GameScene({ scene, sprite, distortion = 0, reducedMotion = false, cctv = null, mini = false }) {
   const entry = SCENE_ART_MAP[scene] || SCENE_ART_MAP.aisles;
   const [src, onError] = useArtSrc(entry[0], entry[1], "scene");
-  if (!src) {
-    return <SvgScene scene={scene} sprite={sprite} distortion={distortion} reducedMotion={reducedMotion} />;
-  }
-  const warp =
-    distortion >= 3
-      ? "saturate(1.3) hue-rotate(-12deg) contrast(1.08)"
-      : distortion === 2
-        ? "saturate(1.15) hue-rotate(-6deg)"
-        : distortion === 1
-          ? "saturate(1.05)"
-          : "none";
   const isEntity = ["shadow", "collector", "watcher", "voice"].includes(sprite);
+  const isPerson = PEOPLE_SPRITES.includes(sprite);
+  const frameClass = `cog-scene-frame${distortion >= 2 && !reducedMotion ? " is-flickering" : ""}${mini ? " is-mini" : ""}`;
+  if (!src) {
+    return (
+      <div className={frameClass} role="img" aria-label={`Scene: ${scene}`}>
+        <SvgScene scene={scene} sprite={sprite} distortion={distortion} reducedMotion={reducedMotion} />
+        <CctvOverlay cctv={cctv} distortion={distortion} reducedMotion={reducedMotion} mini={mini} />
+      </div>
+    );
+  }
   return (
-    <div
-      className={`cog-scene-frame${distortion >= 2 && !reducedMotion ? " is-flickering" : ""}`}
-      role="img"
-      aria-label={`Scene: ${scene}`}
-    >
+    <div className={frameClass} role="img" aria-label={`Scene: ${scene}`}>
       <img
         className="cog-scene-img"
         src={src}
@@ -1062,16 +1153,20 @@ export default function GameScene({ scene, sprite, distortion = 0, reducedMotion
         aria-hidden="true"
         draggable={false}
         onError={onError}
-        style={{ filter: warp, objectPosition: entry[2] }}
+        style={{ filter: CCTV_GRADE[distortion] || CCTV_GRADE[0], objectPosition: entry[2] }}
       />
       {(scene === "exterior" || scene === "entrance") && <SignOverlay reducedMotion={reducedMotion} />}
-      {isEntity && <GameSprite sprite={sprite} className="cog-scene-entity" />}
+      {isEntity && !mini && <GameSprite sprite={sprite} className="cog-scene-entity" />}
+      {isPerson && !mini && (
+        <GameSprite key={`${scene}-${sprite}`} sprite={sprite} className="cog-scene-person" />
+      )}
       {distortion >= 3 && (
         <>
           <span className="cog-distort-band is-red" aria-hidden="true" />
           <span className="cog-distort-band is-teal" aria-hidden="true" />
         </>
       )}
+      <CctvOverlay cctv={cctv} distortion={distortion} reducedMotion={reducedMotion} mini={mini} />
     </div>
   );
 }

@@ -169,14 +169,47 @@ html {
   }
 
   .welcome-widget-title {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
+  }
+
+  /* Moon Watch gadget flows under the welcome card. */
+  .moon-clock {
+    position: static;
+    order: -1;
+    flex: none;
+    width: 100%;
+    padding: 9px 12px;
+  }
+
+  .moon-clock-moon {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Wallpaper extras settle down on small screens. */
+  .wallpaper-moon-halo {
+    top: calc(2% - 59px);
+    right: calc(3% - 59px);
+    width: 212px;
+  }
+
+  .wallpaper-moon-ring {
+    top: calc(2% - 21px);
+    right: calc(3% - 21px);
+    width: 134px;
+  }
+
+  .wallpaper-mote.m4,
+  .wallpaper-mote.m5,
+  .wallpaper-mote.m6 {
+    display: none;
   }
 
   .desktop-groups {
     width: 100%;
     min-width: 0;
     max-width: none;
-    gap: 10px;
+    gap: 12px;
   }
 
   .desktop-group {
@@ -186,11 +219,11 @@ html {
   /* Four thumb-sized columns. */
   .desktop-icons {
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px 2px;
+    gap: 10px 4px;
   }
 
   .desktop-icon {
-    min-height: 86px;
+    min-height: 92px;
     padding: 10px 2px 8px;
     gap: 7px;
   }
@@ -212,16 +245,16 @@ html {
   }
 
   .desktop-icon-label {
-    font-size: 1rem;
+    font-size: 1.1rem;
     line-height: 1.2;
   }
 
   .desktop-icon-sub {
-    font-size: 0.95rem;
+    font-size: 1.04rem;
   }
 
   .desktop-hint {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     margin-top: 12px;
   }
 
@@ -246,7 +279,7 @@ html {
 
   .window-title-text {
     font-family: "VT323", monospace;
-    font-size: 1.25rem;
+    font-size: 1.36rem;
     letter-spacing: 0.5px;
   }
 
@@ -367,7 +400,7 @@ html {
     flex: none;
     gap: 6px;
     padding: 4px 8px;
-    font-size: 1.05rem;
+    font-size: 1.14rem;
   }
 
   .sound-toggle {
@@ -438,12 +471,12 @@ html {
   .start-menu-list a,
   .start-menu-list button {
     min-height: 50px;
-    font-size: 1.08rem;
+    font-size: 1.18rem;
     padding: 10px 12px;
   }
 
   .start-menu-heading {
-    font-size: 0.6rem;
+    font-size: 0.66rem;
     padding: 10px 12px 3px;
   }
 
@@ -459,7 +492,7 @@ html {
   }
 
   .story-panel-blurb {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
   }
 
   .story-panel-maplink {
@@ -698,7 +731,7 @@ html {
 
   .scene-hotspot-label {
     font-size: 1rem;
-    max-width: 118px;
+    max-width: none; /* solver wraps full labels; no cap */
   }
 
   .scene-pan-arrow {
@@ -1129,7 +1162,7 @@ html {
 
 @media (max-width: 420px) {
   .desktop-icons {
-    gap: 6px 0;
+    gap: 8px 0;
   }
 
   .desktop-icon-tile {
@@ -1138,7 +1171,7 @@ html {
   }
 
   .desktop-icon-label {
-    font-size: 0.94rem;
+    font-size: 1.02rem;
   }
 
   .taskbar-tray time {
@@ -1158,7 +1191,7 @@ html {
   }
 
   .scene-hotspot-label {
-    max-width: 96px;
+    max-width: none; /* solver wraps full labels; no cap */
     font-size: 0.95rem;
   }
 
@@ -1617,5 +1650,96 @@ html {
 
   .taskbar-windows {
     padding: 2px;
+  }
+}
+
+/* ============================================================
+   CCTV + ABUNDANCE PASS — phone (Dec 21, 2026)
+   Bigger type, CCTV HUD sized for thumbs, monitor tiles and
+   props keep 44px+ targets. Single-column flow unchanged.
+   ============================================================ */
+@media (max-width: 640px) {
+  .cog-play .cog-line-text {
+    font-size: calc(24px * var(--cog-ts));
+    line-height: 1.5;
+  }
+
+  .cog-play .cog-speaker {
+    font-size: calc(21px * var(--cog-ts));
+  }
+
+  .cog-play .cog-choice {
+    font-size: calc(20px * var(--cog-ts));
+    line-height: 1.4;
+    padding: calc(7px * var(--cog-ts)) 12px;
+  }
+
+  .cog-play .cog-pa {
+    font-size: calc(19px * var(--cog-ts));
+  }
+
+  .cog-play .cog-task-text {
+    font-size: calc(19px * var(--cog-ts));
+  }
+
+  .cog-cctv-hud {
+    font-size: 11.5px;
+  }
+
+  .cog-cctv-cam {
+    max-width: 62%;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .cog-cctv-time {
+    bottom: 6px;
+    left: 6px;
+  }
+
+  .cog-cctv-play {
+    bottom: 6px;
+    right: 6px;
+  }
+
+  .cog-monitor-tiles {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    gap: 5px;
+  }
+
+  .cog-monitor-tile {
+    min-height: 48px;
+  }
+
+  .cog-monitor-tile-label {
+    font-size: 11px;
+  }
+
+  .cog-prop {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cog-prop-label {
+    font-size: 11px;
+    max-width: 40vw;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .cog-scene-person {
+    height: 52%;
+  }
+
+  .cog-partner-pop {
+    height: 42%;
+  }
+
+  .cog-cctv-lost {
+    font-size: 15px;
+    padding: 0 10px;
+    text-align: center;
   }
 }

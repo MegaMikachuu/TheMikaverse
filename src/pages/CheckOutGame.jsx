@@ -22,6 +22,17 @@ import {
   ITEMS,
   MIKACHU_POOL,
   GAME_META,
+  PROPS,
+  ABSURD_EVENTS,
+  ABSURD_PA,
+  CUSTOMERS,
+  MONITOR_FEEDS,
+  OG_HINTS,
+  OG_NODE_LINES,
+  OG_WARNINGS,
+  OG_RESCUE_LINE,
+  OG_MEET,
+  OG_MEET2,
   sanityStage,
   levelFor,
   tierFor,
@@ -55,7 +66,7 @@ const DAWN_SOON_AT = 420; // 05:00
 
 const SPEAKERS = {
   narrator: "",
-  mikachu: "Mikachu ✦",
+  mikachu: "OG Mikachu ✦",
   don: "Don Esteban",
   rosa: "Rosa",
   nurse: "The Nurse",
@@ -65,6 +76,21 @@ const SPEAKERS = {
   watcher: "The Watcher",
   voice: "The Voice",
 };
+
+// CCTV camera per scene (new areas override via node.cam).
+const CAM_BY_SCENE = {
+  exterior: "CAM 01",
+  aisles: "CAM 02",
+  freezer: "CAM 03",
+  snacks: "CAM 04",
+  register: "CAM 05",
+  breakroom: "CAM 06",
+  storage: "CAM 07",
+  entrance: "CAM 08",
+  basement: "CAM 09",
+};
+
+const OG_NODES = { og_meet: OG_MEET, og_meet2: OG_MEET2 };
 
 const ICONS = { heart: "♥", skull: "💀", lock: "🔒", sparkle: "✦", plain: "▸" };
 const GLITCH_CHARS = "▓▒░#@$%&*+=<>~^";
@@ -84,6 +110,8 @@ function freshRun() {
     repliedEmails: {},
     tasksSeen: [],
     encSeen: [],
+    absurdSeen: [],
+    customersSeen: [],
     pendingGoto: null,
     lastWasEncounter: false,
     maxDistortion: 0,
@@ -258,6 +286,11 @@ export default function CheckOutGame() {
   const [task, setTask] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [showLog, setShowLog] = useState(false);
+  // Dec 21, 2026 CCTV + abundance pass state.
+  const [propLine, setPropLine] = useState(null);
+  const [partnerLine, setPartnerLine] = useState(null);
+  const [monitorFeed, setMonitorFeed] = useState("cam-02");
+  const [warnedIds, setWarnedIds] = useState([]);
   // Phone stat strip: the sidebar collapses behind this toggle
   // on narrow screens (desktop always shows the full panel).
   const [statsOpen, setStatsOpen] = useState(false);
@@ -308,7 +341,13 @@ export default function CheckOutGame() {
 
   const node = useMemo(() => {
     if (!run) return null;
-    const base = NODES[run.nodeId] || ENCOUNTERS.find((e) => e.id === run.nodeId) || NODES.hub;
+    const base =
+      NODES[run.nodeId] ||
+      OG_NODES[run.nodeId] ||
+      ENCOUNTERS.find((e) => e.id === run.nodeId) ||
+      CUSTOMERS.find((e) => e.id === run.nodeId) ||
+      ABSURD_EVENTS.find((e) => e.id === run.nodeId) ||
+      NODES.hub;
     if (base.hub && run.nodeId === "hub") {
       const pool = MIKACHU_POOL[stage.id] || MIKACHU_POOL.stable;
       const line = pool[Math.floor(run.clock / 30) % pool.length];
@@ -345,7 +384,21 @@ export default function CheckOutGame() {
   useEffect(() => {
     const el = linesRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [run?.lineIdx, run?.nodeId, screen, paText, task]);
+  }, [run?.lineIdx, run?.nodeId, screen, paText, task, propLine, partnerLine]);
+
+  // Node-entry beats: clear prop reactions, pop-in sound for
+  // sprite characters, and OG Mikachu's first-visit lines.
+  useEffect(() => {
+    if (screen !== "play" || !run || !node) return;
+    setPropLine(null);
+    if (node.sprite) playSound("dialBlip");
+    const ogLine = OG_NODE_LINES[node.id];
+    if (ogLine && !run.flags[`ogline:${node.id}`]) {
+      setPartnerLine(ogLine);
+      setRun((r) => (r ? applyEffects(r, { flags: { [`ogline:${node.id}`]: true } }) : r));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run?.nodeId, screen]);
 
   // In-game clock: 1 game-minute every 3 real seconds.
   useEffect(() => {
@@ -368,6 +421,7 @@ export default function CheckOutGame() {
         .filter(Boolean);
       const pool = [
         ...CHECKOUT.announcements.map((a) => a.text),
+        ...ABSURD_PA,
         ...stageAnnouncements,
       ];
       paIdxRef.current = (paIdxRef.current + 1) % pool.length;
@@ -523,12 +577,21 @@ export default function CheckOutGame() {
         playSound("dialBlip");
         return;
       }
-      if (target === "@gum" || target === "@gumCoin") {
-        const good = target === "@gumCoin" ? true : Math.random() < 0.5;
+      if (target === "@gum" || target === "@gumCoin" || target === "@gumPortal" || target === "@gumKeep" || target === "@gumLand") {
         if (target === "@gumCoin") {
           next = applyEffects(next, { removeItem: "strange-coin", xp: 5 });
+          next.nodeId = "gum_coin";
+        } else if (target === "@gumPortal") {
+          next.nodeId = "gum_portal";
+        } else if (target === "@gumKeep") {
+          next.nodeId = "gum_keep";
+        } else if (target === "@gumLand") {
+          const spots = ["freezer", "snacks", "stocking", "register", "breakroom", "storage", "entrance", "aisle0", "stockroom", "lostfound", "parking", "roof"];
+          next.nodeId = spots[Math.floor(Math.random() * spots.length)];
+        } else {
+          const roll = Math.random();
+          next.nodeId = roll < 0.4 ? "gum_good" : roll < 0.7 ? "gum_bad" : roll < 0.85 ? "gum_portal" : "gum_keep";
         }
-        next.nodeId = good ? "gum_good" : "gum_bad";
         next.lineIdx = 0;
         setRun(next);
         return;
@@ -542,16 +605,63 @@ export default function CheckOutGame() {
         next.pendingGoto = null;
         next.lastWasEncounter = true;
       } else {
+        // OG Mikachu introduction: first hub arrival of the shift.
+        if (target === "hub" && !currentRun.flags.ogMet && currentRun.clock >= 5 && currentRun.nodeId !== "og_meet" && currentRun.nodeId !== "og_meet2") {
+          next.pendingGoto = "hub";
+          next.nodeId = "og_meet";
+          next.lineIdx = 0;
+          playSound("dialBlip");
+          setRun(next);
+          return;
+        }
+        // Absurd ambient roll when returning to the hub.
+        const absurdExcluded = ["rosa_escape", "timeslip2003", "og_meet", "og_meet2", "monitors_broadcast", "hub"];
+        if (
+          target === "hub" &&
+          !absurdExcluded.includes(currentRun.nodeId) &&
+          currentRun.clock >= 25 &&
+          currentRun.clock < DAWN_SOON_AT &&
+          currentRun.clock - (currentRun.flags.lastAbsurdClock ?? -999) >= 40 &&
+          Math.random() < 0.32
+        ) {
+          const lvl = levelFor(currentRun.xp);
+          const seen = currentRun.absurdSeen || [];
+          const pool = ABSURD_EVENTS.filter(
+            (e) => meetsRequires(e.requires, currentRun, lvl) && !seen.slice(-3).includes(e.id)
+          );
+          if (pool.length) {
+            const ev = pool[Math.floor(Math.random() * pool.length)];
+            next.pendingGoto = "hub";
+            next.absurdSeen = [...seen, ev.id];
+            next.flags = { ...next.flags, lastAbsurdClock: currentRun.clock };
+            next.nodeId = ev.id;
+            next.lineIdx = 0;
+            next.lastWasEncounter = true;
+            playSound("dialBlip");
+            setRun(next);
+            return;
+          }
+        }
         // Random encounter roll when leaving a hub node.
-        const fromNode = NODES[currentRun.nodeId];
-        const isEncounterTarget = ENCOUNTERS.some((e) => e.id === target);
+        // Pool: store encounters + absurd customers.
+        const fromNode = NODES[currentRun.nodeId] || OG_NODES[currentRun.nodeId];
+        const isEncounterTarget =
+          ENCOUNTERS.some((e) => e.id === target) || CUSTOMERS.some((e) => e.id === target);
         if (fromNode?.hub && !isEncounterTarget && !currentRun.lastWasEncounter && target !== "hub") {
           const chance = 0.13 + (100 - currentRun.sanity) / 500 + (currentRun.clock >= 120 ? 0.05 : 0);
           if (Math.random() < chance) {
-            const pool = ENCOUNTERS.filter((e) => !currentRun.encSeen.slice(-2).includes(e.id));
+            const lvl = levelFor(currentRun.xp);
+            const seenAll = [...(currentRun.encSeen || []), ...(currentRun.customersSeen || [])];
+            const pool = [...ENCOUNTERS, ...CUSTOMERS].filter(
+              (e) => meetsRequires(e.requires, currentRun, lvl) && !seenAll.slice(-2).includes(e.id)
+            );
             const enc = pool[Math.floor(Math.random() * pool.length)] || ENCOUNTERS[0];
             next.pendingGoto = target;
-            next.encSeen = [...currentRun.encSeen, enc.id];
+            if (CUSTOMERS.some((c) => c.id === enc.id)) {
+              next.customersSeen = [...(currentRun.customersSeen || []), enc.id];
+            } else {
+              next.encSeen = [...currentRun.encSeen, enc.id];
+            }
             next.nodeId = enc.id;
             next.lineIdx = 0;
             next.lastWasEncounter = true;
@@ -569,12 +679,118 @@ export default function CheckOutGame() {
     [finishRun]
   );
 
+  // Monitor feeds: first view pays out lore + effects;
+  // repeat views rotate captions.
+  const viewFeed = useCallback(
+    (feedId) => {
+      if (!run) return;
+      const feed = MONITOR_FEEDS[feedId];
+      if (!feed) return;
+      setMonitorFeed(feedId);
+      let next = applyEffects(run, { minutes: 2 });
+      const first = !run.flags[`feed:${feedId}`];
+      if (first) {
+        next = applyEffects(next, {
+          ...(feed.firstEffects || {}),
+          flags: { ...(feed.firstEffects?.flags || {}), [`feed:${feedId}`]: true },
+        });
+        if (feed.firstEffects?.xp) toast(`+${feed.firstEffects.xp} XP`);
+        if (feed.firstEffects?.sanity) {
+          toast(feed.firstEffects.sanity > 0 ? `sanity +${feed.firstEffects.sanity}` : `sanity ${feed.firstEffects.sanity}`);
+        }
+        setPropLine(feed.firstCaption);
+      } else {
+        const count = run.flags[`feedcount:${feedId}`] || 0;
+        next = applyEffects(next, { flags: { [`feedcount:${feedId}`]: "+1" } });
+        setPropLine(feed.caption[count % feed.caption.length]);
+      }
+      playSound("dialBlip");
+      if (next.sanity <= 0) finishRun("store", next);
+      else setRun(next);
+    },
+    [run, toast, finishRun]
+  );
+
+  // Entering the monitors shows the current feed's caption.
+  useEffect(() => {
+    if (screen === "play" && node?.monitors && run) {
+      const feed = MONITOR_FEEDS[monitorFeed];
+      if (feed && !run.flags[`feed:${monitorFeed}`]) {
+        viewFeed(monitorFeed);
+      } else if (feed) {
+        const count = run.flags[`feedcount:${monitorFeed}`] || 0;
+        setPropLine(feed.caption[count % feed.caption.length]);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run?.nodeId, screen]);
+
+  // Poke-able scene props: rotating reactions, first-poke effects.
+  const pokeProp = useCallback(
+    (prop) => {
+      if (!run) return;
+      const count = run.flags[`poke:${prop.id}`] || 0;
+      setPropLine(prop.lines[count % prop.lines.length]);
+      let next = applyEffects(run, { flags: { [`poke:${prop.id}`]: "+1" } });
+      if (count === 0 && prop.effects) {
+        next = applyEffects(next, prop.effects);
+        if (prop.effects.xp) toast(`+${prop.effects.xp} XP`);
+        if (prop.effects.sanity) {
+          toast(prop.effects.sanity > 0 ? `sanity +${prop.effects.sanity}` : `sanity ${prop.effects.sanity}`);
+        }
+        playSound(prop.effects.sound || "dialBlip");
+      } else {
+        playSound("dialBlip");
+      }
+      if (next.sanity <= 0) finishRun("store", next);
+      else setRun(next);
+    },
+    [run, toast, finishRun]
+  );
+
+  // Ask OG Mikachu: contextual hints with a cooldown.
+  const askOG = useCallback(() => {
+    if (!run || !node) return;
+    const last = run.flags.ogHintClock ?? -999;
+    if (run.clock - last < 15) {
+      setPartnerLine(
+        "Give me a sec, Glitch — I'm patching an aisle in 1987 and the real world at the same time. Multitasking is my love language."
+      );
+      playSound("dialBlip");
+      return;
+    }
+    const hint =
+      OG_HINTS[node.id] || OG_HINTS.default[Math.floor(run.clock / 15) % OG_HINTS.default.length];
+    setPartnerLine(hint);
+    playSound("dialBlip");
+    setRun((r) => (r ? applyEffects(r, { flags: { ogHintClock: r.clock } }) : r));
+  }, [run, node]);
+
   const choose = useCallback(
     (choice) => {
       if (!run) return;
+      // OG Mikachu warns before haunted picks (once each).
+      if (OG_WARNINGS[choice.id] && !warnedIds.includes(choice.id)) {
+        setWarnedIds((w) => [...w, choice.id]);
+        setPartnerLine(OG_WARNINGS[choice.id]);
+        playSound("dialBlip");
+        return;
+      }
+      // Monitor feed switches stay on the monitors node.
+      if (choice.feed) {
+        viewFeed(choice.feed);
+        return;
+      }
+      setPartnerLine(null);
       let next = applyEffects(run, choice.effects);
       if (choice.once) next = applyEffects(next, { flags: { [`chose:${choice.id}`]: true } });
       next.maxDistortion = Math.max(next.maxDistortion, distortion);
+      // OG rescue: once per run, she patches sanity off the edge.
+      if (next.sanity > 0 && next.sanity < 25 && !next.flags.ogRescue && next.clock >= 60) {
+        next = applyEffects(next, { sanity: 10, flags: { ogRescue: true } });
+        setPartnerLine(OG_RESCUE_LINE);
+        toast("✦ OG Mikachu patched your sanity +10");
+      }
       if (choice.effects?.sound) playSound(choice.effects.sound);
       if (choice.effects?.xp) toast(`+${choice.effects.xp} XP`);
       if (choice.effects?.item) {
@@ -599,7 +815,7 @@ export default function CheckOutGame() {
       }
       goTo(choice.goto, next);
     },
-    [run, distortion, level, toast, finishRun, goTo]
+    [run, distortion, level, toast, finishRun, goTo, warnedIds, viewFeed]
   );
 
   const startShift = useCallback(() => {
@@ -611,6 +827,10 @@ export default function CheckOutGame() {
     setEndingId(null);
     setTask(null);
     setPaText(null);
+    setPropLine(null);
+    setPartnerLine(null);
+    setWarnedIds([]);
+    setMonitorFeed("cam-02");
     playSound("doorBell");
   }, []);
 
@@ -784,7 +1004,11 @@ export default function CheckOutGame() {
                           ? "Chalk, salt, and a kind heart."
                           : id === "ritual-shadow"
                             ? "Chalk, salt, and the pen."
-                            : "Let the hum win."}
+                            : id === "signal"
+                              ? "Watch the footage. All of it. Then bring static."
+                              : id === "early"
+                                ? "Audacity is legal tender after 02:00."
+                                : "Let the hum win."}
                 </p>
               </div>
             );
@@ -846,7 +1070,7 @@ export default function CheckOutGame() {
     // `undefined(email)` instead of opening the mail.
     const currentEmail = EMAILS.find((e) => e.id === openEmailId);
     return (
-      <div className="cog" style={cogStyle}>
+      <div className="cog cog-in-game" style={cogStyle}>
         <div className="cog-mail-head">
           <p className="cog-chip">CORNER PROVISIONS EMPLOYEE MAIL</p>
           <p className="cog-mail-sub">
@@ -940,6 +1164,15 @@ export default function CheckOutGame() {
         <span className="cog-topbar-stats">
           Lv.{level} {tier} · {alignLabel(run.align)}
         </span>
+        <button
+          type="button"
+          className="cog-mini-btn cog-og-btn"
+          onClick={askOG}
+          aria-label="Ask OG Mikachu for a hint"
+          title="ask your shift partner"
+        >
+          ✦ OG
+        </button>
         <button type="button" className="cog-mini-btn" onClick={() => setShowLog((v) => !v)}>
           logbook ({run.log.length})
         </button>
@@ -987,8 +1220,71 @@ export default function CheckOutGame() {
               single-column flow is unchanged. */}
           <div className="cog-scroll">
           <div className="cog-scene-wrap">
-            <GameScene scene={node.scene} sprite={node.sprite} distortion={distortion} reducedMotion={reducedMotion} />
-            <span className="cog-scene-chip">{node.chip}</span>
+            {node.monitors ? (
+              <>
+                <div className="cog-scene-fade" key={monitorFeed}>
+                  <GameScene
+                    scene={MONITOR_FEEDS[monitorFeed].scene}
+                    sprite={null}
+                    distortion={distortion}
+                    reducedMotion={reducedMotion}
+                    cctv={{
+                      cam: MONITOR_FEEDS[monitorFeed].cam,
+                      label: MONITOR_FEEDS[monitorFeed].label,
+                      elapsedMin: run.clock,
+                      glitchClocks: CHECKOUT.distortion.clockDisplays,
+                    }}
+                  />
+                </div>
+                <div className="cog-monitor-tiles" role="group" aria-label="Security camera feeds">
+                  {Object.entries(MONITOR_FEEDS).map(([feedId, feed]) => (
+                    <button
+                      key={feedId}
+                      type="button"
+                      className={`cog-monitor-tile${feedId === monitorFeed ? " is-active" : ""}`}
+                      onClick={() => viewFeed(feedId)}
+                      aria-pressed={feedId === monitorFeed}
+                      aria-label={`Watch ${feed.cam} ${feed.label}`}
+                    >
+                      <GameScene scene={feed.scene} sprite={null} distortion={distortion} reducedMotion={reducedMotion} mini />
+                      <span className="cog-monitor-tile-label">{feed.cam}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="cog-scene-fade" key={node.id}>
+                <GameScene
+                  scene={node.scene}
+                  sprite={node.sprite}
+                  distortion={distortion}
+                  reducedMotion={reducedMotion}
+                  cctv={{
+                    cam: node.cam || CAM_BY_SCENE[node.scene] || "CAM 02",
+                    label: node.chip,
+                    elapsedMin: run.clock,
+                    glitchClocks: CHECKOUT.distortion.clockDisplays,
+                  }}
+                />
+              </div>
+            )}
+            {!node.monitors &&
+              (PROPS[node.scene] || []).map((prop) => (
+                <button
+                  key={prop.id}
+                  type="button"
+                  className="cog-prop"
+                  style={{ left: `${prop.x}%`, top: `${prop.y}%` }}
+                  onClick={() => pokeProp(prop)}
+                  aria-label={`Poke: ${prop.label}`}
+                >
+                  <span className="cog-prop-dot" aria-hidden="true" />
+                  <span className="cog-prop-label" aria-hidden="true">{prop.label}</span>
+                </button>
+              ))}
+            {partnerLine && (
+              <GameSprite key={partnerLine} sprite="mikachu" className="cog-partner-pop" />
+            )}
           </div>
 
           <div className="cog-toasts" aria-live="polite">
@@ -1037,6 +1333,22 @@ export default function CheckOutGame() {
                   </p>
                 </div>
               ))}
+              {propLine && (
+                <div className={`cog-line cog-prop-line who-${propLine.who}`}>
+                  {SPEAKERS[propLine.who] && <p className="cog-speaker">{SPEAKERS[propLine.who]}</p>}
+                  <p className="cog-line-text">
+                    {corruptText(fill(propLine.text), distortion, reducedMotion)}
+                  </p>
+                </div>
+              )}
+              {partnerLine && (
+                <div className="cog-line cog-partner-line who-mikachu">
+                  <p className="cog-speaker">{SPEAKERS.mikachu}</p>
+                  <p className="cog-line-text">
+                    {corruptText(fill(partnerLine), distortion, reducedMotion)}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
           </div>
@@ -1061,11 +1373,11 @@ export default function CheckOutGame() {
                 <button
                   key={c.id}
                   type="button"
-                  className={`cog-choice icon-${c.icon}${c.locked ? " is-locked" : ""}`}
+                  className={`cog-choice icon-${c.icon}${c.locked ? " is-locked" : ""}${warnedIds.includes(c.id) ? " is-warned" : ""}`}
                   disabled={c.locked}
                   onClick={() => choose(c)}
                 >
-                  <span aria-hidden="true">{ICONS[c.icon] || ICONS.plain}</span>{" "}
+                  <span aria-hidden="true">{warnedIds.includes(c.id) ? "⚠" : ICONS[c.icon] || ICONS.plain}</span>{" "}
                   {c.locked && c.lockedLabel ? fill(c.lockedLabel) : fill(c.label)}
                 </button>
               ))}
@@ -1125,6 +1437,16 @@ export default function CheckOutGame() {
             <p className="cog-stat-label">Mail</p>
             <p className="cog-stat-note">
               {unreadCount > 0 ? `${unreadCount} unread in the break room ✉` : "inbox quiet. for now."}
+            </p>
+            <p className="cog-stat-note cog-possibilities">
+              ✦ possibilities discovered:{" "}
+              {run.log.length +
+                run.encSeen.length +
+                (run.absurdSeen?.length || 0) +
+                (run.customersSeen?.length || 0) +
+                Object.keys(run.flags).filter((k) => k.startsWith("poke:")).length +
+                Object.keys(run.flags).filter((k) => k.startsWith("feed:")).length}
+              /∞
             </p>
           </div>
           {showLog && (
