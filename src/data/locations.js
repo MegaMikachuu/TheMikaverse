@@ -145,10 +145,12 @@ export const LOCATIONS = [
   },
   {
     // Mikachu's school/library location (art sent Dec 17, 2026).
-    // She is choosing between two finalist looks (grudge1 plaza /
-    // grudge222 cliff city) — decision pending, do not pick for her.
-    // When her pick is uploaded, set `image` to its public path
-    // (e.g. "/art/grudge-library.png") and it drops into the page.
+    // She is RE-choosing between two finalist looks (grudge1
+    // plaza+purple portal / grudge222 cliff+blue portal — the
+    // first pick was an accidental tap). Both looks are built;
+    // the single config spot is GRUDGE_EXTERIOR in
+    // src/data/scenes.js. When her pick's PNG is uploaded, set
+    // `image` to "/art/grudge-library.png" and it drops in.
     path: "/grudge-library",
     label: "The Grudge Library",
     title: "C:\\Mikaverse\\GrudgeLibrary.exe",
@@ -159,7 +161,7 @@ export const LOCATIONS = [
     wy: 30,
     landmark: "library",
     image: null, // ← her art lands here once uploaded + picked
-    blurb: "the Grudge Library — school, library, and portal doors, tucked into the Hexchange District. story loading… Mikachu's still writing this one.",
+    blurb: "the Grudge Library — school, library, and portal doors in the Hexchange District. arrive outside, mind how you enter, and poke the shelves: they whisper back. story loading… Mikachu's still writing this one.",
   },
   {
     path: "/hexchange",

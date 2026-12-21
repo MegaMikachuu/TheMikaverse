@@ -58,7 +58,7 @@ export default function LocationScene({
 
   const rooms = scene.rooms || null;
   const defaultRoomId = rooms ? scene.defaultRoom || rooms[0].id : null;
-  const [roomId, setRoomId] = useState(defaultRoomId);
+  const [roomId, setRoomId] = useState(scene.startRoom || defaultRoomId);
   const room = rooms ? rooms.find((r) => r.id === roomId) || rooms[0] : null;
   const isDefaultRoom = !rooms || room.id === defaultRoomId;
   const hotspots = room ? room.hotspots : scene.hotspots;

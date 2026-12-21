@@ -16,6 +16,12 @@
   box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 26px rgba(46, 230, 168, 0.25);
 }
 
+.grudge-art-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .grudge-page h1 {
   font-size: clamp(1.6rem, 5vw, 2.3rem);
   margin: 0.2em 0;

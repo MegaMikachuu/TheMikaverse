@@ -619,9 +619,363 @@ export function RiftCafeArt() {
 }
 
 // ------------------------------------------------------------
+// GRUDGE LIBRARY — EXTERIOR (Dec 17, 2026 expansion).
+// Mikachu is re-choosing between two finalist looks from her
+// art: "cliff" (grudge222 — cliff city, waterfalls, blue
+// portal) and "plaza" (grudge1 — cobblestone plaza, market
+// stalls, purple portal). Both are built; the single config
+// spot is GRUDGE_EXTERIOR in data/scenes.js. SVG stand-ins
+// until her real PNG is uploaded to /art/grudge-library.png.
+// ------------------------------------------------------------
+const PORTAL_COLORS = {
+  blue: { core: "#eaf7ff", mid: "#7fd4ff", deep: "#2b7fff", edge: "#122a6b", inner: "#bfe9ff" },
+  purple: { core: "#fff7d6", mid: "#b98cff", deep: "#7b2ff7", edge: "#2a0a4a", inner: "#2ee6a8" },
+};
+
+function VrfmTower({ x, y }) {
+  return (
+    <g>
+      {/* concentric signal rings */}
+      <g fill="none" strokeWidth="3" className="art-glow-pulse">
+        <ellipse cx={x} cy={y} rx="150" ry="34" stroke="#ff4fd8" opacity="0.75" />
+        <ellipse cx={x} cy={y} rx="112" ry="25" stroke="#b98cff" opacity="0.8" />
+        <ellipse cx={x} cy={y} rx="74" ry="16" stroke="#7fd4ff" opacity="0.85" />
+      </g>
+      {/* floating tower */}
+      <g>
+        <path d={`M${x - 46} ${y + 96} h92 l-12 20 h-68 Z`} fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <rect x={x - 26} y={y + 34} width="52" height="62" fill="#1b0640" stroke="#6b5b95" strokeWidth="2.5" />
+        <rect x={x - 14} y={y + 44} width="10" height="14" fill="#ffd94d" />
+        <rect x={x + 4} y={y + 44} width="10" height="14" fill="#ff4fd8" />
+        <rect x={x - 5} y={y + 66} width="10" height="14" fill="#ffd94d" />
+        <path d={`M${x - 20} ${y + 34} L${x} ${y + 8} L${x + 20} ${y + 34} Z`} fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+        <path d={`M${x} ${y + 8} v-16`} stroke="#ffd94d" strokeWidth="3" />
+        <circle cx={x} cy={y - 12} r="5" fill="#ff4fd8" className="art-glow-pulse" />
+        {/* spires + under-glow */}
+        <path d={`M${x - 40} ${y + 96} l-8 -26 h16 Z M${x + 40} ${y + 96} l8 -26 h-16 Z`} fill="#2a0a4a" stroke="#6b5b95" strokeWidth="2" />
+        <path d={`M${x - 30} ${y + 116} h60 l-14 22 h-32 Z`} fill="#7b2ff7" opacity="0.55" className="art-glow-pulse" />
+      </g>
+      {/* signal beam down */}
+      <rect x={x - 3} y={y + 138} width="6" height="300" fill="#ff4fd8" opacity="0.5" className="art-glow-pulse" />
+      <text x={x} y={y - 34} textAnchor="middle" fontFamily="'VT323', monospace" fontSize="24" fill="#ffd94d">VRFM 112.9</text>
+      <text x={x} y={y - 14} textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#cdbcf0">The Velvet Rift</text>
+    </g>
+  );
+}
+
+function FlyingBook({ x, y, s = 1, flip = false }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} className="art-float">
+      <path d="M0 0 c10 -6 22 -6 30 0 c8 -6 20 -6 30 0 v12 c-10 -5 -22 -5 -30 0 c-8 -5 -20 -5 -30 0 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
+      <path d="M30 0 v12" stroke="#2a0a4a" strokeWidth="2" />
+      <path d="M8 3 h16 M36 3 h16" stroke="#6b5b95" strokeWidth="1.6" />
+    </g>
+  );
+}
+
+function CrystalBall({ x, y, r = 20 }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r={r + 8} fill="#7fd4ff" opacity="0.16" className="art-glow-pulse" />
+      <circle cx={x} cy={y} r={r} fill="#2a0a4a" stroke="#7fd4ff" strokeWidth="2.5" />
+      <path d={`M${x - r * 0.5} ${y + 2} q${r * 0.5} -${r * 0.9} ${r} -2 q-${r * 0.5} ${r * 0.7} -${r} 2`} fill="#b98cff" opacity="0.8" className="art-spin-slow" />
+      <path d={`M${x - r * 0.8} ${y + r + 2} h${r * 1.6} l-6 10 h-${r * 1.6 - 12} Z`} fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+    </g>
+  );
+}
+
+function MarketStall({ x, y, w = 250 }) {
+  return (
+    <g>
+      {/* posts + canopy */}
+      <rect x={x + 8} y={y + 60} width="9" height="110" fill="#241047" />
+      <rect x={x + w - 17} y={y + 60} width="9" height="110" fill="#241047" />
+      <path d={`M${x - 10} ${y + 62} L${x + w / 2} ${y + 6} L${x + w + 10} ${y + 62} Z`} fill="#5c1a4a" stroke="#ff4fd8" strokeWidth="2.5" />
+      <path d={`M${x - 10} ${y + 62} q${w / 4} 16 ${w / 2} 0 q${w / 4} 16 ${w / 2} 0`} fill="none" stroke="#ff4fd8" strokeWidth="2" />
+      {/* counter + shelves of wonders */}
+      <rect x={x} y={y + 132} width={w} height="14" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+      <rect x={x + 6} y={y + 146} width={w - 12} height="30" fill="#1b0640" stroke="#6b5b95" strokeWidth="2" />
+      {[0, 1, 2, 3, 4, 5].map((c) => (
+        <rect key={c} x={x + 18 + c * ((w - 36) / 6)} y={y + 150} width="14" height="22" fill={["#7b2ff7", "#0e5c46", "#8a6d00", "#5c1a4a", "#123a4a", "#ff4fd8"][c]} stroke="#12081f" strokeWidth="1.4" />
+      ))}
+      {/* lanterns */}
+      {[x + 26, x + w - 26].map((lx) => (
+        <g key={lx}>
+          <rect x={lx - 7} y={y + 74} width="14" height="18" fill="#ffe9a8" stroke="#8a6d00" strokeWidth="2" />
+          <circle cx={lx} cy={y + 83} r="14" fill="#ffd94d" opacity="0.2" className="art-glow-pulse" />
+        </g>
+      ))}
+      <CrystalBall x={x + w / 2} y={y + 104} r={19} />
+    </g>
+  );
+}
+
+function GiantBook({ x, y, s = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-90 0 c30 -16 62 -16 90 0 c28 -16 60 -16 90 0 v34 c-30 -14 -62 -14 -90 0 c-28 -14 -60 -14 -90 0 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="3.5" />
+      <path d="M0 0 v34" stroke="#2a0a4a" strokeWidth="3" />
+      <path d="M-70 6 h52 M-70 16 h44 M18 6 h52 M18 16 h40" stroke="#6b5b95" strokeWidth="2.4" />
+      <path d="M44 -6 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#7b2ff7" />
+      <path d="M-44 -6 l2.4 6.4 6.4 2.4 -6.4 2.4 -2.4 6.4 -2.4 -6.4 -6.4 -2.4 6.4 -2.4 Z" fill="#ff4fd8" />
+      <path d="M-96 36 h192 l-10 12 h-172 Z" fill="#5c1a4a" stroke="#ffd94d" strokeWidth="2.5" />
+    </g>
+  );
+}
+
+function RuneCircle({ x, y, r = 44 }) {
+  return (
+    <g className="art-glow-pulse">
+      <ellipse cx={x} cy={y} rx={r} ry={r * 0.34} fill="none" stroke="#ff4fd8" strokeWidth="2.5" opacity="0.8" />
+      <ellipse cx={x} cy={y} rx={r * 0.62} ry={r * 0.21} fill="none" stroke="#b98cff" strokeWidth="2" opacity="0.8" />
+      <path d={`M${x} ${y - r * 0.3} l${r * 0.26} ${r * 0.2} l-${r * 0.52} 0 Z M${x} ${y + r * 0.3} l${r * 0.26} -${r * 0.2} l-${r * 0.52} 0 Z`} fill="none" stroke="#ff4fd8" strokeWidth="1.8" opacity="0.85" />
+    </g>
+  );
+}
+
+// The castle-library itself, centered at cx with its base at
+// baseY. Shared by both exterior variants.
+function GrudgeCastle({ cx, baseY, portal = "blue" }) {
+  const pc = PORTAL_COLORS[portal] || PORTAL_COLORS.blue;
+  const tower = (tx, tw, th) => (
+    <g key={tx}>
+      <rect x={tx} y={baseY - th} width={tw} height={th} fill="#241047" stroke="#6b5b95" strokeWidth="2.5" />
+      <path d={`M${tx - 8} ${baseY - th} L${tx + tw / 2} ${baseY - th - 62} L${tx + tw + 8} ${baseY - th} Z`} fill="#3b1470" stroke="#b98cff" strokeWidth="2" />
+      <path d={`M${tx + tw / 2} ${baseY - th - 62} v-18`} stroke="#ffd94d" strokeWidth="3" />
+      <circle cx={tx + tw / 2} cy={baseY - th - 84} r="4" fill="#ffd94d" className="art-glow-pulse" />
+      {[0, 1, 2].map((r) => (
+        <rect key={r} x={tx + tw / 2 - 7} y={baseY - th + 26 + r * 44} width="14" height="20" fill={r === 1 ? "#ff4fd8" : "#ffd94d"} opacity="0.95" />
+      ))}
+    </g>
+  );
+  return (
+    <g>
+      {tower(cx - 330, 84, 300)}
+      {tower(cx + 246, 84, 300)}
+      {tower(cx - 150, 64, 372)}
+      {tower(cx + 86, 64, 372)}
+      {/* main body */}
+      <rect x={cx - 260} y={baseY - 250} width="520" height="250" fill="#1b0640" stroke="#6b5b95" strokeWidth="3" />
+      <path d={`M${cx - 272} ${baseY - 250} L${cx} ${baseY - 348} L${cx + 272} ${baseY - 250} Z`} fill="#2a0a4a" stroke="#b98cff" strokeWidth="2.5" />
+      {/* stained glass */}
+      <g>
+        <path d={`M${cx - 62} ${baseY - 168} v-84 a62 52 0 0 1 124 0 v84 Z`} fill="#3b1470" stroke="#ffd94d" strokeWidth="3" />
+        <path d={`M${cx - 48} ${baseY - 168} v-76 a48 40 0 0 1 96 0 v76 Z`} fill="#ff9a3d" opacity="0.85" className="art-glow-pulse" />
+        <path d={`M${cx} ${baseY - 252} v84 M${cx - 48} ${baseY - 204} h96`} stroke="#ffd94d" strokeWidth="2.4" />
+        <path d={`M${cx} ${baseY - 228} l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 Z`} fill="#ff4fd8" />
+      </g>
+      {/* lit windows */}
+      <g fill="#ffd94d">
+        {[-210, -150, 130, 190].map((dx) => (
+          <rect key={dx} x={cx + dx} y={baseY - 210} width="16" height="24" />
+        ))}
+        {[-210, -150, 130, 190].map((dx) => (
+          <rect key={dx} x={cx + dx} y={baseY - 150} width="16" height="24" opacity="0.85" />
+        ))}
+      </g>
+      {/* sign */}
+      <g>
+        <rect x={cx - 190} y={baseY - 158} width="380" height="42" fill="#12081f" stroke="#ffd94d" strokeWidth="3" />
+        <text x={cx} y={baseY - 129} textAnchor="middle" fontFamily="'VT323', monospace" fontSize="30" fill="#ffd94d">THE GRUDGE LIBRARY</text>
+      </g>
+      {/* portal doorway */}
+      <g>
+        <path d={`M${cx - 72} ${baseY} V${baseY - 96} a72 60 0 0 1 144 0 V${baseY} Z`} fill="#12081f" stroke="#ffd94d" strokeWidth="3.5" />
+        <ellipse cx={cx} cy={baseY - 62} rx="46" ry="58" fill={pc.deep} className="art-glow-pulse" />
+        <ellipse cx={cx} cy={baseY - 62} rx="32" ry="44" fill={pc.mid} opacity="0.85" className="art-glow-pulse" />
+        <ellipse cx={cx} cy={baseY - 62} rx="17" ry="26" fill={pc.core} opacity="0.9" />
+        <g className="art-spin-slow">
+          <path d={`M${cx} ${baseY - 96} l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z`} fill="#fff7d6" />
+        </g>
+        {/* steps + lanterns */}
+        <g fill="#241047" stroke="#ffd94d" strokeWidth="2">
+          <rect x={cx - 96} y={baseY} width="192" height="12" />
+          <rect x={cx - 116} y={baseY + 12} width="232" height="12" />
+        </g>
+        {[cx - 120, cx + 120].map((lx) => (
+          <g key={lx}>
+            <rect x={lx - 3} y={baseY - 54} width="6" height="54" fill="#12081f" />
+            <rect x={lx - 9} y={baseY - 76} width="18" height="22" fill="#ffe9a8" stroke="#8a6d00" strokeWidth="2" />
+            <circle cx={lx} cy={baseY - 65} r="17" fill="#ffd94d" opacity="0.22" className="art-glow-pulse" />
+          </g>
+        ))}
+      </g>
+      {/* ivy + candles at the base */}
+      <g fill="#0e5c46" opacity="0.8">
+        <ellipse cx={cx - 240} cy={baseY - 30} rx="36" ry="20" />
+        <ellipse cx={cx + 240} cy={baseY - 30} rx="36" ry="20" />
+        <ellipse cx={cx - 200} cy={baseY - 120} rx="22" ry="30" />
+        <ellipse cx={cx + 200} cy={baseY - 120} rx="22" ry="30" />
+      </g>
+    </g>
+  );
+}
+
+function GrudgeCliffExterior({ portal }) {
+  const pc = PORTAL_COLORS[portal] || PORTAL_COLORS.blue;
+  return (
+    <svg viewBox="0 0 1600 550" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="grudgeSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#12083a" />
+          <stop offset="60%" stopColor="#2a0a5e" />
+          <stop offset="100%" stopColor="#4a1470" />
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="550" fill="url(#grudgeSky)" />
+      <WideStars span={1600} seed={11} />
+      <MoonCrescent x={380} y={92} r={30} />
+      <g stroke="#ffd94d" strokeWidth="2.4" opacity="0.7">
+        <path d="M366 116 v14 M380 120 v18 M394 116 v12" />
+      </g>
+      {/* clouds */}
+      <g fill="#3b1470" opacity="0.55">
+        <ellipse cx="180" cy="70" rx="150" ry="30" />
+        <ellipse cx="1150" cy="60" rx="180" ry="32" />
+        <ellipse cx="640" cy="46" rx="130" ry="24" />
+      </g>
+      {/* floating island annex, left */}
+      <g>
+        <path d="M60 210 h240 l-40 90 h-160 Z" fill="#241047" stroke="#6b5b95" strokeWidth="2.5" />
+        <rect x="92" y="120" width="176" height="92" fill="#1b0640" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M82 120 L180 74 L278 120 Z" fill="#3b1470" stroke="#b98cff" strokeWidth="2" />
+        <g fill="#ffd94d">
+          <rect x="116" y="140" width="18" height="26" />
+          <rect x="168" y="140" width="18" height="26" />
+          <rect x="220" y="140" width="18" height="26" fill="#ff4fd8" />
+          <rect x="168" y="178" width="18" height="34" />
+        </g>
+        {/* purple waterfalls off the island */}
+        <g stroke="#b98cff" strokeWidth="5" opacity="0.75" className="art-glow-pulse">
+          <path d="M120 300 v84" />
+          <path d="M180 300 v110" />
+          <path d="M240 300 v74" />
+        </g>
+      </g>
+      {/* small floating isles */}
+      {[[1050, 150], [480, 180], [1240, 240]].map(([x, y]) => (
+        <g key={x}>
+          <path d={`M${x - 44} ${y} h88 l-20 34 h-48 Z`} fill="#241047" stroke="#6b5b95" strokeWidth="2" />
+          <circle cx={x} cy={y - 12} r="13" fill="#7fd4ff" opacity="0.8" className="art-glow-pulse" />
+          <path d={`M${x} ${y + 34} v40`} stroke="#b98cff" strokeWidth="4" opacity="0.7" className="art-glow-pulse" />
+        </g>
+      ))}
+      <FlyingBook x={560} y={120} s={0.9} />
+      <FlyingBook x={1020} y={96} s={0.8} flip />
+      <FlyingBook x={300} y={240} s={0.7} />
+      {/* the cliff + castle */}
+      <path d="M470 550 L540 452 h520 L1130 550 Z" fill="#1b0640" stroke="#6b5b95" strokeWidth="2.5" />
+      <path d="M540 452 h520 l14 26 H526 Z" fill="#241047" />
+      <GrudgeCastle cx={800} baseY={452} portal={portal} />
+      {/* cliff waterfalls */}
+      <g stroke={pc.mid} strokeWidth="7" opacity="0.8" className="art-glow-pulse">
+        <path d="M560 478 v72" />
+        <path d="M1040 478 v72" />
+      </g>
+      <g stroke="#b98cff" strokeWidth="4" opacity="0.6">
+        <path d="M600 478 v60" />
+        <path d="M1000 478 v60" />
+      </g>
+      {/* plaza foreground */}
+      <Cobblestones y={492} width={1600} />
+      <MarketStall x={30} y={300} w={260} />
+      <GiantBook x={430} y={492} s={0.95} />
+      <RuneCircle x={700} y={524} r={46} />
+      <RuneCircle x={950} y={532} r={38} />
+      <CrystalBall x={1250} y={468} r={22} />
+      <g>
+        <rect x="1180" y="492" width="90" height="16" fill="#5c1a4a" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="1192" y="476" width="66" height="16" fill="#123a4a" stroke="#7fd4ff" strokeWidth="2" />
+        <rect x="1296" y="492" width="90" height="16" fill="#8a6d00" stroke="#ffd94d" strokeWidth="2" />
+      </g>
+      {/* candles along the plaza */}
+      {[320, 640, 1120, 1420].map((x) => (
+        <g key={x}>
+          <rect x={x - 4} y="500" width="8" height="20" fill="#efe7ff" />
+          <path d={`M${x} 490 q4 7 0 12 q-4 -5 0 -12`} fill="#ffb84d" className="art-glow-pulse" />
+          <circle cx={x} cy="496" r="12" fill="#ffd94d" opacity="0.2" />
+        </g>
+      ))}
+      {/* far mountains, right */}
+      <path d="M1440 550 L1520 400 L1600 470 V550 Z" fill="#160833" opacity="0.9" />
+      <VrfmTower x={1380} y={118} />
+      <text x="800" y="542" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#cdbcf0">
+        the Grudge Library — mind how you enter
+      </text>
+    </svg>
+  );
+}
+
+function GrudgePlazaExterior({ portal }) {
+  return (
+    <svg viewBox="0 0 1600 550" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="grudgePlazaSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#12083a" />
+          <stop offset="60%" stopColor="#2a0a5e" />
+          <stop offset="100%" stopColor="#3b1470" />
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="550" fill="url(#grudgePlazaSky)" />
+      <WideStars span={1600} seed={13} />
+      <MoonCrescent x={220} y={92} r={30} />
+      <g fill="#3b1470" opacity="0.55">
+        <ellipse cx="520" cy="58" rx="160" ry="28" />
+        <ellipse cx="1080" cy="70" rx="150" ry="26" />
+      </g>
+      <FlyingBook x={420} y={130} s={0.9} />
+      <FlyingBook x={1150} y={110} s={0.8} flip />
+      <FlyingBook x={700} y={80} s={0.7} />
+      {/* side rooftops framing the plaza */}
+      <g fill="#1b0640" stroke="#6b5b95" strokeWidth="2.5">
+        <path d="M0 470 V300 l60 -40 60 40 V470 Z" />
+        <path d="M1600 470 V300 l-60 -40 -60 40 V470 Z" />
+      </g>
+      <g fill="#ffd94d">
+        <rect x="40" y="330" width="16" height="22" />
+        <rect x="1544" y="330" width="16" height="22" />
+      </g>
+      <GrudgeCastle cx={800} baseY={452} portal={portal} />
+      {/* plaza */}
+      <Cobblestones y={470} width={1600} />
+      <MarketStall x={70} y={290} w={250} />
+      <MarketStall x={1280} y={290} w={250} />
+      <GiantBook x={560} y={500} s={0.95} />
+      <RuneCircle x={990} y={520} r={48} />
+      <RuneCircle x={380} y={528} r={36} />
+      <CrystalBall x={1170} y={472} r={20} />
+      <g>
+        <rect x="1080" y="496" width="90" height="16" fill="#5c1a4a" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="1092" y="480" width="66" height="16" fill="#123a4a" stroke="#7fd4ff" strokeWidth="2" />
+      </g>
+      {[300, 720, 1240, 1480].map((x) => (
+        <g key={x}>
+          <rect x={x - 4} y="502" width="8" height="20" fill="#efe7ff" />
+          <path d={`M${x} 492 q4 7 0 12 q-4 -5 0 -12`} fill="#ffb84d" className="art-glow-pulse" />
+          <circle cx={x} cy="498" r="12" fill="#ffd94d" opacity="0.2" />
+        </g>
+      ))}
+      <VrfmTower x={1380} y={128} />
+      <text x="800" y="542" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#cdbcf0">
+        the Grudge Library — mind how you enter
+      </text>
+    </svg>
+  );
+}
+
+export function GrudgeExteriorArt({ variant = "cliff", portal = "blue" }) {
+  return variant === "plaza" ? (
+    <GrudgePlazaExterior portal={portal} />
+  ) : (
+    <GrudgeCliffExterior portal={portal} />
+  );
+}
+
+// ------------------------------------------------------------
 // GRUDGE LIBRARY — interior: towering shelves, portal, window.
 // ------------------------------------------------------------
-export function GrudgeLibraryArt() {
+export function GrudgeLibraryArt({ portal = "blue" }) {
+  const pc = PORTAL_COLORS[portal] || PORTAL_COLORS.blue;
   const shelfWall = (x, w) => (
     <g key={x}>
       <rect x={x} y="60" width={w} height="380" fill="#1b0640" stroke="#6b5b95" strokeWidth="2.5" />
@@ -652,9 +1006,9 @@ export function GrudgeLibraryArt() {
           <stop offset="100%" stopColor="#0a0518" />
         </linearGradient>
         <radialGradient id="portalGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#b98cff" />
-          <stop offset="55%" stopColor="#7b2ff7" />
-          <stop offset="100%" stopColor="#2a0a4a" />
+          <stop offset="0%" stopColor={pc.core} />
+          <stop offset="55%" stopColor={pc.mid} />
+          <stop offset="100%" stopColor={pc.edge} />
         </radialGradient>
       </defs>
       <rect width="1120" height="550" fill="url(#libWall)" />
@@ -666,6 +1020,10 @@ export function GrudgeLibraryArt() {
         <path d="M44 440 V300 a38 38 0 0 1 76 0 V440 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
         <path d="M56 440 V312 a26 26 0 0 1 52 0 V440 Z" fill="#ffe9a8" opacity="0.35" className="art-glow-pulse" />
         <text x="82" y="282" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#ffd94d">READING ROOM</text>
+        {/* the little plaque — formerly a school? records disagree */}
+        <rect x="34" y="226" width="96" height="34" fill="#241047" stroke="#ffd94d" strokeWidth="2" />
+        <text x="82" y="240" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="12" fill="#ffd94d">formerly a school?</text>
+        <text x="82" y="254" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="12" fill="#cdbcf0">records disagree</text>
       </g>
       <g>
         <path d="M1000 440 V300 a38 38 0 0 1 76 0 V440 Z" fill="#241047" stroke="#b98cff" strokeWidth="2.5" />
@@ -685,7 +1043,7 @@ export function GrudgeLibraryArt() {
       {/* the purple portal door, center */}
       <g>
         <path d="M336 440 V250 a64 64 0 0 1 128 0 V440 Z" fill="url(#portalGlow)" stroke="#ffd94d" strokeWidth="3" className="art-glow-pulse" />
-        <path d="M358 440 V264 a42 42 0 0 1 84 0 V440 Z" fill="#2ee6a8" opacity="0.35" />
+        <path d="M358 440 V264 a42 42 0 0 1 84 0 V440 Z" fill={pc.inner} opacity="0.35" />
         <g className="art-spin-slow" opacity="0.8">
           <path d="M400 250 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#fff7d6" />
         </g>
@@ -708,6 +1066,34 @@ export function GrudgeLibraryArt() {
         <path d="M196 440 L228 120 M224 440 L256 120" />
         <path d="M208 360 h26 M216 280 h26 M224 200 h26" />
       </g>
+      {/* dust motes in the window light */}
+      <g fill="#ffe9a8" className="art-glow-pulse">
+        <circle cx="640" cy="196" r="3" opacity="0.9" />
+        <circle cx="668" cy="222" r="2.4" opacity="0.7" />
+        <circle cx="696" cy="204" r="2.8" opacity="0.85" />
+        <circle cx="656" cy="248" r="2.2" opacity="0.6" />
+        <circle cx="688" cy="240" r="3.2" opacity="0.8" />
+        <circle cx="628" cy="228" r="2" opacity="0.55" />
+      </g>
+      {/* the drifting book */}
+      <g transform="translate(318 128) scale(0.85)" className="art-float">
+        <path d="M0 0 c10 -6 22 -6 30 0 c8 -6 20 -6 30 0 v12 c-10 -5 -22 -5 -30 0 c-8 -5 -20 -5 -30 0 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
+        <path d="M30 0 v12" stroke="#2a0a4a" strokeWidth="2" />
+        <path d="M30 -12 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z" fill="#ffd94d" />
+      </g>
+      {/* the checkout card, on the reading table */}
+      <g transform="rotate(-6 668 380)">
+        <rect x="646" y="368" width="44" height="26" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
+        <path d="M652 376 h32 M652 383 h24 M652 390 h28" stroke="#6b5b95" strokeWidth="1.8" />
+        <circle cx="682" cy="388" r="5" fill="none" stroke="#ff4fd8" strokeWidth="1.8" />
+      </g>
+      {/* front steps down to outside */}
+      <g fill="#241047" stroke="#ffd94d" strokeWidth="2">
+        <rect x="330" y="442" width="140" height="11" />
+        <rect x="318" y="453" width="164" height="11" />
+        <rect x="306" y="464" width="188" height="11" />
+      </g>
+      <text x="400" y="496" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#6b5b95">↓ outside</text>
       {/* floor */}
       <rect x="-160" y="440" width="1120" height="110" fill="#0d0620" />
       <g fill="#241047" opacity="0.8">
@@ -789,6 +1175,45 @@ export function GrudgeReadingRoomArt() {
       {lamp(410, 346)}
       {lamp(700, 346)}
       {lamp(890, 346)}
+      {/* the Vibe Check desk sign, on the second table */}
+      <g>
+        <rect x="812" y="330" width="104" height="40" fill="#12081f" stroke="#ffd94d" strokeWidth="2.5" />
+        <text x="864" y="347" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#ffd94d">LIT VIBES</text>
+        <text x="864" y="363" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="12" fill="#cdbcf0">vibe check desk</text>
+        <path d="M838 370 v10 M890 370 v10" stroke="#ffd94d" strokeWidth="2.4" />
+      </g>
+      {/* margin notes — an open book mid-argument */}
+      <g>
+        <path d="M300 380 c12 -7 26 -7 36 0 c10 -7 24 -7 36 0 v12 c-12 -6 -26 -6 -36 0 c-10 -6 -24 -6 -36 0 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
+        <path d="M336 380 v12" stroke="#2a0a4a" strokeWidth="2" />
+        <path d="M308 384 h20 M308 389 h16 M344 384 h20" stroke="#6b5b95" strokeWidth="1.8" />
+        <path d="M344 389 h14" stroke="#ff4fd8" strokeWidth="2" />
+        <path d="M352 374 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#ffd94d" />
+      </g>
+      {/* the sleeping book, back shelf */}
+      <g>
+        <rect x="788" y="142" width="26" height="36" fill="#5c1a4a" stroke="#12081f" strokeWidth="1.6" transform="rotate(-7 801 160)" />
+        <text x="822" y="150" fontFamily="'VT323', monospace" fontSize="18" fill="#7fd4ff" className="art-float">z</text>
+        <text x="834" y="138" fontFamily="'VT323', monospace" fontSize="22" fill="#7fd4ff" className="art-float">z</text>
+        <text x="850" y="124" fontFamily="'VT323', monospace" fontSize="26" fill="#7fd4ff" className="art-float">z</text>
+      </g>
+      {/* Ink's nook — empty chair, warm drink, a note.
+          Presence only; Ink's details are Mikachu's to give. */}
+      <g>
+        <path d="M22 486 V420 a26 26 0 0 1 52 0 V486 Z" fill="#5c1a4a" stroke="#ff4fd8" strokeWidth="2.5" />
+        <rect x="16" y="452" width="64" height="16" fill="#3b1470" stroke="#ff4fd8" strokeWidth="2" />
+        <rect x="22" y="468" width="10" height="22" fill="#241047" />
+        <rect x="64" y="468" width="10" height="22" fill="#241047" />
+        {/* side table + warm drink */}
+        <rect x="86" y="450" width="34" height="8" fill="#3b1470" stroke="#ffd94d" strokeWidth="2" />
+        <rect x="99" y="458" width="8" height="32" fill="#241047" />
+        <path d="M94 436 h18 l-3 14 h-12 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
+        <path d="M99 430 q3 -6 0 -11 M107 430 q3 -6 0 -11" stroke="#7fd4ff" strokeWidth="2" fill="none" className="art-glow-pulse" />
+        {/* the note, under a smooth stone */}
+        <rect x="84" y="486" width="40" height="24" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" transform="rotate(-4 104 498)" />
+        <ellipse cx="104" cy="494" rx="9" ry="6" fill="#6b5b95" stroke="#12081f" strokeWidth="1.6" />
+        <circle cx="48" cy="416" r="20" fill="#ffd94d" opacity="0.14" className="art-glow-pulse" />
+      </g>
       {/* a lone candle at the far end */}
       <g>
         <rect x="548" y="352" width="9" height="28" fill="#efe7ff" />
@@ -812,7 +1237,8 @@ export function GrudgeReadingRoomArt() {
 // GRUDGE LIBRARY — Portal Alcove (Phase 8): the portal, up
 // close. Plaques, steps, a thread of gold light.
 // ------------------------------------------------------------
-export function GrudgePortalAlcoveArt() {
+export function GrudgePortalAlcoveArt({ portal = "blue" }) {
+  const pc = PORTAL_COLORS[portal] || PORTAL_COLORS.blue;
   return (
     <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
@@ -821,10 +1247,10 @@ export function GrudgePortalAlcoveArt() {
           <stop offset="100%" stopColor="#0a0518" />
         </linearGradient>
         <radialGradient id="alcoveGlow" cx="50%" cy="42%" r="55%">
-          <stop offset="0%" stopColor="#fff7d6" />
-          <stop offset="35%" stopColor="#b98cff" />
-          <stop offset="70%" stopColor="#7b2ff7" />
-          <stop offset="100%" stopColor="#2a0a4a" />
+          <stop offset="0%" stopColor={pc.core} />
+          <stop offset="35%" stopColor={pc.mid} />
+          <stop offset="70%" stopColor={pc.deep} />
+          <stop offset="100%" stopColor={pc.edge} />
         </radialGradient>
       </defs>
       <rect width="1120" height="550" fill="url(#alcoveWall)" />
@@ -835,7 +1261,15 @@ export function GrudgePortalAlcoveArt() {
       {/* the portal, close */}
       <g>
         <ellipse cx="560" cy="300" rx="150" ry="185" fill="url(#alcoveGlow)" className="art-glow-pulse" />
-        <ellipse cx="560" cy="300" rx="104" ry="140" fill="#2ee6a8" opacity="0.22" />
+        <ellipse cx="560" cy="300" rx="104" ry="140" fill={pc.inner} opacity="0.22" />
+        {/* the glimpse shimmer — the portal almost showing something */}
+        <ellipse cx="560" cy="252" rx="58" ry="74" fill="#ffffff" opacity="0.16" className="art-glow-pulse" />
+        <path d="M528 214 q32 -18 64 0 q-32 14 -64 0" fill="#ffffff" opacity="0.35" className="art-glow-pulse" />
+        {/* echo rings off the portal's edge */}
+        <g fill="none" stroke={pc.mid} strokeWidth="2.4" className="art-glow-pulse">
+          <path d="M690 260 a70 90 0 0 1 0 90" opacity="0.8" />
+          <path d="M716 244 a92 118 0 0 1 0 122" opacity="0.5" />
+        </g>
         <g className="art-spin-slow" opacity="0.9">
           <path d="M560 190 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6 Z" fill="#fff7d6" />
         </g>
@@ -870,6 +1304,16 @@ export function GrudgePortalAlcoveArt() {
         <path d="M54 470 V352 a22 22 0 0 1 44 0 V470 Z" fill="#ffe9a8" opacity="0.3" className="art-glow-pulse" />
         <text x="76" y="322" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">MAIN HALL</text>
       </g>
+      {/* candle offerings at the foot of the steps */}
+      <g>
+        {[[356, 452], [374, 458], [392, 450], [366, 466], [384, 468]].map(([x, y]) => (
+          <g key={x}>
+            <rect x={x - 4} y={y} width="8" height="16" fill="#efe7ff" />
+            <path d={`M${x} ${y - 8} q3.4 6 0 10 q-3.4 -4 0 -10`} fill="#ffb84d" className="art-glow-pulse" />
+            <circle cx={x} cy={y - 3} r="10" fill="#ffd94d" opacity="0.18" />
+          </g>
+        ))}
+      </g>
       {/* candles flanking the steps */}
       {[400, 720].map((x) => (
         <g key={x}>
@@ -880,7 +1324,7 @@ export function GrudgePortalAlcoveArt() {
       ))}
       <rect y="486" width="1120" height="64" fill="#0d0620" />
       <text x="560" y="530" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
-        it hums the color purple
+        {`it hums the color ${portal}`}
       </text>
     </svg>
   );
@@ -935,8 +1379,39 @@ export function GrudgeStacksArt() {
         <g stroke="#2ee6a8" strokeWidth="2.4" fill="none" className="art-glow-pulse">
           <path d="M528 366 a34 22 0 0 1 64 0" />
           <path d="M516 356 a48 30 0 0 1 88 0" opacity="0.6" />
+          <path d="M500 344 a64 42 0 0 1 120 0" opacity="0.4" />
+          <path d="M484 332 a80 54 0 0 1 152 0" opacity="0.25" />
+        </g>
+        {/* the answering hum, deep in the aisle */}
+        <g stroke="#7fd4ff" strokeWidth="2.2" fill="none" className="art-glow-pulse">
+          <path d="M540 196 a22 14 0 0 1 40 0" opacity="0.85" />
+          <path d="M530 188 a32 20 0 0 1 60 0" opacity="0.5" />
         </g>
         <path d="M560 344 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#2ee6a8" />
+      </g>
+      {/* whispering shelves — books leaning out, listening */}
+      <g>
+        <rect x="150" y="186" width="20" height="34" fill="#7b2ff7" stroke="#12081f" strokeWidth="1.6" transform="rotate(-12 160 203)" />
+        <rect x="196" y="182" width="20" height="38" fill="#0e5c46" stroke="#12081f" strokeWidth="1.6" transform="rotate(9 206 201)" />
+        <g fill="none" stroke="#cdbcf0" strokeWidth="2" className="art-glow-pulse">
+          <path d="M138 176 a26 16 0 0 1 52 0" opacity="0.8" />
+          <path d="M128 168 a38 24 0 0 1 72 0" opacity="0.45" />
+        </g>
+      </g>
+      {/* height marks carved into the ladder rail */}
+      <g stroke="#ffd94d" strokeWidth="2.2">
+        <path d="M742 232 h12 M744 252 h9 M746 272 h12" />
+      </g>
+      <text x="772" y="238" fontFamily="'VT323', monospace" fontSize="14" fill="#ffd94d">M.</text>
+      {/* the book cart, on its route */}
+      <g>
+        <path d="M852 428 h104 l-12 52 h-80 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <rect x="866" y="404" width="20" height="26" fill="#7b2ff7" stroke="#12081f" strokeWidth="1.6" transform="rotate(-6 876 417)" />
+        <rect x="892" y="400" width="20" height="30" fill="#0e5c46" stroke="#12081f" strokeWidth="1.6" />
+        <rect x="918" y="406" width="20" height="24" fill="#8a6d00" stroke="#12081f" strokeWidth="1.6" transform="rotate(5 928 418)" />
+        <circle cx="878" cy="492" r="10" fill="#12081f" stroke="#ffd94d" strokeWidth="2.5" />
+        <circle cx="932" cy="492" r="10" fill="#12081f" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M956 436 h22" stroke="#ffd94d" strokeWidth="3.5" />
       </g>
       {/* grudge index-card drawer */}
       <g>

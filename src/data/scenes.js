@@ -29,6 +29,165 @@
 // Grudge Library declares `rooms` instead of flat hotspots.
 // ============================================================
 
+// ============================================================
+// GRUDGE LIBRARY EXTERIOR — Mikachu is RE-CHOOSING the final
+// look (Dec 17, 2026: the first pick was an accidental tap).
+// Two finalists: "cliff" (grudge222 — cliff city, waterfalls,
+// blue portal) vs "plaza" (grudge1 — cobblestone plaza,
+// purple portal) — or both. THIS is the single config spot:
+// flip `variant` + `portal` here and the exterior art, the
+// interior portal color, and the exterior hotspots all follow.
+// When her real PNG is uploaded, set `image` on the location
+// in data/locations.js ("/art/grudge-library.png").
+// ============================================================
+export const GRUDGE_EXTERIOR = { variant: "plaza", portal: "purple" };
+
+const GRUDGE_EXTERIOR_HOTSPOTS = {
+  cliff: [
+    {
+      id: "grudge-sign",
+      label: "THE GRUDGE LIBRARY sign",
+      glyph: "castle",
+      x: 50,
+      y: 45,
+      heading: "THE GRUDGE LIBRARY ✦",
+      body: "the sign is gold, the castle is older than the cliff it sits on, and the waterfalls keep the whole place humming. school, library, portal doors — the Grudge contains multitudes, Glitch.",
+    },
+    {
+      id: "front-door",
+      label: "the portal doorway",
+      glyph: "portal",
+      x: 50,
+      y: 67,
+      heading: "the front door ✦",
+      body: "the doorway glows blue — portal weather, spilling down the steps. mind how you enter: choices matter here, and the library notices how you treat its doors.",
+      room: "main-hall",
+      roomLabel: "step inside",
+    },
+    {
+      id: "vrfm-tower",
+      label: "the VRFM tower",
+      glyph: "radio",
+      x: 86.3,
+      y: 20,
+      heading: "VRFM 112.9 ✦",
+      body: "the Velvet Rift's tower floats past the rooftops, rings of signal beaming down. from the Grudge's cliff you can almost hear it — 112.9, the station the whole Mikaverse hums along to.",
+    },
+    {
+      id: "floating-island",
+      label: "the floating island library",
+      glyph: "book",
+      x: 10,
+      y: 32,
+      heading: "the floating annex ✦",
+      body: "a whole reading room on a floating rock, waterfalls pouring off its edges into nowhere. overflow shelving, probably. the Grudge Library is bigger than its building — of course it is.",
+    },
+    {
+      id: "market-stall",
+      label: "the plaza stall",
+      glyph: "sparkle",
+      x: 10.6,
+      y: 73,
+      heading: "the plaza stall ✦",
+      body: "crystal balls, candles, books with opinions — the Hexchange spills right up to the library steps. retail therapy meets supernatural nonsense, Glitch.",
+    },
+    {
+      id: "giant-book",
+      label: "the giant open book",
+      glyph: "book",
+      x: 26.9,
+      y: 91,
+      heading: "the giant open book ✦",
+      body: "a book the size of a doorstep, open to a page of star-charts. it turns its own pages when the wind is right. nobody has finished it. nobody is supposed to.",
+    },
+    {
+      id: "waterfalls",
+      label: "the cliff waterfalls",
+      glyph: "moon",
+      x: 65,
+      y: 90,
+      heading: "the waterfalls ✦",
+      body: "water pours off the library cliff and lands… somewhere below the map. the sound is part of the building's quiet — the Grudge hums in waterfall.",
+    },
+    {
+      id: "crescent-moon",
+      label: "the crescent moon",
+      glyph: "moon",
+      x: 23.8,
+      y: 16,
+      heading: "the crescent moon ✦",
+      body: "the Moon, XVIII — dripping light over the cliff city. Mikachu's card. the library keeps late hours under it, and so do its readers.",
+    },
+  ],
+  plaza: [
+    {
+      id: "grudge-sign",
+      label: "THE GRUDGE LIBRARY sign",
+      glyph: "castle",
+      x: 50,
+      y: 45,
+      heading: "THE GRUDGE LIBRARY ✦",
+      body: "the sign is gold, the castle looms over the cobblestones, and the whole plaza smells like candlelight and old paper. school, library, portal doors — the Grudge contains multitudes, Glitch.",
+    },
+    {
+      id: "front-door",
+      label: "the portal doorway",
+      glyph: "portal",
+      x: 50,
+      y: 65,
+      heading: "the front door ✦",
+      body: "the doorway glows purple — portal weather, spilling down the steps. mind how you enter: choices matter here, and the library notices how you treat its doors.",
+      room: "main-hall",
+      roomLabel: "step inside",
+    },
+    {
+      id: "vrfm-tower",
+      label: "the VRFM tower",
+      glyph: "radio",
+      x: 86.3,
+      y: 22,
+      heading: "VRFM 112.9 ✦",
+      body: "the Velvet Rift's tower floats past the rooftops, rings of signal beaming down onto the plaza. from the Grudge's steps you can almost hear it — 112.9, the station the whole Mikaverse hums along to.",
+    },
+    {
+      id: "market-stall",
+      label: "the market stalls",
+      glyph: "sparkle",
+      x: 12,
+      y: 70,
+      heading: "the market stalls ✦",
+      body: "crystal balls, candles, books with opinions — the Hexchange market wraps right around the library plaza. retail therapy meets supernatural nonsense, Glitch.",
+    },
+    {
+      id: "giant-book",
+      label: "the giant open book",
+      glyph: "book",
+      x: 35,
+      y: 92,
+      heading: "the giant open book ✦",
+      body: "a book the size of a doorstep, open to a page of star-charts, right in the middle of the plaza. it turns its own pages when the wind is right. nobody has finished it. nobody is supposed to.",
+    },
+    {
+      id: "crescent-moon",
+      label: "the crescent moon",
+      glyph: "moon",
+      x: 13.8,
+      y: 16,
+      heading: "the crescent moon ✦",
+      body: "the Moon, XVIII — dripping light over the plaza. Mikachu's card. the library keeps late hours under it, and so do its readers.",
+    },
+    {
+      id: "rune-circle",
+      label: "the rune circle",
+      glyph: "hex",
+      x: 62,
+      y: 94,
+      heading: "the rune circle ✦",
+      body: "a circle of purple runes burned into the cobblestones — somebody's working, somebody's shortcut, somebody's homework. the Hexchange notices your feelings; the plaza notices your footwork.",
+    },
+  ],
+};
+
 export const SCENES = {
   // ----------------------------------------------------------
   // HEXCHANGE DISTRICT — the cobblestone street.
@@ -422,15 +581,29 @@ export const SCENES = {
     intro:
       "school, library, and portal doors. the shelves are taller than the building. mind how you enter — choices matter here.",
     backTo: { to: "/hexchange", label: "← back to the street" },
+    // Exterior look lives in GRUDGE_EXTERIOR (top of file) —
+    // Mikachu is re-choosing; flip it there only.
+    exteriorTheme: GRUDGE_EXTERIOR,
     defaultRoom: "main-hall",
+    startRoom: "exterior",
     rooms: [
+      {
+        id: "exterior",
+        name: "Outside",
+        glyph: "castle",
+        width: 1600,
+        intro:
+          GRUDGE_EXTERIOR.variant === "cliff"
+            ? "the Grudge Library on its cliff — waterfalls, a blue portal door, and the VRFM tower beaming past the rooftops. drag sideways, Glitch, then mind how you enter."
+            : "the Grudge Library over its cobblestone plaza — market stalls, a purple portal door, and the VRFM tower beaming past the rooftops. drag sideways, Glitch, then mind how you enter.",
+        hotspots: GRUDGE_EXTERIOR_HOTSPOTS[GRUDGE_EXTERIOR.variant],
+      },
       {
         id: "main-hall",
         name: "Main Hall",
         glyph: "castle",
         width: 1120,
-        intro:
-          "the Main Hall — towering shelves, the purple portal, and doorways to the Reading Room, the Portal Alcove, and the Stacks. mind how you enter, Glitch.",
+        intro: `the Main Hall — towering shelves, the ${GRUDGE_EXTERIOR.portal} portal, and doorways to the Reading Room, the Portal Alcove, and the Stacks. mind how you enter, Glitch.`,
         hotspots: [
           {
             id: "shelves",
@@ -443,12 +616,12 @@ export const SCENES = {
           },
           {
             id: "portal",
-            label: "the purple portal",
+            label: `the ${GRUDGE_EXTERIOR.portal} portal`,
             glyph: "portal",
             x: 50.0,
             y: 52,
             heading: "the portal door ✦",
-            body: "it hums the color purple. portal doors are how this place connects to everywhere else — and why entering carelessly is a choice with consequences. the Alcove lets you stand closer, if you're feeling brave.",
+            body: `it hums the color ${GRUDGE_EXTERIOR.portal}. portal doors are how this place connects to everywhere else — and why entering carelessly is a choice with consequences. the Alcove lets you stand closer, if you're feeling brave.`,
             room: "portal-alcove",
             roomLabel: "step into the Portal Alcove",
           },
@@ -460,6 +633,19 @@ export const SCENES = {
             y: 66,
             heading: "the reading table ✦",
             body: "one book lies open, face-down, mid-chapter — somebody left in a hurry, or somebody is still here. the candle hasn't burned down at all. story loading… Mikachu's still writing this one.",
+          },
+          {
+            id: "checkout-card",
+            label: "the checkout card",
+            glyph: "scroll",
+            x: 74,
+            y: 68,
+            heading: "the checkout card ✦",
+            lines: [
+              "the card in the back of the open book is stamped with impossible dates: checked out tomorrow. due last century. returned: pending, forever. the librarian's handwriting just says “we'll see.”",
+              "another stamp, fainter: checked out by a Glitch with your handwriting. you don't remember borrowing this book. the book remembers you, though.",
+              "the last line of the card isn't a date at all. it says: “due back when the grudge is put down.” the fine, apparently, is carrying it.",
+            ],
           },
           {
             id: "whisper",
@@ -483,6 +669,37 @@ export const SCENES = {
             body: "Hexchange below, the Velvet Rift beyond, and the radio tower blinking somewhere past the rooftops. from up here the whole district looks stitched together — because it was.",
           },
           {
+            id: "dust-motes",
+            label: "the dust in the window light",
+            glyph: "sparkle",
+            x: 71,
+            y: 42,
+            heading: "dust motes ✦",
+            lines: [
+              "the dust in the window light doesn't drift — it gathers, slow as thought, into tiny shapes: a crescent, a star, a door. then it remembers it's dust.",
+              "a mote lands on your sleeve and glows for exactly one second. the library is marking its readers. gently. probably.",
+              "watch long enough and the motes spell nothing at all — they just shine. some magic is only atmosphere, and atmosphere is enough.",
+            ],
+          },
+          {
+            id: "floating-book",
+            label: "the drifting book",
+            glyph: "book",
+            x: 44,
+            y: 26,
+            heading: "the drifting book ✦",
+            body: "one book floats slow laps around the Main Hall, pages turning themselves, going nowhere in particular. reshelving itself eventually. maybe. the Grudge has a whole weather system of loose books — this one is just the friendliest cloud.",
+          },
+          {
+            id: "plaque-school",
+            label: "the little plaque",
+            glyph: "scroll",
+            x: 7.3,
+            y: 47,
+            heading: "the little plaque ✦",
+            body: "a small brass plaque by the door, polished by generations of thumbs: “THE GRUDGE LIBRARY. formerly a school? records disagree.” underneath, in pencil: “both. it's both. — M.”",
+          },
+          {
             id: "door-reading-room",
             label: "the Reading Room doorway",
             glyph: "door",
@@ -500,7 +717,7 @@ export const SCENES = {
             x: 92.7,
             y: 64,
             heading: "the Portal Alcove doorway ✦",
-            body: "purple light spills under this arch. the Alcove is where the portal door gets looked at properly — plaques, steps, and all.",
+            body: `${GRUDGE_EXTERIOR.portal} light spills under this arch. the Alcove is where the portal door gets looked at properly — plaques, steps, and all.`,
             room: "portal-alcove",
             roomLabel: "enter the Portal Alcove",
           },
@@ -514,6 +731,17 @@ export const SCENES = {
             body: "the rolling ladder doesn't just reach the high shelves — past a certain rung, the shelves keep going and become the Stacks: aisles taller than the building, and one book that hums.",
             room: "stacks",
             roomLabel: "climb into the Stacks",
+          },
+          {
+            id: "door-exterior",
+            label: "the front steps",
+            glyph: "door",
+            x: 50,
+            y: 90,
+            heading: "the front steps ✦",
+            body: "back out into the night air — waterfalls, cobblestones, and the whole Hexchange glittering below. the library will keep your place.",
+            room: "exterior",
+            roomLabel: "step outside",
           },
         ],
       },
@@ -565,6 +793,41 @@ export const SCENES = {
             body: "the quiet section: healing, homework, and books with soft covers. the Grudge Library contains multitudes — school and library both. story loading… Mikachu's still writing this catalogue.",
           },
           {
+            id: "margin-notes",
+            label: "the margin notes",
+            glyph: "scroll",
+            x: 30,
+            y: 66,
+            heading: "the margin notes ✦",
+            lines: [
+              "two handwritings argue politely in the margins of an open book. one underlines everything twice. the other just writes “no.” and “okay fine, yes.” the debate has been going for years.",
+              "a margin note in gold ink: “this chapter hurt. read it anyway. — a friend.” underneath, smaller: “it did. I did. thank you.”",
+              "the newest margin note is still wet: “Glitch was here. page 112.9.” you are, in fact, on page 112.9. the library has a sense of humor.",
+            ],
+          },
+          {
+            id: "sleeping-book",
+            label: "the sleeping book",
+            glyph: "moon",
+            x: 72,
+            y: 30,
+            heading: "the sleeping book ✦",
+            body: "one book on the back shelf is asleep — cover rising and falling, tiny “z”s drifting off its spine. whatever it's dreaming about, it's dreaming in chapters. shhh. let it rest, Glitch. even stories need sleep.",
+          },
+          {
+            // INK TEASER (Dec 17, 2026): presence without
+            // invented facts — Mikachu will supply Ink's
+            // details herself. Do not expand this copy
+            // until she does.
+            id: "ink-nook",
+            label: "the cozy nook",
+            glyph: "moon",
+            x: 6.5,
+            y: 78,
+            heading: "the cozy nook ✦",
+            body: "a worn armchair tucked where the lamplight is warmest. a drink on the side table, still steaming. and a little note, weighted down with a smooth stone: “Ink was here. She'll be back.”",
+          },
+          {
             // BOOK VIBE CHECK desk (Dec 17, 2026): Mikachu's
             // LIT VIBES ritual lives here in-world; the app
             // itself is /apps/book-vibe-check. Copy is hers
@@ -586,7 +849,7 @@ export const SCENES = {
             x: 94.5,
             y: 66,
             heading: "the Main Hall doorway ✦",
-            body: "back through the arch — the portal's purple light is already reaching for you.",
+            body: `back through the arch — the portal's ${GRUDGE_EXTERIOR.portal} light is already reaching for you.`,
             room: "main-hall",
             roomLabel: "return to the Main Hall",
           },
@@ -607,7 +870,40 @@ export const SCENES = {
             x: 50.0,
             y: 54,
             heading: "the portal, close ✦",
-            body: "up close it isn't a door, it's weather — purple, warm, and watching back. portal doors connect this place to everywhere else, and entering carelessly is a choice with consequences. story loading… Mikachu's still writing where this one leads.",
+            body: `up close it isn't a door, it's weather — ${GRUDGE_EXTERIOR.portal}, warm, and watching back. portal doors connect this place to everywhere else, and entering carelessly is a choice with consequences. stand at the top step and you might catch a glimpse. story loading… Mikachu's still writing where this one leads.`,
+          },
+          {
+            id: "portal-glimpse",
+            label: "the top step",
+            glyph: "sparkle",
+            x: 50,
+            y: 38,
+            heading: "the top step ✦",
+            action: "glimpse",
+            actionLabel: "step closer — catch a glimpse",
+            body: "the top step is worn smooth by Glitches who stood exactly here, deciding. step closer and the portal might show you something — a glimpse, never the whole road. the library decides what you're ready to see.",
+          },
+          {
+            id: "portal-echo",
+            label: "the portal's edge",
+            glyph: "thread",
+            x: 64,
+            y: 58,
+            heading: "the portal's edge ✦",
+            lines: [
+              "say anything near the portal's edge and it comes back half a second late, in your voice, slightly kinder. the portal edits. nobody knows why. nobody complains.",
+              "the edge hums a note that changes when you move — Doppler for dimensions. stand still and it harmonizes with the Stacks' book, three rooms away.",
+              "a loose thread of gold light keeps trying to stitch the portal's edge to your sleeve. Threadlight's grief is in every seam here. you let it. it tickles.",
+            ],
+          },
+          {
+            id: "candle-offerings",
+            label: "the candle offerings",
+            glyph: "sparkle",
+            x: 35,
+            y: 82,
+            heading: "the candle offerings ✦",
+            body: "a cluster of candles Glitches have left at the foot of the steps — wishes, apologies, thank-yous, one labeled “for the exam I already took.” the flames lean toward the portal like it's a window with weather on the other side. light one in your heart, Glitch. the library keeps the receipts.",
           },
           {
             id: "plaque-mind",
@@ -666,8 +962,32 @@ export const SCENES = {
             heading: "the humming book ✦",
             action: "hum",
             actionLabel: "listen to the hum",
-            body: "one book on the lectern hums — soft, two notes, like a spine remembering a song. it isn't shelved with the others. it isn't shelved at all. it just… waits here, humming.",
+            body: "one book on the lectern hums — soft, two notes, like a spine remembering a song. it isn't shelved with the others. it isn't shelved at all. it just… waits here, humming. the closer you stand, the louder it gets — like it's been waiting for an audience of exactly you.",
             note: "placeholder hums — Mikachu's still writing what the book wants.",
+          },
+          {
+            id: "deep-hum",
+            label: "the answering hum",
+            glyph: "sparkle",
+            x: 50,
+            y: 34,
+            heading: "the answering hum ✦",
+            action: "hum",
+            actionLabel: "listen deeper",
+            body: "deep in the vanishing aisle, something hums back — a second note, answering the lectern book across the dark. two books, harmonizing. or one book, in two places. the Stacks don't explain themselves, Glitch.",
+          },
+          {
+            id: "whispering-shelves",
+            label: "the whispering shelves",
+            glyph: "moon",
+            x: 16,
+            y: 38,
+            heading: "the whispering shelves ✦",
+            lines: [
+              "the shelves whisper titles as you pass — “The Grudge You Kept.” “A Field Guide to Putting It Down.” “112.9 Ways to Begin Again.” every title sounds like it's about you. rude. accurate, but rude.",
+              "a book leans out as you walk by, the way plants lean toward light. the shelves are browsing YOU, Glitch. fair's fair.",
+              "the whispering stops when you stop. the shelves respect a reader who listens back. somewhere, a page turns itself in approval.",
+            ],
           },
           {
             id: "rolling-ladder",
@@ -677,6 +997,24 @@ export const SCENES = {
             y: 56,
             heading: "the rolling ladder ✦",
             body: "the ladder rolls on its own when the aisle is empty — slowly, politely, like it's browsing. climb it and the shelves keep going. of course they do. this building is bigger inside.",
+          },
+          {
+            id: "ladder-marks",
+            label: "the marks on the ladder",
+            glyph: "scroll",
+            x: 66,
+            y: 42,
+            heading: "the marks on the ladder ✦",
+            body: "height marks are carved into the ladder's rail — generations of readers, measured against the shelves. the tallest mark just says “M.” the newest one is still warm, and it's exactly your height. the library has been expecting you, Glitch.",
+          },
+          {
+            id: "book-cart",
+            label: "the book cart",
+            glyph: "book",
+            x: 80,
+            y: 84,
+            heading: "the book cart ✦",
+            body: "a little cart stacked with returns follows you at a respectful distance, one squeaky wheel keeping time. it isn't following you, technically. it's reshelving. you're just… on its route. the cart believes in you, Glitch. carts always do.",
           },
           {
             id: "grudge-index",
@@ -694,7 +1032,7 @@ export const SCENES = {
             x: 50.0,
             y: 44,
             heading: "the vanishing aisle ✦",
-            body: "the aisle narrows toward a point of purple light that never gets closer. some aisles in the Stacks are longer on the inside. walk it if you want — the library will decide when you arrive.",
+            body: `the aisle narrows toward a point of ${GRUDGE_EXTERIOR.portal} light that never gets closer. some aisles in the Stacks are longer on the inside. walk it if you want — the library will decide when you arrive.`,
           },
           {
             id: "door-main-hall",
@@ -716,12 +1054,25 @@ export const SCENES = {
       "the library whispers: “every grudge you put down makes room for a story. choose carefully what you carry.”",
       "dust falls in a shape like a tiny crescent moon. the library approves of you, probably.",
       "the whisper comes back in your own voice, half a second late: “…keep going.”",
+      "the shelves whisper a title you've never heard, in a language made of page-turns. you almost remember it. almost.",
+      "somewhere above you, a book reshelves itself. the library whispers: “we keep what you put down. we return what you need.”",
     ],
     hums: [
       "the hum resolves into two notes you almost recognize — a lullaby for a story that hasn't been written yet.",
       "the pages flutter once, like the book is dreaming. the hum gets warmer, then settles.",
       "you hear the hum in your teeth: 112.9, maybe. or the book is tuned to the same station as everything else here.",
+      "closer now — the hum is louder, and underneath it a second note, answering. two books, harmonizing across the Stacks.",
+      "the hum swells until the shelf-labels tremble. then, shyly, it quiets — like it only wanted to know you'd stay.",
+      "louder. the hum has a rhythm now: 112.9, your heartbeat, 112.9. the book is keeping time with you, Glitch.",
       "the hum spells nothing. it just hums, patient as a held breath. some books wait for their reader by name.",
+    ],
+    glimpses: [
+      `for half a second the ${GRUDGE_EXTERIOR.portal} clears: a street you almost know, lit by a radio tower, and somebody waving like they've been expecting you. then it's weather again.`,
+      "you glimpse shelves — endless, patient — and one book glowing like it knows your name. the portal closes the curtain politely.",
+      "a thread of gold light crosses the portal. somewhere on the other side, a door is deciding whether to be a door.",
+      "you see the Hexchange from above, cobblestones mid-shift, and your own footprints glowing where you've already been.",
+      "the glimpse shows a reading nook — an empty chair, a warm drink, a little note under a smooth stone. somebody was just here. somebody will be back.",
+      "the portal shows you the library from outside: waterfalls, lamplight, your own silhouette in the doorway, arriving. it already happened. it's still happening.",
     ],
   },
 
