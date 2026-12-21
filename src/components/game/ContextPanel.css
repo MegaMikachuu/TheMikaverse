@@ -1,0 +1,529 @@
+/* CONTEXT PANEL — CAM 00 side monitor (Dec 21, 2026).
+   Fills the blank space beside the CCTV scene: who you're
+   talking to, or what you're doing. Strip by default;
+   side column when the main column is wide enough. */
+
+.cog-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.cog-ctx {
+  position: relative;
+  /* strip mode: never squeeze below content — the scene
+     gives up height first (it has floors) */
+  flex: 0 0 auto;
+  background:
+    radial-gradient(110% 90% at 50% 0%, rgba(88, 40, 160, 0.25), transparent 60%),
+    #14092a;
+  border: 2px solid rgba(245, 197, 66, 0.75);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  color: #f3e9ff;
+  padding: 8px 12px;
+  overflow: hidden;
+}
+
+/* scanline sheen, same language as the main feed */
+.cog-ctx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.cog-ctx-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 6px;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: calc(14px * var(--cog-ts, 1));
+  letter-spacing: 1px;
+  color: #b9a8d9;
+}
+
+.cog-ctx-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #f3e9ff;
+}
+
+.cog-ctx-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5252;
+  animation: cog-ctx-blink 1.2s steps(2, start) infinite;
+}
+
+@keyframes cog-ctx-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---- strip layout (narrow / phone) ---- */
+.cog-ctx-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+.cog-ctx-portrait {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(179, 136, 255, 0.5);
+  animation: cog-ctx-fade 0.35s ease both;
+}
+
+@keyframes cog-ctx-fade {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cog-ctx-sprite,
+.cog-ctx-svg {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.cog-ctx-portrait.is-talking .cog-ctx-sprite,
+.cog-ctx-portrait.is-talking .cog-ctx-svg {
+  animation: cog-ctx-bob 1.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 6px rgba(245, 197, 66, 0.45));
+}
+
+@keyframes cog-ctx-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+.cog-ctx-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cog-ctx-name {
+  margin: 0;
+  font-size: calc(20px * var(--cog-ts, 1));
+  font-weight: bold;
+  color: #f5c542;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cog-ctx-activity {
+  margin: 0;
+  font-size: calc(19px * var(--cog-ts, 1));
+  font-weight: bold;
+  color: #f3e9ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cog-ctx-status {
+  margin: 2px 0 0;
+  font-size: calc(16px * var(--cog-ts, 1));
+  line-height: 1.3;
+  color: #d9c9f5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cog-ctx-loc {
+  margin: 2px 0 0;
+  font-family: "Courier New", monospace;
+  font-size: calc(14px * var(--cog-ts, 1));
+  color: #b9a8d9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cog-ctx-shift {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(179, 136, 255, 0.35);
+  font-family: "Courier New", monospace;
+  font-size: calc(15px * var(--cog-ts, 1));
+  color: #d9c9f5;
+}
+
+.cog-ctx-task {
+  flex-basis: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cog-ctx-strip-line {
+  display: none;
+}
+
+/* ---- side-column layout (wide main column) ---- */
+@container (min-width: 760px) {
+  .cog-stage {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  /* scene keeps its height-derived width; the panel takes
+     the blank space beside it instead of auto margins */
+  .cog-stage .cog-scene-wrap {
+    margin-inline: 0;
+    flex: 0 1 auto;
+  }
+  .cog-ctx {
+    flex: 1 1 0;
+    min-width: 200px;
+    max-width: 340px;
+    /* size containment only here, where flex stretch gives
+       the panel a definite height (strip mode sizes by
+       content, so it must not contain size) */
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+  }
+  .cog-ctx-body {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    min-height: 0;
+  }
+  .cog-ctx-portrait {
+    flex: 1 1 auto;
+    width: auto;
+    height: auto;
+    min-height: 56px;
+  }
+  .cog-ctx-sprite,
+  .cog-ctx-svg {
+    width: 100%;
+    height: 100%;
+  }
+  .cog-ctx-name,
+  .cog-ctx-activity {
+    white-space: normal;
+  }
+}
+
+/* Strip compaction (narrow main column, above phone):
+   keep the strip short so the scroll region keeps its
+   budget — status trims, shift block hides. */
+@container (max-width: 759px) {
+  .cog-ctx-shift {
+    display: none;
+  }
+  .cog-ctx-status {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* Panel compacts before the scene does: as the stage gets
+   short, status lines drop, then the shift block trims. */
+@container (max-height: 230px) {
+  .cog-ctx-status {
+    -webkit-line-clamp: 1;
+  }
+  .cog-ctx-task {
+    display: none;
+  }
+}
+@container (max-height: 170px) {
+  .cog-ctx-status,
+  .cog-ctx-loc {
+    display: none;
+  }
+  .cog-ctx-shift {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+}
+
+/* Phone strip: portrait chip + one-liner, status trimmed
+   to the clock so choices keep their room. */
+@media (max-width: 640px) {
+  .cog-ctx {
+    padding: 6px 10px;
+  }
+  .cog-ctx-head {
+    display: none;
+  }
+  .cog-ctx-portrait {
+    width: 44px;
+    height: 44px;
+  }
+  .cog-ctx-status,
+  .cog-ctx-loc,
+  .cog-ctx-shift {
+    display: none;
+  }
+  .cog-ctx-strip-line {
+    display: block;
+    margin: 4px 0 0;
+    font-family: "Courier New", monospace;
+    font-size: calc(14px * var(--cog-ts, 1));
+    color: #b9a8d9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cog-ctx-dot,
+  .cog-ctx-portrait,
+  .cog-ctx-portrait.is-talking .cog-ctx-sprite,
+  .cog-ctx-portrait.is-talking .cog-ctx-svg {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   LAYOUT B (Dec 21, 2026 — Mikachu's final vision):
+   powers = CCTV side monitor; speakers pop up over the
+   scene frame; activity = caption chip on the scene.
+   Layout A keeps the CAM 00 panel beside the scene.
+   ============================================================ */
+
+.cog-popup {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  width: min(190px, 42%);
+  pointer-events: none;
+  animation: cog-popup-in 0.3s ease both;
+}
+
+@keyframes cog-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cog-popup-frame {
+  height: min(118px, 20cqh);
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(110% 90% at 50% 0%, rgba(88, 40, 160, 0.35), transparent 60%),
+    rgba(10, 4, 22, 0.88);
+  border: 2px solid rgba(245, 197, 66, 0.85);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.cog-popup-frame .cog-ctx-portrait {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+}
+
+.cog-popup-plate {
+  background: rgba(10, 4, 22, 0.92);
+  border: 2px solid rgba(245, 197, 66, 0.85);
+  border-top: none;
+  padding: 5px 9px 6px;
+}
+
+.cog-popup-name {
+  margin: 0;
+  font-size: calc(18px * var(--cog-ts, 1));
+  font-weight: bold;
+  line-height: 1.15;
+  color: #f5c542;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cog-popup-status {
+  margin: 1px 0 0;
+  font-size: calc(14px * var(--cog-ts, 1));
+  line-height: 1.25;
+  color: #d9c9f5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cog-activity-caption {
+  position: absolute;
+  left: 10px;
+  bottom: 38px;
+  z-index: 5;
+  max-width: calc(100% - 220px);
+  margin: 0;
+  padding: 5px 10px;
+  pointer-events: none;
+  background: rgba(10, 4, 22, 0.85);
+  border: 1px solid rgba(179, 136, 255, 0.6);
+  font-family: "Courier New", monospace;
+  font-size: calc(15px * var(--cog-ts, 1));
+  line-height: 1.3;
+  color: #f3e9ff;
+}
+
+.cog-activity-loc {
+  color: #b9a8d9;
+}
+
+/* In Layout B the pop-up carries speaker identity, so the
+   dialogue sprite and the old partner pop-in step aside. */
+.layout-b .cog-dialogue-sprite,
+.layout-b .cog-partner-pop {
+  display: none;
+}
+
+/* ---- Powers as the CCTV side monitor (Layout B) ---- */
+.layout-b .cog-sidebar {
+  background:
+    radial-gradient(110% 60% at 50% 0%, rgba(88, 40, 160, 0.3), transparent 60%),
+    #14092a;
+  border: 2px solid rgba(245, 197, 66, 0.75);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  padding: 10px 12px;
+  position: relative;
+}
+
+.layout-b .cog-sidebar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.cog-vitals-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: calc(14px * var(--cog-ts, 1));
+  letter-spacing: 1px;
+  color: #b9a8d9;
+  margin-bottom: 4px;
+}
+
+.cog-vitals-clock {
+  font-family: "Courier New", monospace;
+  font-size: calc(30px * var(--cog-ts, 1));
+  font-weight: bold;
+  line-height: 1.1;
+  color: #f5c542;
+  margin: 0;
+}
+
+.cog-vitals-date {
+  font-family: "Courier New", monospace;
+  font-size: calc(14px * var(--cog-ts, 1));
+  color: #b9a8d9;
+  margin: 0 0 8px;
+}
+
+.cog-vitals-task {
+  font-size: calc(15px * var(--cog-ts, 1));
+  line-height: 1.3;
+  color: #2ee6a8;
+  margin: 0 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cog-vitals-poss {
+  font-family: "Courier New", monospace;
+  font-size: calc(15px * var(--cog-ts, 1));
+  color: #d9c9f5;
+  margin: 0 0 10px;
+}
+
+/* vitals header carries possibilities in B; the mail-block
+   copy would duplicate it */
+.layout-b .cog-possibilities {
+  display: none;
+}
+
+/* Phone Layout B: pop-up becomes a portrait chip at the
+   scene edge; caption shrinks; powers keep the slim strip. */
+@media (max-width: 640px) {
+  .cog-popup {
+    width: 132px;
+    right: 6px;
+    bottom: 6px;
+  }
+  .cog-popup-frame {
+    height: 62px;
+    min-height: 52px;
+  }
+  .cog-popup-status {
+    display: none;
+  }
+  .cog-popup-name {
+    font-size: calc(15px * var(--cog-ts, 1));
+  }
+  .cog-activity-caption {
+    left: 6px;
+    bottom: 32px;
+    max-width: calc(100% - 150px);
+    font-size: calc(13px * var(--cog-ts, 1));
+    padding: 4px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cog-popup {
+    animation: none;
+  }
+}

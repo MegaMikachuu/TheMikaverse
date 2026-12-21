@@ -37,9 +37,21 @@ import {
   levelFor,
   tierFor,
   alignLabel,
+  MINUTES_SCALE,
+  actOf,
+  ACT_BEATS,
+  SPEAKER_STATUS,
+  SCENE_ACTIVITY,
+  NODE_ACTIVITY,
+  DECISION_ACTIVITY,
+  CUSTOMER_ACTIVITY,
+  CAREER,
+  rankForCareer,
 } from "../data/checkoutGame.js";
 import { CHECKOUT } from "../data/locations.js";
 import GameScene, { GameSprite } from "../components/game/GameScenes.jsx";
+import ShiftReportCard, { buildShiftReport, possibilitiesCount } from "../components/game/ShiftReport.jsx";
+import ContextPanel, { SpeakerPopUp, ActivityCaption } from "../components/game/ContextPanel.jsx";
 import { useSave } from "../save/SaveContext.jsx";
 import {
   doorBell,
@@ -95,20 +107,38 @@ const OG_NODES = { og_meet: OG_MEET, og_meet2: OG_MEET2 };
 const ICONS = { heart: "♥", skull: "💀", lock: "🔒", sparkle: "✦", plain: "▸" };
 const GLITCH_CHARS = "▓▒░#@$%&*+=<>~^";
 
-function freshRun() {
+// Phase 2 career (Dec 21, 2026): persistent across days,
+// additive in the save. Day 1 = the original game.
+const DEFAULT_CAREER = {
+  wallet: 0,
+  locker: [],
+  rosaFreed: false,
+  marked: false,
+  tasksTotal: 0,
+  peakWins: 0,
+  possTotal: 0,
+  log: [],
+};
+
+function freshRun(day = 1, career = DEFAULT_CAREER, carry = []) {
+  const rank = rankForCareer({ ...career, shifts: day - 1, endingsCount: career.endingsCount || 0 });
+  const flags = {};
+  if (career.rosaFreed) flags.rosaFreed = true;
+  if (career.marked) flags.marked = true;
   return {
     nodeId: "exterior",
     lineIdx: 0,
     xp: 0,
     sanity: 100,
     align: 0,
-    items: [],
-    flags: {},
+    items: [...carry],
+    flags,
     clock: 0,
     log: [],
     readEmails: [],
     repliedEmails: {},
     tasksSeen: [],
+    tasksDone: [],
     encSeen: [],
     absurdSeen: [],
     customersSeen: [],
@@ -116,26 +146,56 @@ function freshRun() {
     lastWasEncounter: false,
     maxDistortion: 0,
     startedAt: Date.now(),
+    // Phase 2 (additive): career day, wallet mirror, rank.
+    day,
+    wallet: career.wallet || 0,
+    rankIdx: rank.idx || 0,
   };
 }
 
 function loadGameSave() {
+  const fallback = { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true, textScale: 1, lastReport: null, layoutSwap: true, career: { ...DEFAULT_CAREER } };
   try {
     const raw = window.localStorage.getItem(GAME_SAVE_KEY);
-    if (!raw) return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true, textScale: 1 };
+    if (!raw) return fallback;
     const parsed = JSON.parse(raw);
+    const endings = Array.isArray(parsed.endings) ? parsed.endings.filter((e) => ENDINGS[e]) : [];
+    const pc = parsed.career && typeof parsed.career === "object" ? parsed.career : {};
     return {
       run: parsed.run && typeof parsed.run === "object" ? { ...freshRun(), ...parsed.run } : null,
-      endings: Array.isArray(parsed.endings) ? parsed.endings.filter((e) => ENDINGS[e]) : [],
+      endings,
       shifts: Number.isFinite(parsed.shifts) ? parsed.shifts : 0,
       bestXp: Number.isFinite(parsed.bestXp) ? parsed.bestXp : 0,
       musicOn: parsed.musicOn !== false,
+      // Phase 2 career (additive): old saves start a fresh
+      // career with their endings already counted.
+      career: {
+        wallet: Number.isFinite(pc.wallet) ? pc.wallet : 0,
+        locker: Array.isArray(pc.locker) ? pc.locker.filter((i) => ITEMS[i]) : [],
+        rosaFreed: pc.rosaFreed === true || endings.includes("rosa"),
+        marked: pc.marked === true,
+        tasksTotal: Number.isFinite(pc.tasksTotal) ? pc.tasksTotal : 0,
+        peakWins: Number.isFinite(pc.peakWins) ? pc.peakWins : 0,
+        possTotal: Number.isFinite(pc.possTotal) ? pc.possTotal : 0,
+        log: Array.isArray(pc.log) ? pc.log.slice(0, 12) : [],
+        endingsCount: endings.length,
+      },
+      // Shift Report snapshot (Dec 21, 2026): additive — old
+      // saves simply have no lastReport yet.
+      lastReport:
+        parsed.lastReport && typeof parsed.lastReport === "object" && ENDINGS[parsed.lastReport.endingId]
+          ? parsed.lastReport
+          : null,
+      // Panel layout (Dec 21, 2026): true = Layout B (powers
+      // side monitor + pop-up speakers, Mikachu's vision);
+      // false = Layout A (CAM 00 panel beside the scene).
+      layoutSwap: parsed.layoutSwap !== false,
       // Text size (Dec 17, 2026 readability fix): steps around
       // the new, larger default of 1.
       textScale: TEXT_SCALES.includes(parsed.textScale) ? parsed.textScale : 1,
     };
   } catch {
-    return { run: null, endings: [], shifts: 0, bestXp: 0, musicOn: true, textScale: 1 };
+    return fallback;
   }
 }
 
@@ -219,6 +279,11 @@ function meetsRequires(req, run, level) {
   if (req.ability === "shadowSight" && level < 3) return false;
   if (req.ability === "bloodlightVision" && level < 5) return false;
   if (req.flagGte && (run.flags[req.flagGte[0]] || 0) < req.flagGte[1]) return false;
+  if (req.possGte && possibilitiesCount(run) < req.possGte) return false;
+  // Phase 2 career gates (Dec 21, 2026).
+  if (req.dayGte && (run.day || 1) < req.dayGte) return false;
+  if (req.walletGte && (run.wallet || 0) < req.walletGte) return false;
+  if (req.rankGte && (run.rankIdx || 0) < req.rankGte) return false;
   if (req.clockAfter && run.clock < req.clockAfter) return false;
   if (req.sanityBelow && run.sanity >= req.sanityBelow) return false;
   if (req.alignGte !== undefined && run.align < req.alignGte) return false;
@@ -226,17 +291,35 @@ function meetsRequires(req, run, level) {
   return true;
 }
 
-function applyEffects(run, effects) {
+function applyEffects(run, effects, choiceId) {
   if (!effects) return run;
   const next = { ...run, flags: { ...run.flags }, items: [...run.items], log: [...run.log] };
-  if (effects.xp) next.xp = Math.max(0, next.xp + effects.xp);
-  if (effects.sanity) next.sanity = Math.max(0, Math.min(100, next.sanity + effects.sanity));
-  if (effects.align) next.align = Math.max(-12, Math.min(12, next.align + effects.align));
-  if (effects.minutes) next.clock = next.clock + effects.minutes;
-  if (effects.item && !next.items.includes(effects.item)) next.items.push(effects.item);
-  if (effects.removeItem) next.items = next.items.filter((i) => i !== effects.removeItem);
-  if (effects.flags) {
-    Object.entries(effects.flags).forEach(([k, v]) => {
+  // Pacing (Dec 21, 2026): slower clock + generic repeat
+  // decay — the same choice pays full XP/minutes twice,
+  // then fades, so grind loops can't carry a shift.
+  let fx = effects;
+  if (choiceId) {
+    const count = next.flags[`cc:${choiceId}`] || 0;
+    if (count >= 2) {
+      const factor = Math.max(0.3, 1 - 0.2 * (count - 1));
+      fx = {
+        ...effects,
+        xp: effects.xp ? Math.max(1, Math.round(effects.xp * factor)) : effects.xp,
+        minutes: effects.minutes ? Math.max(1, Math.round(effects.minutes * factor)) : effects.minutes,
+      };
+    }
+    next.flags[`cc:${choiceId}`] = count + 1;
+  }
+  if (fx.xp) next.xp = Math.max(0, next.xp + fx.xp);
+  if (fx.sanity) next.sanity = Math.max(0, Math.min(100, next.sanity + fx.sanity));
+  if (fx.align) next.align = Math.max(-12, Math.min(12, next.align + fx.align));
+  if (fx.minutes) next.clock = next.clock + Math.max(1, Math.round(fx.minutes * MINUTES_SCALE));
+  if (fx.item && !next.items.includes(fx.item)) next.items.push(fx.item);
+  if (fx.removeItem) next.items = next.items.filter((i) => i !== fx.removeItem);
+  // Phase 2: wallet spends (vending, tips, bribes, gum).
+  if (fx.spend) next.wallet = Math.max(0, Math.round(((next.wallet || 0) - fx.spend) * 100) / 100);
+  if (fx.flags) {
+    Object.entries(fx.flags).forEach(([k, v]) => {
       if (typeof v === "string" && v.startsWith("+")) {
         next.flags[k] = (next.flags[k] || 0) + Number(v.slice(1) || 0);
       } else {
@@ -351,14 +434,20 @@ export default function CheckOutGame() {
     if (base.hub && run.nodeId === "hub") {
       const pool = MIKACHU_POOL[stage.id] || MIKACHU_POOL.stable;
       const line = pool[Math.floor(run.clock / 30) % pool.length];
-      return { ...base, lines: [...base.lines, { who: "mikachu", text: line }] };
+      return { ...base, id: run.nodeId, lines: [...base.lines, { who: "mikachu", text: line }] };
     }
-    return base;
+    return { ...base, id: run.nodeId };
   }, [run, stage.id]);
 
   const unlockedEmails = useMemo(() => {
     if (!run) return [];
-    return EMAILS.filter((e) => meetsRequires(e.unlock, run, level));
+    // anyOf unlocks (Dec 21, 2026 live fix): flag-gated mail
+    // gets a clock fallback so all 10 are reachable pre-dawn.
+    return EMAILS.filter((e) =>
+      e.unlock?.anyOf
+        ? e.unlock.anyOf.some((req) => meetsRequires(req, run, level))
+        : meetsRequires(e.unlock, run, level)
+    );
   }, [run, level]);
 
   const unreadCount = unlockedEmails.filter((e) => run && !run.readEmails.includes(e.id)).length;
@@ -445,7 +534,8 @@ export default function CheckOutGame() {
     };
   }, [screen, distortion]);
 
-  // Shift Tasks: first at ~40s, then every ~80s. Accept works.
+  // Shift Tasks: first at ~30s, then every ~65s (denser
+  // since the Dec 21, 2026 pacing pass). Accept works.
   useEffect(() => {
     if (screen !== "play") return;
     const offer = () => {
@@ -457,8 +547,8 @@ export default function CheckOutGame() {
         return { ...r, tasksSeen: [...new Set([...r.tasksSeen, pick.id])] };
       });
     };
-    taskTimerRef.current = setTimeout(offer, 40000);
-    const loop = setInterval(offer, 80000);
+    taskTimerRef.current = setTimeout(offer, 30000);
+    const loop = setInterval(offer, 65000);
     return () => {
       clearTimeout(taskTimerRef.current);
       clearInterval(loop);
@@ -540,30 +630,173 @@ export default function CheckOutGame() {
     </span>
   );
 
+  // Panel layout toggle (Dec 21, 2026): Layout B = powers
+  // side monitor + pop-up speakers; Layout A = CAM 00 panel
+  // beside the scene. Persisted additively in the save.
+  const layoutB = gameSave.layoutSwap !== false;
+  const toggleLayout = useCallback(() => {
+    setGameSave((g) => ({ ...g, layoutSwap: g.layoutSwap === false }));
+  }, []);
+
+  // Phase 2 paycheck (Dec 21, 2026): hours × rank rate +
+  // task bonuses + customer tips − weird deductions.
+  const computePaycheck = useCallback((finalRun, rank) => {
+    const hours = Math.min(finalRun.clock || 0, DAWN_AT) / 60;
+    const base = hours * rank.rate;
+    const taskBonus = (finalRun.tasksDone?.length || 0) * CAREER.taskBonus;
+    const tips = (finalRun.customersSeen?.length || 0) * CAREER.tipPerCustomer;
+    const deductions = [{ label: "Soul tax", amount: 0, note: "waived" }];
+    if ((finalRun.sanity ?? 100) < 40) deductions.push({ label: "Mop-related incident", amount: -3.5 });
+    if (finalRun.flags?.peakLose) deductions.push({ label: "3:33 breakage", amount: -5 });
+    if (finalRun.flags?.marked) deductions.push({ label: "Marking fee (store's copy)", amount: -2 });
+    const round2 = (n) => Math.round(n * 100) / 100;
+    const net = Math.max(0, round2(base + taskBonus + tips + deductions.reduce((a, d) => a + d.amount, 0)));
+    return {
+      hours: round2(hours),
+      rate: rank.rate,
+      rankName: rank.name,
+      base: round2(base),
+      taskBonus: round2(taskBonus),
+      tasks: finalRun.tasksDone?.length || 0,
+      tips: round2(tips),
+      customers: finalRun.customersSeen?.length || 0,
+      deductions,
+      net,
+    };
+  }, []);
+
   const finishRun = useCallback(
     (id, finalRun) => {
       setEndingId(id);
       setScreen("ending");
       setTask(null);
       setPaText(null);
-      setGameSave((g) => ({
-        ...g,
-        run: null,
-        endings: [...new Set([...g.endings, id])],
-        bestXp: Math.max(g.bestXp, finalRun?.xp || 0),
-      }));
+      setGameSave((g) => {
+        const career = g.career || { ...DEFAULT_CAREER };
+        const day = finalRun?.day || g.shifts + 1;
+        const rankBefore = rankForCareer({ ...career, shifts: day - 1, endingsCount: g.endings.length });
+        const paycheck = finalRun ? computePaycheck(finalRun, rankBefore) : null;
+        const newEndings = [...new Set([...g.endings, id])];
+        const round2 = (n) => Math.round(n * 100) / 100;
+        const careerAfter = {
+          ...career,
+          wallet: round2((finalRun?.wallet ?? career.wallet ?? 0) + (paycheck?.net || 0)),
+          locker: [...new Set([...(career.locker || []), ...(finalRun?.items || [])])],
+          rosaFreed: career.rosaFreed || id === "rosa",
+          marked: finalRun?.flags?.peakWin ? false : Boolean(finalRun?.flags?.marked || career.marked),
+          tasksTotal: (career.tasksTotal || 0) + (finalRun?.tasksDone?.length || 0),
+          peakWins: (career.peakWins || 0) + (finalRun?.flags?.peakWin ? 1 : 0),
+          possTotal: (career.possTotal || 0) + (finalRun ? possibilitiesCount(finalRun) : 0),
+          endingsCount: newEndings.length,
+          log: [
+            `Day ${day} — ${ENDINGS[id].title.replace(/^ENDING — /, "")}${paycheck ? ` — $${paycheck.net.toFixed(2)}` : ""}`,
+            ...(career.log || []),
+          ].slice(0, 12),
+        };
+        const rankAfter = rankForCareer({ ...careerAfter, shifts: day });
+        const promotion = rankAfter.idx > rankBefore.idx ? rankAfter : null;
+        let report = g.lastReport;
+        if (finalRun) {
+          report = buildShiftReport(id, finalRun, glitchName, g.shifts);
+          report.day = day;
+          report.rank = rankAfter.name;
+          report.paycheck = paycheck;
+          report.wallet = careerAfter.wallet;
+          report.promotion = promotion ? { name: promotion.name, unlock: promotion.unlock } : null;
+        }
+        return {
+          ...g,
+          run: null,
+          endings: newEndings,
+          bestXp: Math.max(g.bestXp, finalRun?.xp || 0),
+          career: careerAfter,
+          // Shift Report snapshot for the ending card (additive).
+          lastReport: report,
+        };
+      });
       recordCheckoutDiscovery(`game:ending-${id}`);
       if (finalRun) recordCheckoutStage(finalRun.maxDistortion, stage.id, Math.floor((Date.now() - finalRun.startedAt) / 1000));
     },
-    [recordCheckoutDiscovery, recordCheckoutStage, stage.id]
+    [recordCheckoutDiscovery, recordCheckoutStage, stage.id, glitchName, computePaycheck]
   );
 
   // Dawn + sanity-zero endings watch the run state.
+  // Pacing gate: no ending in Act I — at sanity zero before
+  // midnight the store refuses you (it's savoring) and OG
+  // patches you back to 8, once with a line.
   useEffect(() => {
     if (!run || screen !== "play") return;
-    if (run.sanity <= 0) finishRun("store", run);
-    else if (run.clock >= DAWN_AT) finishRun("dawn", run);
-  }, [run, screen, finishRun]);
+    if (run.sanity <= 0) {
+      if (run.clock >= 120) finishRun("store", run);
+      else {
+        const firstSave = !run.flags.act1Saved;
+        setRun((r) =>
+          r ? applyEffects(r, { sanity: 8, flags: { act1Saved: true } }) : r
+        );
+        if (firstSave) {
+          setPartnerLine(
+            "Nope. Not tonight, not in Act One. The store tried to keep you early and I patched you back. You're welcome. Drink some water, Glitch."
+          );
+          toast("✦ OG Mikachu patched you back from the edge");
+        }
+      }
+    } else if (run.clock >= DAWN_AT) finishRun("dawn", run);
+  }, [run, screen, finishRun, toast]);
+
+  // Act transitions (Dec 21, 2026 pacing): midnight and
+  // 03:00 get a PA beat + OG comment + a fresh Shift Task.
+  useEffect(() => {
+    if (!run || screen !== "play") return;
+    const act = actOf(run.clock);
+    const flag = act === 2 ? "act2Seen" : act === 3 ? "act3Seen" : null;
+    if (!flag || run.flags[flag]) return;
+    const beat = ACT_BEATS[act];
+    setRun((r) => (r ? applyEffects(r, { flags: { [flag]: true } }) : r));
+    setPaText(beat.pa);
+    setPartnerLine(beat.og);
+    toast(`✦ ${beat.chip}`);
+    playSound("paChime");
+    setTask((cur) => {
+      if (cur) return cur;
+      const unseen = TASKS.filter((t) => !run.tasksSeen.includes(t.id));
+      return unseen.length ? unseen[Math.floor(Math.random() * unseen.length)] : cur;
+    });
+  }, [run, screen, toast]);
+
+  // 3:33 warning (Phase 2): OG warns at 03:13.
+  useEffect(() => {
+    if (!run || screen !== "play") return;
+    if (run.clock >= 313 && run.clock < 333 && !run.flags.peakWarned && !run.flags.peakDone) {
+      setRun((r) => (r ? applyEffects(r, { flags: { peakWarned: true } }) : r));
+      setPartnerLine(CAREER.peakWarn);
+      toast("✦ 03:13 — twenty minutes to 3:33");
+    }
+  }, [run, screen, toast]);
+
+  // 3:33 AM — the peak (Phase 2): crossing 03:33 interrupts
+  // whatever you were doing. Watches the clock so every
+  // time-advancing path (choices, tasks, mail) triggers it.
+  const prevClockRef = useRef(0);
+  useEffect(() => {
+    if (!run || screen !== "play") return;
+    const prev = prevClockRef.current;
+    prevClockRef.current = run.clock;
+    if (
+      prev < 333 &&
+      run.clock >= 333 &&
+      run.clock < DAWN_AT &&
+      !run.flags.peakDone &&
+      !["peak333", "peak333_b", "peak333_c"].includes(run.nodeId)
+    ) {
+      setRun((r) =>
+        r
+          ? { ...r, nodeId: "peak333", lineIdx: 0, pendingGoto: "hub", lastWasEncounter: true }
+          : r
+      );
+      playSound("glitchZap");
+      toast("03:33:33 — the store is breathing");
+    }
+  }, [run, screen, toast]);
 
   const goTo = useCallback(
     (target, currentRun) => {
@@ -605,6 +838,8 @@ export default function CheckOutGame() {
         next.pendingGoto = null;
         next.lastWasEncounter = true;
       } else {
+        // (3:33 peak interrupt lives in a clock-crossing
+        // effect below — it must see the pre-choice clock.)
         // OG Mikachu introduction: first hub arrival of the shift.
         if (target === "hub" && !currentRun.flags.ogMet && currentRun.clock >= 5 && currentRun.nodeId !== "og_meet" && currentRun.nodeId !== "og_meet2") {
           next.pendingGoto = "hub";
@@ -621,8 +856,8 @@ export default function CheckOutGame() {
           !absurdExcluded.includes(currentRun.nodeId) &&
           currentRun.clock >= 25 &&
           currentRun.clock < DAWN_SOON_AT &&
-          currentRun.clock - (currentRun.flags.lastAbsurdClock ?? -999) >= 40 &&
-          Math.random() < 0.32
+          currentRun.clock - (currentRun.flags.lastAbsurdClock ?? -999) >= 32 &&
+          Math.random() < Math.min(0.5, (actOf(currentRun.clock) >= 2 ? 0.38 : 0.32) + 0.02 * ((currentRun.day || 1) - 1))
         ) {
           const lvl = levelFor(currentRun.xp);
           const seen = currentRun.absurdSeen || [];
@@ -644,11 +879,19 @@ export default function CheckOutGame() {
         }
         // Random encounter roll when leaving a hub node.
         // Pool: store encounters + absurd customers.
+        // Density rises by act (Dec 21, 2026 pacing).
         const fromNode = NODES[currentRun.nodeId] || OG_NODES[currentRun.nodeId];
         const isEncounterTarget =
           ENCOUNTERS.some((e) => e.id === target) || CUSTOMERS.some((e) => e.id === target);
         if (fromNode?.hub && !isEncounterTarget && !currentRun.lastWasEncounter && target !== "hub") {
-          const chance = 0.13 + (100 - currentRun.sanity) / 500 + (currentRun.clock >= 120 ? 0.05 : 0);
+          const act = actOf(currentRun.clock);
+          const chance =
+            (act === 1 ? 0.16 : act === 2 ? 0.22 : 0.28) +
+            (100 - currentRun.sanity) / 500 +
+            // Phase 2: marked Glitches draw the store's eye;
+            // later days run a little weirder.
+            (currentRun.flags.marked ? 0.08 : 0) +
+            Math.min(0.05, 0.01 * ((currentRun.day || 1) - 1));
           if (Math.random() < chance) {
             const lvl = levelFor(currentRun.xp);
             const seenAll = [...(currentRun.encSeen || []), ...(currentRun.customersSeen || [])];
@@ -665,6 +908,10 @@ export default function CheckOutGame() {
             next.nodeId = enc.id;
             next.lineIdx = 0;
             next.lastWasEncounter = true;
+            if (currentRun.flags.marked) {
+              next.sanity = Math.max(0, next.sanity - 3);
+              toast("⚠ the mark pulls the store closer (−3 sanity)");
+            }
             playSound("glitchZap");
             setRun(next);
             return;
@@ -782,7 +1029,7 @@ export default function CheckOutGame() {
         return;
       }
       setPartnerLine(null);
-      let next = applyEffects(run, choice.effects);
+      let next = applyEffects(run, choice.effects, choice.id);
       if (choice.once) next = applyEffects(next, { flags: { [`chose:${choice.id}`]: true } });
       next.maxDistortion = Math.max(next.maxDistortion, distortion);
       // OG rescue: once per run, she patches sanity off the edge.
@@ -818,8 +1065,23 @@ export default function CheckOutGame() {
     [run, distortion, level, toast, finishRun, goTo, warnedIds, viewFeed]
   );
 
-  const startShift = useCallback(() => {
-    const fresh = freshRun();
+  // Phase 2 clock-in (Dec 21, 2026): pick up to 3 locker
+  // items to carry, then start Day N.
+  const [lockerPick, setLockerPick] = useState([]);
+  const beginClockIn = useCallback(() => {
+    const locker = gameSave.career?.locker || [];
+    if (locker.length > 0) {
+      setLockerPick(locker.slice(0, 3));
+      setScreen("locker");
+    } else {
+      startShift([]);
+    }
+  }, [gameSave.career]);
+
+  const startShift = useCallback((carry = []) => {
+    const day = (gameSave.shifts || 0) + 1;
+    const career = { ...(gameSave.career || DEFAULT_CAREER), endingsCount: gameSave.endings.length };
+    const fresh = freshRun(day, career, carry);
     knownMailRef.current = new Set();
     setRun(fresh);
     setGameSave((g) => ({ ...g, run: fresh, shifts: g.shifts + 1 }));
@@ -832,7 +1094,14 @@ export default function CheckOutGame() {
     setWarnedIds([]);
     setMonitorFeed("cam-02");
     playSound("doorBell");
-  }, []);
+    // Phase 2: OG greets returning Glitches by day.
+    if (day >= 2) {
+      const line =
+        CAREER.ogDayLines[day] ||
+        CAREER.ogDayLines[Math.max(...Object.keys(CAREER.ogDayLines).map(Number).filter((d) => d <= day))];
+      if (line) setPartnerLine(line);
+    }
+  }, [gameSave.shifts, gameSave.career, gameSave.endings]);
 
   const continueShift = useCallback(() => {
     if (!gameSave.run) return;
@@ -845,8 +1114,10 @@ export default function CheckOutGame() {
     (accepted) => {
       if (!task || !run) return;
       const effects = accepted ? task.accept : task.ignore;
-      const next = applyEffects(run, { ...effects, minutes: accepted ? 10 : 2 });
+      const next = applyEffects(run, { ...effects, minutes: accepted ? 12 : 2 });
       if (accepted) {
+        // Shift Report counts completed tasks (additive field).
+        next.tasksDone = [...new Set([...(next.tasksDone || []), task.id])];
         const bits = [`+${task.accept.xp || 0} XP`];
         if (task.accept.sanity) bits.push(`sanity ${task.accept.sanity > 0 ? "+" : ""}${task.accept.sanity}`);
         toast(`⏰ shift task done: ${bits.join(" · ")} — logged in your logbook`);
@@ -924,6 +1195,122 @@ export default function CheckOutGame() {
   const allLinesShown = node ? run.lineIdx >= node.lines.length - 1 : false;
   const clockGlitchy = distortion >= 3 && clockTick % 3 === 0;
 
+  // ------------------------------------------------ context panel
+  // CAM 00 side monitor (Dec 21, 2026 playtest tweak): who
+  // you're talking to, or what you're doing. Derived from
+  // the current line's speaker, the node's subject sprite,
+  // and the phase (reading vs deciding).
+  const possibilities = possibilitiesCount(run);
+  const ctxPanel = useMemo(() => {
+    if (!node || !run) return null;
+    const feed = node.monitors ? MONITOR_FEEDS[monitorFeed] : null;
+    const activity = feed
+      ? `Watching ${feed.cam} — ${feed.label}`
+      : allLinesShown
+        ? DECISION_ACTIVITY[node.id] || CUSTOMER_ACTIVITY[node.id] || "Deciding what to do next"
+        : NODE_ACTIVITY[node.id] || SCENE_ACTIVITY[node.scene] || "Working the night shift";
+    const base = {
+      activity,
+      location: node.chip || "THE CHECK OUT",
+      clockText: clockLabel(run.clock, clockGlitchy),
+      possibilities,
+      taskText: task ? fill(task.text) : null,
+      sanityLabel: stage.label,
+    };
+    if (paText) {
+      return { ...base, mode: "pa", portraitId: "manager", name: "The Manager (unseen)", status: SPEAKER_STATUS.manager };
+    }
+    if (node.id === "hub") {
+      return { ...base, mode: "partner", portraitId: "mikachu", name: SPEAKERS.mikachu, status: SPEAKER_STATUS.mikachu };
+    }
+    const currentWho = partnerLine
+      ? "mikachu"
+      : propLine?.who || linesShown[linesShown.length - 1]?.who || "narrator";
+    if (currentWho !== "narrator") {
+      return {
+        ...base,
+        mode: "speaker",
+        portraitId: currentWho,
+        name: SPEAKERS[currentWho] || currentWho,
+        status: SPEAKER_STATUS[currentWho] || "",
+      };
+    }
+    // Narration with somebody present: show the subject.
+    const subject =
+      node.id === "abs-marigold"
+        ? "marigold"
+        : node.id === "abs-praline"
+          ? "praline"
+          : node.id === "abs-vex"
+            ? "vex"
+            : node.sprite && node.sprite !== "mikachu"
+              ? node.sprite
+              : node.id.startsWith("cust-")
+                ? "customer"
+                : null;
+    if (subject) {
+      const subjectNames = { marigold: "Marigold", praline: "Praline", vex: "Vex", customer: "A Customer" };
+      return {
+        ...base,
+        mode: "subject",
+        portraitId: subject,
+        name: SPEAKERS[subject] || subjectNames[subject] || subject,
+        status: SPEAKER_STATUS[subject] || "",
+      };
+    }
+    return { ...base, mode: "activity", portraitId: "you", name: glitchName, status: SPEAKER_STATUS.you };
+  }, [node, run, monitorFeed, allLinesShown, clockGlitchy, possibilities, task, fill, stage.label, paText, partnerLine, propLine, linesShown, glitchName]);
+
+  // ------------------------------------------------ locker
+  if (screen === "locker") {
+    const locker = gameSave.career?.locker || [];
+    const togglePick = (id) => {
+      setLockerPick((prev) =>
+        prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 3 ? prev : [...prev, id]
+      );
+    };
+    return (
+      <div className="cog cog-title-screen" style={cogStyle}>
+        <div className="cog-title-sign" aria-hidden="true">
+          <span className="cog-title-neon">THE LOCKER</span>
+          <span className="cog-title-open">day {(gameSave.shifts || 0) + 1} · clock-in</span>
+        </div>
+        <p className="cog-promise">
+          Weird things you found, took, or were given — kept between shifts. Carry up to 3 into tonight. Some of them open doors.
+        </p>
+        <div className="cog-locker-list">
+          {locker.map((id) => {
+            const item = ITEMS[id];
+            if (!item) return null;
+            const picked = lockerPick.includes(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`cog-locker-item${picked ? " is-picked" : ""}`}
+                aria-pressed={picked}
+                onClick={() => togglePick(id)}
+              >
+                <span className="cog-locker-glyph" aria-hidden="true">{item.glyph}</span>
+                <span className="cog-locker-name">{item.label}</span>
+                <span className="cog-locker-blurb">{item.blurb}</span>
+                <span className="cog-locker-state">{picked ? "CARRYING" : "in locker"}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="cog-title-actions">
+          <button type="button" className="cog-btn is-gold" onClick={() => startShift(lockerPick)}>
+            ▶ Clock in for Day {(gameSave.shifts || 0) + 1} ({lockerPick.length}/3 carried)
+          </button>
+          <button type="button" className="cog-btn" onClick={() => setScreen("title")}>
+            Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // ------------------------------------------------ title
   if (screen === "title") {
     return (
@@ -941,8 +1328,8 @@ export default function CheckOutGame() {
           {GAME_META.subtitle} · a night shift visual novel · rebuilt from Mikachu's V.2
         </p>
         <div className="cog-title-actions">
-          <button type="button" className="cog-btn is-gold" onClick={startShift}>
-            ▶ New Shift
+          <button type="button" className="cog-btn is-gold" onClick={beginClockIn}>
+            ▶ {gameSave.shifts > 0 ? `Clock in for Day ${(gameSave.shifts || 0) + 1}` : "New Shift"}
           </button>
           {gameSave.run && (
             <button type="button" className="cog-btn" onClick={continueShift}>
@@ -956,6 +1343,20 @@ export default function CheckOutGame() {
         <p className="cog-title-textsize">
           text size {textSizeToggle}
         </p>
+        {gameSave.shifts > 0 && (
+          <div className="cog-career-card" aria-label="Your career at the Check Out">
+            <p className="cog-career-head">
+              CAREER — DAY {(gameSave.shifts || 0) + 1} NEXT · {rankForCareer({ ...(gameSave.career || DEFAULT_CAREER), shifts: gameSave.shifts, endingsCount: gameSave.endings.length }).name}
+            </p>
+            <p className="cog-career-line">
+              Wallet ${(gameSave.career?.wallet || 0).toFixed(2)} · Locker {(gameSave.career?.locker || []).length} item{(gameSave.career?.locker || []).length === 1 ? "" : "s"} · Career possibilities {gameSave.career?.possTotal || 0}
+              {gameSave.career?.marked ? " · ⚠ MARKED by the store" : ""}
+            </p>
+            {(gameSave.career?.log || []).slice(0, 3).map((entry, i) => (
+              <p key={i} className="cog-career-log">{entry}</p>
+            ))}
+          </div>
+        )}
         <div className="cog-howto">
           <p className="cog-howto-head">how to work this shift</p>
           {GAME_META.howTo.map((line, i) => (
@@ -1038,19 +1439,23 @@ export default function CheckOutGame() {
         {variants.map((v, i) => (
           <p key={i} className="cog-ending-line is-variant">{fill(v.text)}</p>
         ))}
-        {finalRun && (
-          <div className="cog-final-stats">
-            <span>XP {finalRun.xp}</span>
-            <span>Lv.{levelFor(finalRun.xp)} · {tierFor(levelFor(finalRun.xp))}</span>
-            <span>{alignLabel(finalRun.align)}</span>
-            <span>sanity {sanityStage(finalRun.sanity).label}</span>
-            <span>clocked out {clockLabel(finalRun.clock, false)}</span>
-            <span>mail read {finalRun.readEmails.length}/{EMAILS.length}</span>
-          </div>
-        )}
+        {/* SHIFT REPORT card (Dec 21, 2026): the store issues
+            a CCTV evidence still for every clock-out. */}
+        <ShiftReportCard
+          report={
+            // Prefer the finishRun snapshot: it carries the
+            // paycheck stub + promotion (Phase 2).
+            gameSave.lastReport?.endingId === endingId
+              ? gameSave.lastReport
+              : finalRun
+                ? buildShiftReport(endingId, finalRun, glitchName, gameSave.shifts)
+                : gameSave.lastReport
+          }
+          endings={gameSave.endings}
+        />
         <div className="cog-title-actions">
-          <button type="button" className="cog-btn is-gold" onClick={startShift}>
-            ▶ New Shift
+          <button type="button" className="cog-btn is-gold" onClick={beginClockIn}>
+            ▶ {gameSave.shifts > 0 ? `Clock in for Day ${(gameSave.shifts || 0) + 1}` : "New Shift"}
           </button>
           <button type="button" className="cog-btn" onClick={() => setScreen("gallery")}>
             Endings ({gameSave.endings.length}/{ENDING_ORDER.length})
@@ -1155,9 +1560,15 @@ export default function CheckOutGame() {
   // ------------------------------------------------ play
   const xpToNext = level * 60 - run.xp;
   return (
-    <div className={`cog cog-play stage-${stage.id}`} style={cogStyle}>
+    <div className={`cog cog-play stage-${stage.id}${layoutB ? " layout-b" : " layout-a"}`} style={cogStyle}>
       <div className="cog-topbar">
         <span className="cog-chip">{node.chip}</span>
+        <span className="cog-chip cog-act-chip" title="shift act">
+          {actOf(run.clock) === 1 ? "ACT I" : actOf(run.clock) === 2 ? "ACT II" : "ACT III"}
+        </span>
+        <span className="cog-chip" title="career day">
+          DAY {run.day || 1}
+        </span>
         <span className={`cog-clock${clockGlitchy ? " is-glitching" : ""}`} aria-label="in-game clock">
           {clockLabel(run.clock, clockGlitchy)}
         </span>
@@ -1187,6 +1598,16 @@ export default function CheckOutGame() {
           {musicOn ? "♪ music" : "♪̸ music"}
         </button>
         {textSizeToggle}
+        <button
+          type="button"
+          className="cog-mini-btn"
+          onClick={toggleLayout}
+          aria-pressed={layoutB}
+          aria-label={layoutB ? "Switch to side-panel layout" : "Switch to pop-up speakers layout"}
+          title={layoutB ? "panels: pop-up speakers + powers monitor (tap for side panel)" : "panels: side monitor (tap for pop-up speakers)"}
+        >
+          ⇄ panels
+        </button>
         <button type="button" className="cog-mini-btn" onClick={() => setScreen("title")}>
           pause
         </button>
@@ -1219,7 +1640,10 @@ export default function CheckOutGame() {
               both wrappers become display:contents and the
               single-column flow is unchanged. */}
           <div className="cog-scroll">
-          <div className="cog-scene-wrap">
+          {/* Stage: CCTV scene + CAM 00 context panel filling
+              the blank space beside the feed (Dec 21, 2026). */}
+          <div className="cog-stage">
+          <div className={`cog-scene-wrap${["peak333", "peak333_b", "peak333_c"].includes(node.id) ? " is-peak" : ""}`}>
             {node.monitors ? (
               <>
                 <div className="cog-scene-fade" key={monitorFeed}>
@@ -1264,6 +1688,7 @@ export default function CheckOutGame() {
                     label: node.chip,
                     elapsedMin: run.clock,
                     glitchClocks: CHECKOUT.distortion.clockDisplays,
+                    peakLock: ["peak333", "peak333_b", "peak333_c"].includes(node.id),
                   }}
                 />
               </div>
@@ -1285,6 +1710,16 @@ export default function CheckOutGame() {
             {partnerLine && (
               <GameSprite key={partnerLine} sprite="mikachu" className="cog-partner-pop" />
             )}
+            {/* Layout B: speaker pop-up + activity caption
+                overlay the scene frame (Dec 21, 2026). */}
+            {layoutB && (
+              <>
+                <SpeakerPopUp context={ctxPanel} />
+                <ActivityCaption context={ctxPanel} />
+              </>
+            )}
+          </div>
+          {!layoutB && <ContextPanel context={ctxPanel} />}
           </div>
 
           <div className="cog-toasts" aria-live="polite">
@@ -1387,6 +1822,21 @@ export default function CheckOutGame() {
         </div>
 
         <aside className="cog-sidebar">
+          {/* Layout B: powers read as a CCTV side monitor —
+              CAM 00 vitals header with clock/task/possibilities. */}
+          {layoutB && (
+            <div className="cog-vitals">
+              <p className="cog-vitals-head" aria-hidden="true">
+                <span>CAM 00 — YOU</span>
+                <span className="cog-ctx-rec"><span className="cog-ctx-dot" />REC</span>
+              </p>
+              <p className="cog-vitals-clock">{clockLabel(run.clock, clockGlitchy)}</p>
+              <p className="cog-vitals-date">{run.sanity <= 20 ? "OCT 32 1987" : "OCT 31 1987"} · Day {run.day || 1} · {CAREER.ranks[run.rankIdx || 0].name}</p>
+              {task && <p className="cog-vitals-task">⏰ {fill(task.text)}</p>}
+              <p className="cog-vitals-poss">✦ possibilities discovered: {possibilities}/∞</p>
+              <p className="cog-vitals-wallet">💵 wallet ${(run.wallet || 0).toFixed(2)}{run.flags.marked ? " · ⚠ MARKED" : ""}</p>
+            </div>
+          )}
           <div className="cog-stat cog-tier-card">
             <p className="cog-stat-kicker">✦ Mystical Tier</p>
             <p className="cog-tier-name">
@@ -1417,6 +1867,15 @@ export default function CheckOutGame() {
               <span className={`cog-ability${level >= 5 ? " is-on" : ""}`}>Bloodlight Vision</span>
               <span className={`cog-ability${level >= 8 ? " is-on" : ""}`}>Oblivion Gaze</span>
             </div>
+            {/* Possibilities live up top now (Dec 21, 2026):
+                visible without sidebar scrolling. */}
+            <p className="cog-stat-note cog-possibilities">
+              ✦ possibilities discovered: {possibilities}/∞
+            </p>
+            <p className="cog-stat-note cog-wallet-line">
+              💵 wallet ${(run.wallet || 0).toFixed(2)} · Day {run.day || 1} · {CAREER.ranks[run.rankIdx || 0].name}
+              {run.flags.marked ? " · ⚠ MARKED" : ""}
+            </p>
           </div>
           <div className="cog-stat">
             <p className="cog-stat-label">Inventory</p>
@@ -1437,16 +1896,6 @@ export default function CheckOutGame() {
             <p className="cog-stat-label">Mail</p>
             <p className="cog-stat-note">
               {unreadCount > 0 ? `${unreadCount} unread in the break room ✉` : "inbox quiet. for now."}
-            </p>
-            <p className="cog-stat-note cog-possibilities">
-              ✦ possibilities discovered:{" "}
-              {run.log.length +
-                run.encSeen.length +
-                (run.absurdSeen?.length || 0) +
-                (run.customersSeen?.length || 0) +
-                Object.keys(run.flags).filter((k) => k.startsWith("poke:")).length +
-                Object.keys(run.flags).filter((k) => k.startsWith("feed:")).length}
-              /∞
             </p>
           </div>
           {showLog && (

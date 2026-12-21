@@ -1460,9 +1460,21 @@ html {
   }
 
   .cog-continue {
-    position: static;
-    width: 100%;
+    /* Pinned while the phone column scrolls (Dec 21, 2026):
+       Continue is always one tap away, never buried. Fixed,
+       because the dissolved flex column gives sticky no room. */
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 40;
+    width: auto;
     min-height: 54px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  }
+
+  .cog-play {
+    padding-bottom: 76px;
   }
 
   .cog-sidebar {

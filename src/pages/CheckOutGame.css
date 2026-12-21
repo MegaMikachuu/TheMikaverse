@@ -3155,3 +3155,136 @@
     bottom: 62px;
   }
 }
+
+/* ============================================================
+   SIDEBAR RIGHT-EDGE FIX (Dec 21, 2026 live verification):
+   Experience value wrapped mid-token and the last digit was
+   cut by the sidebar scrollbar; horizontal scrollbar at max
+   text. Values never break mid-token now — the row wraps
+   cleanly instead — and the scrollbar gutter is reserved.
+   ============================================================ */
+.cog-layout {
+  grid-template-columns: minmax(0, 1fr) 252px;
+}
+.cog-sidebar {
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.cog-stat-row {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.cog-stat-row .cog-stat-label {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.cog-stat-value {
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.cog-tier-name,
+.cog-sanity-name,
+.cog-align-name,
+.cog-stat-note,
+.cog-item-name {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.cog-item {
+  min-width: 0;
+}
+.cog-abilities {
+  flex-wrap: wrap;
+}
+
+/* Dialogue half-line polish: reserve scrollbar gutter and
+   breathing room so the last line never sits half-cut. */
+.cog-dialogue-lines {
+  scrollbar-gutter: stable;
+  scroll-padding-bottom: calc(28px * var(--cog-ts));
+}
+
+/* Phase 2 career (Dec 21, 2026): career card, locker,
+   3:33 breathing scene, wallet line. */
+.cog-career-card {
+  margin: 14px auto 0;
+  max-width: 560px;
+  border: 1px solid rgba(255, 201, 77, 0.45);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: rgba(20, 12, 34, 0.85);
+  text-align: center;
+}
+.cog-career-head {
+  margin: 0 0 6px;
+  font-size: calc(15px * var(--cog-ts, 1));
+  letter-spacing: 0.08em;
+  color: #ffc94d;
+}
+.cog-career-line {
+  margin: 0 0 4px;
+  font-size: calc(16px * var(--cog-ts, 1));
+  color: #efe9ff;
+}
+.cog-career-log {
+  margin: 2px 0 0;
+  font-size: calc(14px * var(--cog-ts, 1));
+  color: #b9a8e8;
+}
+.cog-locker-list {
+  display: grid;
+  gap: 10px;
+  max-width: 620px;
+  margin: 14px auto 0;
+  width: 100%;
+}
+.cog-locker-item {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  grid-template-areas: "glyph name state" "glyph blurb state";
+  gap: 2px 12px;
+  align-items: center;
+  text-align: left;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid rgba(179, 136, 255, 0.4);
+  border-radius: 12px;
+  background: rgba(20, 12, 34, 0.85);
+  color: #efe9ff;
+  cursor: pointer;
+}
+.cog-locker-item.is-picked {
+  border-color: #ffc94d;
+  box-shadow: 0 0 0 1px #ffc94d inset;
+}
+.cog-locker-glyph { grid-area: glyph; font-size: 28px; text-align: center; }
+.cog-locker-name { grid-area: name; font-size: calc(18px * var(--cog-ts, 1)); font-weight: 700; }
+.cog-locker-blurb { grid-area: blurb; font-size: calc(14px * var(--cog-ts, 1)); color: #b9a8e8; }
+.cog-locker-state { grid-area: state; font-size: calc(13px * var(--cog-ts, 1)); letter-spacing: 0.06em; color: #ffc94d; }
+.cog-scene-wrap.is-peak .cog-scene-fade {
+  animation: cog-breathe 3.33s ease-in-out infinite;
+}
+@keyframes cog-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cog-scene-wrap.is-peak .cog-scene-fade { animation: none; }
+}
+.cog-vitals-wallet,
+.cog-wallet-line {
+  color: #ffc94d;
+}
+
+/* Tier name never breaks mid-word (Dec 21, 2026): the level
+   drops to its own line instead of splitting "Bloodlight". */
+.cog-tier-name {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.cog-tier-lv {
+  display: block;
+}

@@ -119,6 +119,31 @@ export const ITEMS = {
     usable: true,
     useEffects: { xp: 15, sanity: 5, log: "You held the gumball store up to the light. Tiny shelves. Tiny hum. You are the giant now. It feels fine." },
   },
+  // --- Phase 2 career items (Dec 21, 2026) ---
+  "brass-key": {
+    label: "Brass Key",
+    glyph: "🗝",
+    blurb: "Small, warm, engraved: CAGE. It fits a lock you haven't found yet. The store keeps its good boxes caged.",
+  },
+  "peak-token": {
+    label: "Second 33 Token",
+    glyph: "✧",
+    blurb: "Minted at 03:33:33, the second that happened twice. The store owes you one. It knows. You know it knows.",
+    usable: true,
+    useEffects: { sanity: 15, xp: 10, log: "You held the Second 33 Token up to the light. For one second, everything was exactly as real as it claimed to be." },
+  },
+  "nurse-snack": {
+    label: "Vending Snack (For a Nurse)",
+    glyph: "🍫",
+    blurb: "A granola bar from the break-room vending machine. Nurses run on these. Even the ones from 1987. Especially those.",
+  },
+  "safe-thermometer": {
+    label: "Thermometer (Safe)",
+    glyph: "🌡",
+    blurb: "The Nurse's thermometer, retired and harmless. It only measures how brave you were. Reads: very.",
+    usable: true,
+    useEffects: { sanity: 8, log: "You checked the safe thermometer. It reads: 'still here.' Good reading." },
+  },
 };
 
 export const SANITY_STAGES = [
@@ -150,6 +175,36 @@ export function alignLabel(align) {
   if (align < 6) return "Light-leaning";
   return "Light";
 }
+
+// ----------------------------------------------------------
+// PACING (Dec 21, 2026 playtest: "the game went by a little
+// fast for only 7 endings" — a full shift should feel like
+// a full shift). Three acts, a slower clock, endings gated
+// behind acts + conditions so they feel earned.
+//   Act I   22:00–00:00 (clock 0–119)   settling in
+//   Act II  00:00–03:00 (clock 120–299) the store deepens
+//   Act III 03:00–06:00 (clock 300–480) witching hours
+// ----------------------------------------------------------
+export const MINUTES_SCALE = 0.8;
+
+export function actOf(clock) {
+  if (clock >= 300) return 3;
+  if (clock >= 120) return 2;
+  return 1;
+}
+
+export const ACT_BEATS = {
+  2: {
+    chip: "ACT II — THE STORE DEEPENS",
+    pa: "MIDNIGHT. THE STORE WOULD LIKE TO REMIND EVERYONE THAT THE NIGHT IS NOW OFFICIALLY THE NIGHT. CUSTOMERS AFTER MIDNIGHT WILL BE… CUSTOMERS AFTER MIDNIGHT.",
+    og: "Midnight, Glitch. Act Two. The store stops pretending to be a store around now. Stay interesting, stay kind, and whatever you do — don't answer storage.",
+  },
+  3: {
+    chip: "ACT III — WITCHING HOURS",
+    pa: "THREE A.M. THE STORE IS NOW AT MAXIMUM STORE. PLEASE KEEP YOUR NAME INSIDE THE VEHICLE AT ALL TIMES.",
+    og: "Three a.m. Witching hours. Endings start ripening now — and at 3:33, whatever happens, stay with me. I mean that one.",
+  },
+};
 
 // Mikachu, your guide. Playful. Menacing. Allegiance: hers.
 export const MIKACHU_POOL = {
@@ -376,6 +431,7 @@ export const NODES = {
     ],
     choices: [
       { id: "stk-work", label: "Stock the shelves", icon: "plain", goto: "stocking", effects: { xp: 12, sanity: 2, minutes: 15, log: "Stocked shelves. Aisle 2 accepted the tribute and shortened slightly." } },
+      { id: "stk-bribe-cart", label: "Bribe the bad-wheel cart — $1.50", icon: "heart", goto: "stocking", once: true, requires: { walletGte: 1.5 }, showLocked: true, lockedLabel: "The cart with the bad wheel wants $1.50. (It has seen things. It wheels toward them.)", effects: { xp: 15, sanity: 5, minutes: 5, spend: 1.5, log: "You bribed the bad-wheel cart. It rolled straight for the rest of the night, smug as a cat. Worth every cent." } },
       { id: "stk-walk", label: "Walk Aisle 2 to its end", icon: "sparkle", goto: "stocking_walk", once: true, effects: { xp: 15, sanity: -6, minutes: 20 } },
       { id: "stk-back", label: "Back to the aisles", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
     ],
@@ -447,7 +503,11 @@ export const NODES = {
       { who: "narrator", text: "Grimy green walls, a melting fluorescent light, coffee that predates you, a TV showing static with ambitions, a schedule board, and a computer blinking with mail it shouldn't have." },
     ],
     choices: [
-      { id: "brk-rosa", label: "Talk to Rosa", icon: "plain", goto: "breakroom_rosa", effects: { minutes: 5 } },
+      { id: "brk-rosa", label: "Talk to Rosa", icon: "plain", goto: "breakroom_rosa", requires: { notFlag: "rosaFreed" }, effects: { minutes: 5 } },
+      { id: "brk-rosa-note", label: "Read the note on Rosa's bench", icon: "heart", goto: "breakroom", once: true, requires: { flag: "rosaFreed" }, effects: { xp: 25, align: 2, sanity: 8, minutes: 5, log: "Rosa's bench is empty. Her note: 'The coffee is still terrible. I am not. Thank you, Glitch.' Somewhere, 1987 is having a better night." } },
+      { id: "brk-vend", label: "Buy a vending snack — $2.50", icon: "plain", goto: "breakroom", requires: { walletGte: 2.5 }, showLocked: true, lockedLabel: "The vending machine wants $2.50. (Your wallet is lighter than that. Work a shift.)", effects: { sanity: 12, minutes: 3, spend: 2.5, log: "You ate a vending snack standing up, like a professional. Sanity: restored. Crumbs: everywhere." } },
+      { id: "brk-vend-nurse", label: "Buy the good granola bar — $4.00", icon: "heart", goto: "breakroom", once: true, requires: { walletGte: 4 }, showLocked: true, lockedLabel: "The good granola bar is $4.00. (Nurses run on these. Your wallet doesn't, yet.)", effects: { minutes: 3, spend: 4, item: "nurse-snack", log: "You bought the good granola bar. Somewhere in the store, a Nurse from 1987 just got a feeling." } },
+      { id: "brk-tip-og", label: "Tip OG $2.00 (tip jar)", icon: "heart", goto: "breakroom", requires: { walletGte: 2 }, showLocked: true, lockedLabel: "The tip jar wants $2.00. (OG pretends not to check it. OG checks it.)", effects: { minutes: 2, spend: 2, align: 1, flags: { ogTips: "+1" }, log: "You tipped OG. She looked at the jar, then at you, then did a little bow nobody taught her." } },
       { id: "brk-mail", label: "Check the employee mail terminal", icon: "sparkle", goto: "@email", effects: { minutes: 5 } },
       { id: "brk-tv", label: "Watch the TV", icon: "plain", goto: "breakroom_tv", effects: { minutes: 5 } },
       { id: "brk-schedule", label: "Read the schedule board", icon: "plain", goto: "breakroom_schedule", effects: { minutes: 5 } },
@@ -583,7 +643,7 @@ export const NODES = {
     ],
     choices: [
       { id: "contract-take", label: "Take Don's Contract", icon: "plain", goto: "storage", once: true, effects: { xp: 15, item: "contract", minutes: 5, flags: { contractSeen: true }, log: "Took Don's Contract. 'The store keeps its people. The people keep the store.'" } },
-      { id: "contract-burn-now", label: "Burn it here and now", icon: "heart", goto: "rosa_escape", requires: { flagGte: ["rosaTrust", 2] }, showLocked: true, lockedLabel: "Burning it needs Rosa ready to run — earn her trust first.", effects: { xp: 25, align: 2, sanity: -4, minutes: 10, removeItem: "contract", flags: { contractSeen: true, contractBurned: true }, sound: "glitchZap", log: "You burned Don's contract. The PA system cleared a throat it does not have." } },
+      { id: "contract-burn-now", label: "Burn it here and now", icon: "heart", goto: "rosa_escape", requires: { flagGte: ["rosaTrust", 2], clockAfter: 120, possGte: 10 }, showLocked: true, lockedLabel: "Burning it needs Rosa ready to run — and the ink won't catch before midnight. (Earn her trust. Act II.)", effects: { xp: 25, align: 2, sanity: -4, minutes: 10, removeItem: "contract", flags: { contractSeen: true, contractBurned: true }, sound: "glitchZap", log: "You burned Don's contract. The PA system cleared a throat it does not have." } },
       { id: "contract-sign", label: "Sign beneath Don's name", icon: "skull", goto: "storage", once: true, effects: { xp: 30, align: -3, sanity: -8, minutes: 5, flags: { contractSeen: true, contractSigned: true }, log: "You signed. The store exhaled. Somewhere, a schedule board updated itself." } },
       { id: "contract-back", label: "Close the compartment", icon: "plain", goto: "storage", effects: { xp: 5, minutes: 3, flags: { contractSeen: true } } },
     ],
@@ -614,7 +674,7 @@ export const NODES = {
       { id: "ent-nurse", label: "A customer is approaching…", icon: "plain", goto: "entrance_nurse", requires: { notFlag: "nurseFreed" }, effects: { minutes: 5 } },
       { id: "ent-gum", label: "Use the Bubble Gum Machine", icon: "sparkle", goto: "gum_machine", effects: { minutes: 3 } },
       { id: "ent-dawn", label: "Step into the dawn", icon: "heart", goto: "@ending:dawn", requires: { clockAfter: 420 }, showLocked: true, lockedLabel: "The night isn't done with you yet. (Dawn comes at 06:00.)", effects: { xp: 20, minutes: 5 } },
-      { id: "ent-coupon", label: "Present ONE FREE EXIT (EXPIRED)", icon: "sparkle", goto: "entrance_coupon", requires: { item: "expired-exit-coupon", clockAfter: 240 }, showLocked: true, lockedLabel: "The door respects audacity after 02:00 — with the right coupon. (Dispute a bill. Watch the register.)", effects: { minutes: 3 } },
+      { id: "ent-coupon", label: "Present ONE FREE EXIT (EXPIRED)", icon: "sparkle", goto: "entrance_coupon", requires: { item: "expired-exit-coupon", clockAfter: 240, possGte: 8 }, showLocked: true, lockedLabel: "The door respects audacity after 02:00 — with the right coupon, and a night's worth of nerve. (Dispute a bill. Watch the register.)", effects: { minutes: 3 } },
       { id: "ent-back", label: "Back to the aisles", icon: "plain", goto: "@hub", effects: { minutes: 3 } },
     ],
   },
@@ -656,6 +716,7 @@ export const NODES = {
     ],
     choices: [
       { id: "gum-turn", label: "Turn the dial", icon: "sparkle", goto: "@gum", effects: { minutes: 3 } },
+      { id: "gum-paid", label: "Pay $3.00 for the guaranteed-good gum", icon: "sparkle", goto: "gum_good", requires: { walletGte: 3 }, showLocked: true, lockedLabel: "The guaranteed-good gum is $3.00. (The machine accepts money and, occasionally, consequences.)", effects: { minutes: 3, spend: 3 } },
       { id: "gum-coin", label: "Use the Strange Coin", icon: "sparkle", goto: "@gumCoin", requires: { item: "strange-coin" }, showLocked: true, lockedLabel: "A coin-shaped slot. (The register's symbol keys hide a Strange Coin.)", effects: { minutes: 3 } },
       { id: "gum-back", label: "Leave the machine be", icon: "plain", goto: "entrance", effects: { minutes: 3 } },
     ],
@@ -709,7 +770,7 @@ export const NODES = {
     ],
     choices: [
       { id: "bsmt-voice-talk", label: "Answer the Voice", icon: "skull", goto: "basement_voice", effects: { minutes: 5 } },
-      { id: "bsmt-ritual", label: "Perform the ritual", icon: "sparkle", goto: "basement_ritual", requires: { item: "ritual-items", level: 5 }, showLocked: true, lockedLabel: "The ritual needs the Ritual Items and Bloodlight tier (Lv.5).", effects: { minutes: 5 } },
+      { id: "bsmt-ritual", label: "Perform the ritual", icon: "sparkle", goto: "basement_ritual", requires: { item: "ritual-items", level: 5, clockAfter: 300 }, showLocked: true, lockedLabel: "The ritual needs the Ritual Items, Bloodlight tier (Lv.5), and the witching hours. (Act III — after 03:00.)", effects: { minutes: 5 } },
       { id: "bsmt-sight", label: "Look with Bloodlight Vision", icon: "sparkle", goto: "basement_sight", requires: { ability: "bloodlightVision" }, showLocked: true, lockedLabel: "The dark hides its seams — needs Bloodlight Vision (Lv.5).", effects: { minutes: 5 } },
       { id: "bsmt-up", label: "Go back up", icon: "plain", goto: "@hub", effects: { xp: 5, sanity: 3, minutes: 5 } },
     ],
@@ -723,7 +784,7 @@ export const NODES = {
       { who: "mikachu", text: "Translation: it's offering a shortcut and the price is you. The store's whole deal is prices, Glitch. Read the fine print of the dark." },
     ],
     choices: [
-      { id: "voice-give", label: "Give the Voice your name", icon: "skull", goto: "@ending:store", effects: { xp: 20, align: -3, minutes: 5 } },
+      { id: "voice-give", label: "Give the Voice your name", icon: "skull", goto: "@ending:store", requires: { clockAfter: 120 }, showLocked: true, lockedLabel: "The Voice isn't hungry yet. It will be. (After 00:00.)", effects: { xp: 20, align: -3, minutes: 5 } },
       { id: "voice-refuse", label: "“My name is mine. Say it right or not at all.”", icon: "heart", goto: "basement", effects: { xp: 30, align: 2, sanity: 5, minutes: 5, flags: { voiceRefused: true }, log: "You refused the Voice. It repeated your name correctly, once, like a door closing." } },
       { id: "voice-ask", label: "“What are you keeping down here?”", icon: "sparkle", goto: "basement", effects: { xp: 20, sanity: -6, minutes: 10, flags: { voiceAsked: true }, log: "The Voice keeps the undigested: names, loops, almost-people. It is very full." } },
       { id: "voice-almost", label: "Let it call the almost-name", icon: "sparkle", goto: "basement", requires: { flag: "almostNamed" }, effects: { xp: 30, sanity: 4, minutes: 5, flags: { voiceAlmostNamed: true }, log: "The Voice called the almost-name from your tag. It took the wrong name like a wrong turn. Your real name stayed yours, untouched. Almost is a shield." } },
@@ -860,6 +921,9 @@ export const NODES = {
     ],
     choices: [
       { id: "stkrm-1987", label: "Open a box labeled 1987", icon: "sparkle", goto: "stockroom_1987", effects: { minutes: 5 } },
+      { id: "stkrm-key", label: "Check under the loose floorboard", icon: "sparkle", goto: "stockroom", once: true, effects: { xp: 15, minutes: 5, item: "brass-key", log: "Under the loose floorboard: a Brass Key, warm, engraved CAGE. The stockroom cage has been locked since before you. It won't be forever." } },
+      { id: "stkrm-cage", label: "Open the stockroom cage", icon: "sparkle", goto: "stockroom", requires: { item: "brass-key", dayGte: 3 }, showLocked: true, lockedLabel: "The cage wants its Brass Key — and a Glitch who's worked a few nights. (Day 3+. The key hides under a loose floorboard.)", effects: { xp: 40, minutes: 10, flags: { cageOpened: true }, log: "The cage opened on the third night, like it was waiting for you to be a regular. Inside: the good boxes. One was labeled with tomorrow's date." } },
+      { id: "stkrm-cage-loot", label: "Take the box labeled with tomorrow's date", icon: "sparkle", goto: "stockroom", once: true, requires: { flag: "cageOpened" }, effects: { xp: 30, sanity: 6, minutes: 5, item: "snow-globe", log: "Tomorrow's box held a Snow Globe of This Store. Tiny you waved from the tiny register. Tiny you is doing great." } },
       { id: "stkrm-count", label: "Count the boxes", icon: "plain", goto: "stockroom", effects: { xp: 10, sanity: -3, minutes: 10, log: "You counted the stockroom boxes. 412. Then 413. Then a number that isn't a number. You stopped counting and the boxes stopped helping." } },
       { id: "stkrm-climb", label: "Climb the box skyline", icon: "plain", goto: "stockroom_climb", effects: { minutes: 10 } },
       { id: "stkrm-blood", label: "Find the humming box (Bloodlight)", icon: "sparkle", goto: "stockroom_blood", requires: { ability: "bloodlightVision" }, showLocked: true, lockedLabel: "One box hums at 112.9 — needs Bloodlight Vision (Lv.5).", effects: { minutes: 5 } },
@@ -1073,7 +1137,7 @@ export const NODES = {
       { id: "mon-cam3", label: "Watch CAM 03 — the freezer", icon: "plain", goto: "monitors", feed: "cam-03", effects: { minutes: 3 } },
       { id: "mon-cam5", label: "Watch CAM 05 — the register", icon: "plain", goto: "monitors", feed: "cam-05", effects: { minutes: 3 } },
       { id: "mon-cam6", label: "Watch CAM 06 — this room", icon: "plain", goto: "monitors", feed: "cam-06", effects: { minutes: 3 } },
-      { id: "mon-broadcast", label: "Step into the footage", icon: "sparkle", goto: "monitors_broadcast", requires: { item: "static-in-a-jar", flag: "sawDouble" }, showLocked: true, lockedLabel: "The footage pulls at you — it wants the Static in a Jar, and proof you've seen yourself. (Lost & Found. CAM 02.)", effects: { minutes: 5 } },
+      { id: "mon-broadcast", label: "Step into the footage", icon: "sparkle", goto: "monitors_broadcast", requires: { item: "static-in-a-jar", flag: "sawDouble", clockAfter: 120 }, showLocked: true, lockedLabel: "The footage pulls at you — it wants the Static in a Jar, proof you've seen yourself, and the deep part of the night. (Lost & Found. CAM 02. After 00:00.)", effects: { minutes: 5 } },
       { id: "mon-back", label: "Back to the break room", icon: "plain", goto: "breakroom", effects: { minutes: 3 } },
     ],
   },
@@ -1087,7 +1151,7 @@ export const NODES = {
       { who: "mikachu", text: "Okay. Okay okay. The footage wants a Glitch in it. Somebody has to be the figure on the tape who waves the next hire away from storage. It could be you. It kind of already is." },
     ],
     choices: [
-      { id: "bcast-step", label: "Step into CAM 02. Become the warning.", icon: "sparkle", goto: "@ending:signal", effects: { xp: 30, minutes: 5, removeItem: "static-in-a-jar" } },
+      { id: "bcast-step", label: "Step into CAM 02. Become the warning.", icon: "sparkle", goto: "@ending:signal", requires: { possGte: 15 }, showLocked: true, lockedLabel: "The footage wants a Glitch who has seen enough of the night to warn about it. (Discover more possibilities first.)", effects: { xp: 30, minutes: 5, removeItem: "static-in-a-jar" } },
       { id: "bcast-back", label: "Step back. Not tonight.", icon: "heart", goto: "monitors", effects: { xp: 10, sanity: 3, minutes: 3, log: "You stepped back from the footage. The empty Glitch-shaped space on CAM 02 filled with static, patiently." } },
     ],
   },
@@ -1183,6 +1247,53 @@ export const NODES = {
     ],
     choices: [
       { id: "gumkeep-take", label: "Pocket the gumball store", icon: "sparkle", goto: "entrance", effects: { xp: 15, item: "gumball-store", minutes: 3, log: "Took the Gumball With a Store Inside. The tiny K drops out. Some things scale." } },
+    ],
+  },
+  // --- 3:33 AM: the peak (Phase 2, Dec 21, 2026) ---
+  peak333: {
+    scene: "hub",
+    chip: "03:33",
+    cam: "CAM 00",
+    sprite: "mikachu",
+    lines: [
+      { who: "narrator", text: "03:33. Every timestamp in the store locks: 03:33:33. The feeds glitch in unison. The shelves inhale. The Check Out is breathing, and it is looking at you with all of its cameras at once." },
+      { who: "mikachu", text: "This is the part I warned you about. Whatever happens at 3:33, stay with me. The store is about to ask you a question. Answer like you mean it." },
+    ],
+    choices: [
+      { id: "peak-stay", label: "Stay with OG. Hold the counter.", icon: "heart", goto: "peak333_b", effects: { align: 1, sanity: 5, minutes: 1, flags: { peakStayed: true } } },
+      { id: "peak-face", label: "Face the store alone", icon: "skull", goto: "peak333_b", effects: { sanity: -10, minutes: 1, flags: { peakFaced: true }, log: "At 03:33 you faced the store alone. It appreciated the honesty. It did not appreciate it gently." } },
+      { id: "peak-static", label: "Use the Static in a Jar", icon: "sparkle", goto: "peak333_b", requires: { item: "static-in-a-jar" }, showLocked: true, lockedLabel: "The static wants static. (The Static in a Jar, from Lost & Found, would answer this.)", effects: { minutes: 1, removeItem: "static-in-a-jar", flags: { peakUsedStatic: true }, log: "At 03:33 you opened the Static in a Jar. The store's static met your static. Yours blinked last." } },
+    ],
+  },
+  peak333_b: {
+    scene: "hub",
+    chip: "03:33",
+    cam: "CAM 00",
+    sprite: "mikachu",
+    lines: [
+      { who: "narrator", text: "The breathing slows. The store is listening now — the way a register listens for a total. It wants a name. Yours, its own, or the silence between." },
+      { who: "mikachu", text: "Names are doors, Glitch. Pick which one you're opening. I'll be right here either way. That's the whole job." },
+    ],
+    choices: [
+      { id: "peak-name-mine", label: "Say your name out loud", icon: "heart", goto: "peak333_c", effects: { align: 2, sanity: 5, minutes: 1, flags: { peakNamedSelf: true }, log: "At 03:33 you said your name out loud, and the store had to hear it in your voice." } },
+      { id: "peak-name-store", label: "Say the store's name", icon: "skull", goto: "peak333_c", effects: { align: -2, sanity: -8, minutes: 1, flags: { peakNamedStore: true }, log: "At 03:33 you said the store's name. Somewhere, a shelf stood a little straighter." } },
+      { id: "peak-listen", label: "Say nothing. Listen.", icon: "sparkle", goto: "peak333_c", effects: { xp: 30, sanity: -5, minutes: 1, flags: { peakListened: true }, log: "At 03:33 you listened. The store hums in a key that has no name yet. You almost know it." } },
+    ],
+  },
+  peak333_c: {
+    scene: "hub",
+    chip: "03:33",
+    cam: "CAM 00",
+    sprite: "mikachu",
+    lines: [
+      { who: "narrator", text: "03:33:33. The second happens twice. The store holds its breath — and so do you. This is where the night decides what you are to it." },
+      { who: "mikachu", text: "Last one. Whatever you pick, pick it like a Glitch. I'm not going anywhere. Neither is it. That's the deal we make at 3:33." },
+    ],
+    choices: [
+      { id: "peak-release", label: "Release the static — answer the store in its own language", icon: "sparkle", goto: "@hub", requires: { flag: "peakUsedStatic" }, showLocked: true, lockedLabel: "Your static is spent — this answer needed the jar. (Bring the Static in a Jar to 3:33.)", effects: { xp: 120, align: 2, sanity: 10, minutes: 2, item: "peak-token", flags: { peakWin: true, peakDone: true }, log: "03:33 answered you back — kindly. The store minted you a Second 33 Token and looked away first. You win this one, Glitch." } },
+      { id: "peak-hold", label: "Hold the line with OG (Bloodlight)", icon: "heart", goto: "@hub", requires: { level: 4 }, showLocked: true, lockedLabel: "Holding the line takes a Glitch the store respects. (Reach Lv.4 before 3:33.)", effects: { xp: 100, sanity: 15, minutes: 2, item: "peak-token", flags: { peakWin: true, peakDone: true }, log: "At 03:33 you and OG held the counter like a shoreline. The store broke against you and went out with the tide. A Second 33 Token, for the trouble." } },
+      { id: "peak-mark", label: "Let it pass through you", icon: "skull", goto: "@hub", effects: { xp: 40, sanity: -25, minutes: 2, removeItem: "strange-coin", flags: { peakLose: true, peakDone: true, marked: true }, log: "03:33 passed through you and left a mark the cameras can see. The store knows your shape now. It will be back for the rest of the night — and it took a coin for the road." } },
+      { id: "peak-run", label: "Run for the door", icon: "plain", goto: "@hub", effects: { sanity: -15, minutes: 20, flags: { peakLose: true, peakDone: true }, log: "You ran for the door at 03:33. The door was polite about it. The night got longer anyway." } },
     ],
   },
 };
@@ -1353,7 +1464,7 @@ export const EMAILS = [
     from: "Rosa (draft — unsent)",
     subject: "if i ever get brave",
     date: "draft, autosaved 11 times",
-    unlock: { flagGte: ["rosaTrust", 1] },
+    unlock: { anyOf: [{ flagGte: ["rosaTrust", 1] }, { clockAfter: 240 }] },
     body: [
       "if i ever get brave: the contract is in storage, behind the wall that isn't. burn it and the door is just a door. i think. i hope. hope is a shift i keep clocking into.",
       "don signed it to save the store. the store signed him back. nobody read the renewal clause. RENEWAL: CONTINUOUS. god.",
@@ -1370,7 +1481,9 @@ export const EMAILS = [
     from: "D. Esteban",
     subject: "about the contract",
     date: "tonight, 23:47",
-    unlock: { flag: "contractSeen" },
+    // Clock fallback (Dec 21, 2026 live fix): every email
+    // must be reachable before dawn on an exploratory run.
+    unlock: { anyOf: [{ flag: "contractSeen" }, { clockAfter: 270 }] },
     body: [
       "{name}. You found the compartment. Of course you did. The store shows people what it's ready for them to see.",
       "I signed it in 1996 to keep this place from being torn down. The store kept its bargain. So did I. The renewal clause is the price, and I've been paying it in years.",
@@ -1388,7 +1501,7 @@ export const EMAILS = [
     from: "THE STORE",
     subject: "thank you for staying",
     date: "now-ish",
-    unlock: { clockAfter: 300 },
+    unlock: { clockAfter: 240 },
     body: [
       "thank you for staying.",
       "thank you for staying.",
@@ -1425,7 +1538,7 @@ export const EMAILS = [
     from: "the pigeons (via roof antenna)",
     subject: "we see the whole store from up here",
     date: "cooed, recently",
-    unlock: { flag: "roofVisited" },
+    unlock: { anyOf: [{ flag: "roofVisited" }, { clockAfter: 300 }] },
     body: [
       "coo. coo coo. (translation follows, courtesy of the antenna)",
       "we see the whole store from up here, {name}. the hunger is oldest at the basement. the dawn comes up the east side of the lot. the register totals memories but it cannot total kindness. it has tried. it is bad at it.",
@@ -1554,6 +1667,189 @@ export const ENDINGS = {
 };
 
 export const ENDING_ORDER = ["dawn", "rosa", "ritual-light", "ritual-shadow", "store", "signal", "early"];
+
+// ----------------------------------------------------------
+// SHIFT REPORT cards (Dec 21, 2026 — Mikachu's pick from the
+// crew wishlist). Per-ending flavor for the CCTV evidence
+// card shown at clock-out: the unseen manager's one-line
+// note, plus a fallback "weirdest moment" when a run's
+// Logbook is somehow too normal to quote. Draft voice —
+// hers to tweak.
+// ----------------------------------------------------------
+// Phase 2 career (Dec 21, 2026): ranks, pay, OG day lines.
+export const CAREER = {
+  ranks: [
+    { id: "new-hire", name: "New Hire", rate: 12.0, points: 0, unlock: "A locker, a name tag (almost), and the store's full attention." },
+    { id: "night-clerk", name: "Night Clerk", rate: 13.5, points: 6, unlock: "The register trusts you now. It says so in beeps." },
+    { id: "shift-lead", name: "Shift Lead", rate: 15.75, points: 16, unlock: "Stockroom cage access — the Brass Key turns easier for a Lead." },
+    { id: "asst-void", name: "Assistant Manager (of the Void)", rate: 18.25, points: 32, unlock: "The manager's office door acknowledges you. One inch of acknowledgment." },
+    { id: "manager", name: "Manager??", rate: 22.0, points: 55, unlock: "Manager??. The store hasn't decided what that means. Neither have you. The pay is real, though." },
+  ],
+  taskBonus: 4.0,
+  tipPerCustomer: 1.25,
+  ogDayLines: {
+    2: "Day two. You came back. The store is doing its little hum about it. So am I, internally.",
+    3: "Day three. You're a regular now. Regulars get the good weirdness and the cage starts respecting you.",
+    5: "Day five. Look at you, career Glitch. The nameplate in the office is getting your name right more often.",
+    7: "A week of nights. The store has started leaving the good boxes where you'll find them. That's love, in store.",
+  },
+  ogTipLines: [
+    "A tip? For me? Glitch. GLITCH. I'm putting this toward the wrench fund.",
+    "Second tip. The jar has a jar now. We're an economy.",
+    "You tip like a regular. I bow like a regular. This is a whole thing now.",
+  ],
+  peakWarn: "Three-thirteen, Glitch. Twenty minutes to 3:33. Whatever happens then, stay with me. That's the whole plan and it's a good one.",
+};
+
+export function rankForCareer(career) {
+  const points =
+    (career?.shifts || 0) * 2 +
+    (career?.tasksTotal || 0) +
+    (career?.endingsCount || 0) * 3 +
+    (career?.peakWins || 0) * 4;
+  let rank = CAREER.ranks[0];
+  CAREER.ranks.forEach((r, i) => {
+    if (points >= r.points) rank = { ...r, idx: i };
+  });
+  return { ...rank, points };
+}
+
+export const SHIFT_REPORT = {
+  dawn: {
+    managerNote: "Shift completed. The store notes your survival with what sounds, through the static, almost like pride.",
+    weirdFallback: "Survived until 06:00 in a store that prices souls. The register said PAID IN FULL and meant it.",
+  },
+  rosa: {
+    managerNote: "Two employees clocked out early. One was never on payroll. The store has decided to allow it.",
+    weirdFallback: "Helped a woman beat an eleven-attempt loop with kindness and a door.",
+  },
+  "ritual-light": {
+    managerNote: "New terms received. The schedule board now shows a day off. The store is adjusting. Slowly. Out loud.",
+    weirdFallback: "Renegotiated with a haunted building. Won. Got Don a day off.",
+  },
+  "ritual-shadow": {
+    managerNote: "Management has changed. The PA voice is familiar now. The store would like to thank management for staying.",
+    weirdFallback: "Picked up the pen. The PA system cleared its throat in your voice.",
+  },
+  store: {
+    managerNote: "Employee retained. Permanently. The store would like to thank you for staying. The store would like to thank you for staying.",
+    weirdFallback: "Answered storage. The journal gained a page in your handwriting.",
+  },
+  signal: {
+    managerNote: "Employee now appears on CAM 02 at 22:00 nightly. The warning is appreciated. The footage keeps what it catches.",
+    weirdFallback: "Stepped into CAM 02 and became the warning on the tape.",
+  },
+  early: {
+    managerNote: "Exit honored under the audacity clause, subsection coupon. The store respects it. The ledger has been updated in pencil, which here means forever.",
+    weirdFallback: "Couponed out of a haunted store at 02:00. Expired coupon. Honored anyway.",
+  },
+};
+
+// ----------------------------------------------------------
+// CONTEXT PANEL (Dec 21, 2026 playtest tweak — Mikachu:
+// "on the side next to the cam the blank space should be
+// showing who you're talking to or what you're doing").
+// Speaker status lines + activity labels for the CAM 00
+// side monitor. Display-only; saves untouched.
+// ----------------------------------------------------------
+export const SPEAKER_STATUS = {
+  mikachu: "your shift partner — founded this store across time, coding it simultaneously",
+  don: "thirty years at this counter. Three rules. Resting face: dramatic",
+  rosa: "eleven attempts to leave. Be kind to Rosa — the store wasn't",
+  nurse: "nightly, forever. Do not accept the thermometer",
+  products: "they have your favorite. That's the trick and the treat",
+  voice: "it practices saying names in the dark. Don't answer storage",
+  shadow: "it collects people the way other stores collect coupons",
+  collector: "payment due. It keeps a ledger. It keeps everything",
+  watcher: "it's watching. It's always watching. Wave politely",
+  manager: "never seen. The PA clears a throat it does not have",
+  marigold: "greeter cart. Strong soup opinions. Squeaks in 112.9",
+  praline: "night baker. Deceased, still baking. The rolls are warm",
+  vex: "loss prevention, ceiling division. Audits from above",
+  customer: "a customer after midnight. Shopping, or… browsing",
+  you: "night shift. Clocked in. Interesting, not lonely",
+};
+
+export const SCENE_ACTIVITY = {
+  exterior: "Outside, under the flickering sign",
+  aisles: "Working the aisles",
+  freezer: "Facing the freezer hum",
+  snacks: "In the snack aisle, being offered things",
+  stocking: "Stocking Aisle 2 (however long it currently is)",
+  register: "At the register",
+  breakroom: "On break (the microwave is forbidden)",
+  storage: "In storage. Don't answer",
+  basement: "Below the store, where the hunger is oldest",
+  entrance: "By the door. The bell is patient",
+  aisle0: "In Aisle 0. It shouldn't exist. It does",
+  stockroom: "In the stockroom (bigger than the store)",
+  lostfound: "Rummaging the Lost & Found",
+  parking: "In the parking lot that loops",
+  roof: "On the roof, with the board of directors",
+};
+
+export const NODE_ACTIVITY = {
+  hub: "Choosing your next move",
+  monitors: "Watching the feeds",
+  monitors_broadcast: "Standing very close to the footage",
+  gum_machine: "Consulting the gum machine",
+  gum_coin: "Spending a coin that is also a door",
+  gum_portal: "Being teleported by candy",
+  gum_keep: "Holding a store inside a gumball",
+  gum_good: "Chewing gold, probably",
+  gum_bad: "Chewing black. It tastes like static",
+  breakroom_microwave: "Not freeing the burrito",
+  register_total: "Being totaled by the register",
+  rosa_1987: "Talking to Rosa, from 1987",
+  og_meet: "Meeting your shift partner",
+  og_meet2: "Meeting your shift partner",
+  basement_ritual: "Standing in the knot of the ley lines",
+  storage_ritual: "Holding chalk, salt, and a downward candle",
+  entrance_coupon: "Presenting one (1) expired exit",
+  timeslip2003: "Somewhen in 2003",
+  peak333: "03:33 — the store is breathing",
+  peak333_b: "03:33 — the store is listening",
+  peak333_c: "03:33:33 — the second that happens twice",
+  "abs-day2-og": "Day two. The store remembers you",
+  "abs-static-monitor": "Static, meeting static",
+  "abs-nurse-snack": "A snack for the Nurse",
+  "abs-lostfound-day": "Lost & Found, restocked",
+  "abs-manager-door": "The office door, ajar",
+};
+
+export const DECISION_ACTIVITY = {
+  hub: "Deciding where the night goes next",
+  monitors: "Deciding which camera to trust",
+  monitors_broadcast: "Deciding about the footage",
+  register_total: "Deciding about your memory bill",
+  rosa_1987: "Deciding what to tell 1987",
+  basement_ritual: "Deciding the store's new terms",
+  storage_ritual: "Deciding the store's new terms",
+  gum_machine: "Deciding about the gum machine",
+  breakroom_microwave: "Deciding about the eternal burrito",
+  entrance_coupon: "Deciding about the exit",
+};
+
+// Per-customer decision flavor ("Deciding about the grape
+// situation"). Keyed by CUSTOMERS/ENCOUNTERS node id.
+export const CUSTOMER_ACTIVITY = {
+  "cust-grape": "Deciding about the grape situation",
+  "cust-battery": "Deciding about the store remote",
+  "cust-twins": "Deciding which twin is real",
+  "cust-kid-list": "Deciding about the crayon list",
+  "cust-return-tuesday": "Deciding about the returned Tuesday",
+  "cust-scuba": "Deciding about the scuba customer",
+  "cust-grandma": "Deciding about the haggling grandma",
+  "cust-candles": "Deciding about the 47 candles",
+  "cust-don1996": "Deciding about Don, from 1996",
+  "cust-globe": "Deciding about the snow globe",
+  "cust-coupon": "Deciding about the coupon payment",
+  "cust-auditor": "Deciding about the Night Auditor",
+  collector: "Deciding what a memory is worth",
+  shadow: "Deciding about the Shadow Entity",
+  watcher: "Deciding about the Watcher",
+  nurse: "Deciding about the Nurse's pudding",
+};
 
 // Title-screen flavor, hers to expand.
 export const GAME_META = {
@@ -2015,6 +2311,101 @@ export const ABSURD_EVENTS = [
       { id: "abs-ogpatch-hold", label: "Hold the timeline steady", icon: "heart", goto: "@return", effects: { xp: 25, sanity: -3, minutes: 5, flags: { ogPatched: true }, log: "You held the timeline while OG Mikachu patched Aisle 2. It stayed Aisle 2. The store's gratitude is structural now." } },
       { id: "abs-ogpatch-letgo", label: "Let go. Aisle 2.5 sounds fun.", icon: "skull", goto: "@return", effects: { xp: 25, align: -1, sanity: -5, minutes: 5, flags: { aisle25: true }, sound: "glitchZap", log: "You let go. Aisle 2 is Aisle 2.5 now: half soup, half secret. OG Mikachu sighed in 1987 and in the real world simultaneously. Worth it." } },
       { id: "abs-ogpatch-hum", label: "Hum at 112.9 to help", icon: "sparkle", goto: "@return", effects: { xp: 20, sanity: 2, minutes: 5, flags: { ogPatched: true }, log: "You hummed at 112.9 while OG patched. The freezer joined. The radio joined. Aisle 2 held. Teamwork makes the timeline work." } },
+    ],
+  },
+  // --- Pacing pass (Dec 21, 2026): mid-shift meat ---
+  {
+    id: "abs-inventory-1am",
+    scene: "aisles", chip: "MEANWHILE…", sprite: null,
+    requires: { clockAfter: 180 },
+    lines: [
+      { who: "narrator", text: "1:00 AM. The PA, almost apologetic: “INVENTORY COUNT. ALL AISLES. THE NUMBERS WILL BE COLLECTED AND JUDGED.” You count soup. The soup counts you back. Your totals disagree by exactly one (1) soul." },
+      { who: "mikachu", text: "The count never adds up, Glitch. It's not supposed to. The question is what you do with the difference. Recount, report, or… pocket it." },
+    ],
+    choices: [
+      { id: "abs-inv-recount", label: "Recount. Slowly. Out loud.", icon: "heart", goto: "@return", effects: { xp: 20, align: 1, sanity: 2, minutes: 10, flags: { inventoryCounted: true }, log: "Recounted at 1AM. Second count: off by one (1) courage. The store respects a Glitch who counts twice." } },
+      { id: "abs-inv-report", label: "Report the discrepancy to the PA", icon: "sparkle", goto: "@return", effects: { xp: 20, minutes: 5, flags: { inventoryCounted: true }, log: "Reported the missing soul to the PA. It replied: 'NOTED. THE SOUL HAS BEEN REASSIGNED TO AISLE 0.' Bureaucracy, but haunted." } },
+      { id: "abs-inv-pocket", label: "Pocket the difference", icon: "skull", goto: "@return", effects: { xp: 25, align: -2, sanity: -4, minutes: 5, item: "almost-coupon", flags: { inventoryCounted: true }, log: "You pocketed the inventory difference. It became an Almost Coupon. The ledger developed a footnote with your name in it." } },
+    ],
+  },
+  {
+    id: "abs-quiet-3am",
+    scene: "aisles", chip: "MEANWHILE…", sprite: "mikachu",
+    requires: { clockAfter: 300 },
+    lines: [
+      { who: "narrator", text: "3:00 AM. The quiet hour. Every hum in the store — freezer, fluorescents, register, the building itself — slides into the same key. For one minute, the haunted store is just… a store, breathing slowly, almost kind." },
+      { who: "mikachu", text: "Quiet hour. Rarest thing on the shelf, Glitch. Whatever you do with it, do it gently. 3:33 is coming and it will not be gentle." },
+    ],
+    choices: [
+      { id: "abs-quiet-hum", label: "Hum along at 112.9", icon: "heart", goto: "@return", effects: { xp: 20, sanity: 8, minutes: 5, flags: { quietHour: true }, log: "You hummed with the store at 3AM. For one minute, everything was in tune, including you." } },
+      { id: "abs-quiet-record", label: "Record it on the monitors", icon: "sparkle", goto: "@return", effects: { xp: 25, sanity: 3, minutes: 5, flags: { quietHour: true, quietRecorded: true }, log: "CAM 02 recorded the quiet hour. The footage is just… peaceful. The timestamp reads OCT 31 1987 and for once means it kindly." } },
+      { id: "abs-quiet-sit", label: "Sit in it. Do nothing. Be a person.", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, sanity: 10, minutes: 10, flags: { quietHour: true }, log: "You sat in the quiet hour and did nothing, beautifully. The store noticed. It files kindness under 'load-bearing.'" } },
+    ],
+  },
+  // --- Phase 2 day beats (Dec 21, 2026) ---
+  {
+    id: "abs-day2-og",
+    scene: "hub", chip: "DAY 2", sprite: "mikachu",
+    requires: { dayGte: 2, clockAfter: 30 },
+    lines: [
+      { who: "narrator", text: "Second night. The store's hum sounds almost like recognition. The fluorescent light over Aisle 2 flickers twice — a greeting, maybe. Or a warning with good manners." },
+      { who: "mikachu", text: "Day two, Glitch. The store remembers you. So do I. That's not a threat, that's just what working here is. Let's see what it saved for you." },
+    ],
+    choices: [
+      { id: "abs-day2-ready", label: "“Show me what you saved.”", icon: "sparkle", goto: "@return", effects: { xp: 20, minutes: 5, log: "Day two: the store had saved you the good weirdness. Regulars get the good weirdness." } },
+      { id: "abs-day2-coffee", label: "Coffee first. Then weirdness.", icon: "heart", goto: "@return", effects: { xp: 10, sanity: 8, minutes: 5, log: "Day two: coffee first. The store respects a routine. It has so few of its own." } },
+    ],
+  },
+  {
+    id: "abs-static-monitor",
+    scene: "breakroom", chip: "MONITORS", sprite: "mikachu",
+    requires: { dayGte: 2, item: "static-in-a-jar", clockAfter: 90 },
+    lines: [
+      { who: "narrator", text: "The Static in a Jar rattles near the monitors — politely, like it wants an introduction. On CAM 02, your double looks up from the register and mouths something. It looks like: 'again?'" },
+      { who: "mikachu", text: "Your jar and the footage are having a moment. Static recognizes static. Whatever it's saying, it's saying it about tomorrow." },
+    ],
+    choices: [
+      { id: "abs-static-watch", label: "Watch the jar and the footage talk", icon: "sparkle", goto: "@return", effects: { xp: 35, sanity: -5, minutes: 10, flags: { staticTalked: true }, log: "The jar and CAM 02 traded static like old coworkers. You caught one word: 'thirty-three.' The jar is a friend. Bring it to 3:33." } },
+      { id: "abs-static-shake", label: "Shake the jar at the monitors", icon: "plain", goto: "@return", effects: { xp: 15, sanity: 5, minutes: 5, log: "You shook the jar at the monitors. Your double laughed. It's nice to be laughed with by yourself." } },
+    ],
+  },
+  {
+    id: "abs-nurse-snack",
+    scene: "aisles", chip: "THE NURSE", sprite: "nurse",
+    requires: { dayGte: 2, item: "nurse-snack", clockAfter: 150 },
+    lines: [
+      { who: "narrator", text: "The Nurse appears between Aisle 3 and a year that isn't this one. She looks at the granola bar in your hand the way tides look at the moon." },
+      { who: "nurse", text: "Nobody has offered me a snack since 1987. They offer me thermometers. I HAVE thermometers." },
+    ],
+    choices: [
+      { id: "abs-nurse-give", label: "Give her the granola bar", icon: "heart", goto: "@return", effects: { xp: 40, align: 2, sanity: 10, minutes: 10, removeItem: "nurse-snack", item: "safe-thermometer", flags: { nurseFed: true }, log: "The Nurse ate the granola bar in two bites and gave you her thermometer — retired, harmless, yours. 'For bravery,' she said. 'Measured correctly this time.'" } },
+      { id: "abs-nurse-keep", label: "Keep it. You need it more.", icon: "plain", goto: "@return", effects: { xp: 10, sanity: 5, minutes: 5, log: "You kept the granola bar. The Nurse nodded like a professional. 'Self-care,' she said. 'Also a vital sign.'" } },
+    ],
+  },
+  {
+    id: "abs-lostfound-day",
+    scene: "lostfound", chip: "LOST & FOUND", sprite: "mikachu",
+    requires: { dayGte: 3, clockAfter: 120 },
+    lines: [
+      { who: "narrator", text: "The Lost & Found bin has rotated its stock for the new night. Tonight's highlight: a snow globe, still warm, showing this store from above. Tiny you is at the tiny register. Tiny you looks tired. Tiny you waves anyway." },
+      { who: "mikachu", text: "Lost & Found restocks by the day, Glitch. The store loses things on purpose so the right Glitch finds them. That's my theory and I'm keeping it." },
+    ],
+    choices: [
+      { id: "abs-lf-globe", label: "Take the snow globe", icon: "sparkle", goto: "@return", effects: { xp: 20, minutes: 5, item: "snow-globe", log: "Took the Snow Globe of This Store from Lost & Found. Tiny you waved. You waved back. Professional courtesy." } },
+      { id: "abs-lf-leave", label: "Leave it for the next Glitch", icon: "heart", goto: "@return", effects: { xp: 15, align: 1, minutes: 5, log: "You left the snow globe for the next Glitch. Somewhere in the tiny store, tiny you approved." } },
+    ],
+  },
+  {
+    id: "abs-manager-door",
+    scene: "storage", chip: "THE OFFICE", sprite: "mikachu",
+    requires: { dayGte: 5, rankGte: 3, clockAfter: 180 },
+    lines: [
+      { who: "narrator", text: "The manager's office door — the one that has never opened, the one Don pretends is a wall — is ajar. Exactly one inch. Warm light, smelling of paper and peppermint, breathes out of the gap." },
+      { who: "mikachu", text: "Assistant Manager of the Void gets office privileges, apparently. One inch of privileges. The store is pacing itself. So should you." },
+    ],
+    choices: [
+      { id: "abs-door-peek", label: "Peek through the one inch", icon: "sparkle", goto: "@return", effects: { xp: 45, sanity: -8, minutes: 10, flags: { doorPeeked: true }, log: "Through the one inch: a desk, a chair, and a nameplate with your name on it — spelled almost right. The store is drafting you. The draft has a sense of humor." } },
+      { id: "abs-door-close", label: "Close it. Not tonight.", icon: "heart", goto: "@return", effects: { xp: 25, align: 1, sanity: 5, minutes: 5, log: "You closed the manager's door gently. 'Not tonight,' you told it. The door respected that. Doors here respect boundaries. Mostly." } },
     ],
   },
 ];

@@ -1050,7 +1050,7 @@ const CCTV_GRADE = [
   "saturate(1.15) hue-rotate(-16deg) contrast(1.12) brightness(1.02)",
 ];
 
-function CctvTimestamp({ elapsedMin, stageIdx, glitchClocks }) {
+function CctvTimestamp({ elapsedMin, stageIdx, glitchClocks, peakLock }) {
   const [sec, setSec] = useState(() => elapsedMin * 60);
   const tickRef = useRef(0);
   useEffect(() => {
@@ -1076,6 +1076,11 @@ function CctvTimestamp({ elapsedMin, stageIdx, glitchClocks }) {
   }
   if (stageIdx >= 4 && tickRef.current % 13 === 0) {
     date = "OCT 32 1987";
+  }
+  // 3:33 AM (Phase 2): the timestamp locks. The second
+  // happens twice; the footage admits it.
+  if (peakLock) {
+    time = "03:33:33";
   }
   return (
     <span className="cog-cctv-time">
@@ -1114,7 +1119,7 @@ function CctvOverlay({ cctv, distortion, reducedMotion, mini }) {
           <span className="cog-cctv-rec">
             <i /> REC
           </span>
-          <CctvTimestamp elapsedMin={cctv.elapsedMin} stageIdx={distortion} glitchClocks={cctv.glitchClocks} />
+          <CctvTimestamp elapsedMin={cctv.elapsedMin} stageIdx={distortion} glitchClocks={cctv.glitchClocks} peakLock={cctv.peakLock} />
           <span className="cog-cctv-play">{distortion >= 3 ? "⚠ SIGNAL WEAK" : "▶ PLAY"}</span>
         </div>
       )}
