@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import PortalsLogo from "./PortalsLogo.jsx";
 import GlitchLogin from "./GlitchLogin.jsx";
 import SoundToggle from "./SoundToggle.jsx";
@@ -72,6 +72,12 @@ const RAIN_REDUCED_MIN_MS = 900;
 // move past BIOS.
 const LUNA_LINE_INDEX = BIOS_LINES.findIndex((l) => l.includes("LUNA"));
 const LUNA_DWELL_MS = 700;
+// The natural BIOS->dial advance waits this long past
+// the dwell so the gate observably opens (dwell state
+// paints, skip link appears) before the handover —
+// otherwise advance and dwell-flip fire in the same
+// millisecond and the gate never visibly opens.
+const LUNA_DWELL_GRACE_MS = 80;
 
 const STEP_LABELS = {
   power: "step 1 of 5 · power",
@@ -95,6 +101,21 @@ export default function StartupSequence({ onDone }) {
   const [lunaDwellReady, setLunaDwellReady] = useState(false);
   const doneRef = useRef(false);
   const dialFiredRef = useRef(false);
+  // Phase + entry-time refs: every advance path reads
+  // these, never render-scope state, so no stale closure
+  // and no passive-effect gap can admit an input early.
+  // (Round 2, Dec 21: on the device browser an Enter at
+  // BIOS start still skipped Luna — input tasks can run
+  // before passive effects flush, leaving a stale
+  // listener in charge. Layout-effect registration plus
+  // ref-only guards close that window by construction.)
+  const phaseRef = useRef("power");
+  const phaseEnteredAtRef = useRef(performance.now());
+  const goPhase = useCallback((p) => {
+    phaseRef.current = p;
+    phaseEnteredAtRef.current = performance.now();
+    setPhase(p);
+  }, []);
   // Luna gate refs: the skip path checks these directly so
   // no stale render closure can ever let an input through
   // before her line has typed AND dwelled.
@@ -114,16 +135,23 @@ export default function StartupSequence({ onDone }) {
   }, [onDone]);
 
   // The power click IS the audio unlock: everything after
-  // this is heard, not just seen.
+  // this is heard, not just seen. Guarded by phaseRef so
+  // a stray second activation (native click racing the
+  // keyboard path) can never re-enter.
   const powerOn = useCallback(() => {
+    if (phaseRef.current !== "power") return;
     unlockAudio();
+    // No control keeps focus into BIOS: a focused button
+    // is an activation path, and BIOS takes no input
+    // until Luna has had her moment.
+    document.activeElement?.blur?.();
     if (skipIntro) {
-      setPhase("login");
+      goPhase("login");
       return;
     }
     pcBeep();
-    setPhase("bios");
-  }, [skipIntro]);
+    goPhase("bios");
+  }, [skipIntro, goPhase]);
 
   // One gate for every skip route (link AND keyboard):
   // BIOS waits for Luna's line plus her minimum dwell,
@@ -158,18 +186,36 @@ export default function StartupSequence({ onDone }) {
           ? rainReady
           : false;
 
+  // BIOS is LOCKED from the moment it mounts until
+  // Luna's line has typed AND dwelled LUNA_DWELL_MS.
+  // While locked, every advance input is inert.
+  const biosLocked = useCallback(() => {
+    if (phaseRef.current !== "bios") return false;
+    if (!lunaShownRef.current || lunaAtRef.current === null) return true;
+    return performance.now() - lunaAtRef.current < LUNA_DWELL_MS;
+  }, []);
+
   const skip = useCallback(() => {
-    // Hard guard, checked against refs (never stale): in
-    // BIOS, NOTHING advances until Luna's line has typed
-    // and dwelled for LUNA_DWELL_MS.
-    if (phase === "bios") {
-      if (!lunaShownRef.current || lunaAtRef.current === null) return;
-      if (performance.now() - lunaAtRef.current < LUNA_DWELL_MS) return;
+    // Ref-only guard: phase, entry time, and Luna's
+    // stamp are read live, so this can never act on a
+    // stale render. In BIOS, NOTHING advances until
+    // Luna's line has typed and dwelled.
+    const p = phaseRef.current;
+    const now = performance.now();
+    const enteredFor = now - phaseEnteredAtRef.current;
+    if (p === "bios") {
+      if (biosLocked()) return;
+      if (enteredFor < SKIP_AFTER_MS) return;
+      goPhase("login");
+    } else if (p === "dial") {
+      if (enteredFor < SKIP_AFTER_MS) return;
+      goPhase("login");
+    } else if (p === "rain") {
+      const min = reducedRef.current ? RAIN_REDUCED_MIN_MS : RAIN_MIN_MS;
+      if (enteredFor < min) return;
+      finish();
     }
-    if (!skipAllowed) return;
-    if (phase === "bios" || phase === "dial") setPhase("login");
-    else if (phase === "rain") finish();
-  }, [phase, finish, skipAllowed]);
+  }, [biosLocked, finish, goPhase]);
 
   // The skip link shows 1s into BIOS / dial / rain — long
   // enough to register the show, soon enough to never trap.
@@ -193,7 +239,12 @@ export default function StartupSequence({ onDone }) {
     if (reduced) {
       setMemory(112900);
       setLineCount(BIOS_LINES.length);
-      const t = setTimeout(() => setPhase("dial"), LUNA_DWELL_MS);
+      let t;
+      const advance = () => {
+        if (biosLocked()) { t = setTimeout(advance, 50); return; }
+        goPhase("dial");
+      };
+      t = setTimeout(advance, LUNA_DWELL_MS + LUNA_DWELL_GRACE_MS);
       return () => clearTimeout(t);
     }
     if (memory < 112900) {
@@ -215,12 +266,18 @@ export default function StartupSequence({ onDone }) {
       lunaAtRef.current === null
         ? LUNA_DWELL_MS
         : LUNA_DWELL_MS - (performance.now() - lunaAtRef.current);
-    const t = setTimeout(() => {
+    // Fire-time recheck: even if a timer was scheduled
+    // early, BIOS cannot hand over to dial while Luna's
+    // dwell is still running.
+    let t;
+    const advance = () => {
+      if (biosLocked()) { t = setTimeout(advance, 50); return; }
       readyChime();
-      setPhase("dial");
-    }, Math.max(hold, dwellLeft));
+      goPhase("dial");
+    };
+    t = setTimeout(advance, Math.max(hold, dwellLeft) + LUNA_DWELL_GRACE_MS);
     return () => clearTimeout(t);
-  }, [phase, memory, lineCount, returning, reduced]);
+  }, [phase, memory, lineCount, returning, reduced, biosLocked, goPhase]);
 
   // Dial-up: the handshake sounds while the bar fills.
   // data-dial-played records whether it truly sounded
@@ -240,11 +297,11 @@ export default function StartupSequence({ onDone }) {
       setDialProgress(pct);
       if (pct >= 100) {
         clearInterval(id);
-        setTimeout(() => setPhase("login"), 250);
+        setTimeout(() => goPhase("login"), 250);
       }
     }, 50);
     return () => clearInterval(id);
-  }, [phase]);
+  }, [phase, goPhase]);
 
   // Rain carries the Glitch into the desktop. It plays on
   // EVERY entry path (fresh, returning, new-Glitch) and
@@ -267,26 +324,98 @@ export default function StartupSequence({ onDone }) {
     };
   }, [phase, reduced, finish]);
 
-  // Esc skips; Enter/Space skip too (never while typing —
-  // the login phase owns its keys, the power button is a
-  // real button so Enter/Space press it natively). skip()
-  // itself enforces the gates, so keyboard mashing can't
-  // cut Luna's line or the rain short. Capture phase +
-  // stopPropagation so a mashed Enter can never reach a
-  // focused button's native activation or any other
-  // listener while the front door owns the screen.
-  useEffect(() => {
-    function onKey(e) {
-      if (phase === "login" || phase === "power") return;
-      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+  // Input guard. Registered in a LAYOUT effect so the
+  // handlers swap synchronously with every commit —
+  // there is no passive-effect window where a stale
+  // listener (or a focused button's native activation)
+  // can advance the ritual. Capture phase +
+  // preventDefault + stopPropagation on keydown, keyup,
+  // and keypress: Space activates buttons on keyUP, so
+  // keydown alone was never the whole story.
+  //
+  //   power       Enter/Space jack in (unless focus is
+  //               on the sound/intro toggles — those keep
+  //               their native activation).
+  //   bios        LOCKED until Luna types + dwells:
+  //               advance keys, Tab, and clicks (except
+  //               the sound toggle) are inert.
+  //   dial / rain advance keys route through skip(),
+  //               which ref-guards the minimum times.
+  //   login       hands off — GlitchLogin owns its keys.
+  useLayoutEffect(() => {
+    const isAdvanceKey = (e) =>
+      e.key === "Escape" || e.key === "Enter" || e.key === " ";
+    const onToggle = (e) =>
+      e.target?.closest?.(".sound-toggle, .startup-intro-toggle");
+
+    function onKeyDown(e) {
+      const p = phaseRef.current;
+      if (p === "login") return;
+      if (p === "power") {
+        if (!isAdvanceKey(e) || e.key === "Escape") return;
+        if (onToggle(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        powerOn();
+        return;
+      }
+      if (isAdvanceKey(e)) {
         e.preventDefault();
         e.stopPropagation();
         skip();
+        return;
+      }
+      if (e.key === "Tab" && biosLocked()) {
+        e.preventDefault();
+        e.stopPropagation();
       }
     }
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [phase, skip]);
+
+    function onKeyUp(e) {
+      const p = phaseRef.current;
+      if (p === "login") return;
+      if (!isAdvanceKey(e)) return;
+      if (p === "power" && onToggle(e)) return;
+      // A Space release must never fire a focused
+      // control mid-ritual.
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    function onKeyPress(e) {
+      const p = phaseRef.current;
+      if (p === "login" || p === "power") return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+
+    function onClickCapture(e) {
+      if (!biosLocked()) return;
+      if (e.target?.closest?.(".sound-toggle")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    window.addEventListener("keypress", onKeyPress, true);
+    window.addEventListener("click", onClickCapture, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+      window.removeEventListener("keypress", onKeyPress, true);
+      window.removeEventListener("click", onClickCapture, true);
+    };
+  }, [powerOn, skip, biosLocked]);
+
+  // Belt and braces: entering BIOS drops any focus a
+  // control was holding, so no button sits armed while
+  // Luna's line is still on its way.
+  useLayoutEffect(() => {
+    if (phase === "bios") document.activeElement?.blur?.();
+  }, [phase]);
 
   const dialStatus =
     DIAL_STATUSES.find((s) => dialProgress <= s.until)?.text ||
@@ -305,6 +434,7 @@ export default function StartupSequence({ onDone }) {
       data-returning={returning ? "true" : "false"}
       data-luna-shown={lunaShown ? "true" : "false"}
       data-luna-dwell-ready={lunaDwellReady ? "true" : "false"}
+      data-bios-locked={phase === "bios" && !lunaDwellReady ? "true" : "false"}
       data-skip-allowed={skipAllowed ? "true" : "false"}
     >
       {phase === "rain" && <DigitalRain className="startup-rain" />}
@@ -427,7 +557,7 @@ export default function StartupSequence({ onDone }) {
           <PortalsLogo className="startup-logo is-small" />
           <GlitchLogin
             mode={hasProfile ? "returning" : "create"}
-            onDone={() => (skipIntro ? finish() : setPhase("rain"))}
+            onDone={() => (skipIntro ? finish() : goPhase("rain"))}
           />
         </div>
       )}
