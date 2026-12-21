@@ -2525,3 +2525,103 @@
     display: block;
   }
 }
+
+/* ============================================================
+   HUB LIVE-DEFECTS FIX (Dec 19, 2026)
+   Live verification of f2e7cdad (1920x959 maximized, max
+   text) still found: choices-phase scene 97px tall, Continue
+   glyphs squashed, Mikachu's hub line below the dialogue
+   fold. Measured root causes (headless harness, real app):
+   - The main column is only ~476px tall at 959 maximized:
+     the StoryPanel (~155px) and site Footer (~145px) are
+     flex siblings of .cog-play inside .window-scroll and
+     steal ~300px from the game's definite-height chain.
+     Scene 130 + task 61 + PA 48 + dialogue floor 144 +
+     footer 161 + margins = 559 > 476 — the old budget was
+     arithmetically impossible, so the scene shrank to its
+     92px floor and the scroll region scrolled.
+   - Reserves overestimated reality (footer 181 vs measured
+     161, PA 80 vs 48), shrinking the scene further.
+   - pixel.css pins .cog-btn to 0.6rem Press Start 2P, so
+     Continue never scaled with A-/A+ (9.6px at max text).
+   Fix: page chrome yields the window while playing (title
+   screen keeps the blurb + map link), reserves match
+   measured heights, the scene never flex-shrinks below its
+   aspect height, and Continue scales with --cog-ts.
+   ============================================================ */
+
+/* While playing, the game owns the window height: the
+   location blurb and site footer step aside (they return
+   on the title / mail / ending screens). */
+.window-scroll:has(.cog-play) .story-panel,
+.window-scroll:has(.cog-play) .footer {
+  display: none;
+}
+
+/* Continue: scaled pixel type with room for the glyphs
+   (re-asserted over pixel.css's 0.6rem pin). The arrow
+   rides in VT323 so it renders at a matching size. */
+.cog-play .cog-continue {
+  font-size: calc(14px * var(--cog-ts));
+  line-height: 1.9;
+  padding: calc(9px * var(--cog-ts)) 18px;
+}
+.cog-continue-arrow {
+  font-family: "VT323", monospace;
+  font-size: 1.45em;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+
+@media (min-width: 641px) {
+  /* Honest reserves, from measured heights at max text
+     (footer 161px for the 8-choice hub incl. the wrapped
+     locked label; PA 48px at 1 line, reserve covers 2). */
+  .cog-main:has(.cog-choice:nth-of-type(5)) .cog-scene-wrap {
+    --cog-r-footer: calc(104px * var(--cog-ts) + 28px);
+  }
+  .cog-main:has(.cog-pa) .cog-scene-wrap {
+    --cog-r-pa: calc(40px * var(--cog-ts) + 18px);
+  }
+  .cog-whatdo {
+    line-height: 1.3;
+  }
+
+  /* Scene: never flex-shrinks below its aspect height; the
+     width floor (252px => ~142px tall) keeps the choices-
+     phase scene >=130px even when the budget runs dry, and
+     the scroll region absorbs any remaining overflow with
+     the PA fully readable at scroll-top. */
+  .cog-scene-wrap {
+    flex: 0 0 auto;
+  }
+  @supports (container-type: size) {
+    .cog-scene-wrap,
+    .cog-main:has(.cog-pa) .cog-scene-wrap,
+    .cog-main:has(.cog-task) .cog-scene-wrap,
+    .cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap {
+      width: min(
+        100%,
+        62cqw,
+        max(
+          252px,
+          calc(
+            (100cqh - var(--cog-r-dialogue) - var(--cog-r-footer) - var(--cog-r-pa) - var(--cog-r-task) - 22px) * 16 / 9
+          )
+        )
+      );
+    }
+  }
+  .cog-main:has(.cog-task):has(.cog-pa):has(.cog-choices) .cog-scene-wrap,
+  .cog-main:has(.cog-task):has(.cog-pa):has(.cog-choice.is-locked) .cog-scene-wrap {
+    min-height: 140px;
+  }
+  /* Very short columns only: ease the floor so banners and
+     the 2-line narration floor still fit (scroll fallback). */
+  @container (max-height: 540px) {
+    .cog-main:has(.cog-task):has(.cog-pa):has(.cog-choices) .cog-scene-wrap,
+    .cog-main:has(.cog-task):has(.cog-pa):has(.cog-choice.is-locked) .cog-scene-wrap {
+      min-height: 118px;
+    }
+  }
+}

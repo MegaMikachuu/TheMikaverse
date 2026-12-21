@@ -1435,21 +1435,138 @@ html {
     overflow: visible;
   }
 
-  /* ---------- 5. Toasts: top of the scene, clear of dialogue ---------- */
+  /* ---------- 5. Toasts: in-flow under the scene ----------
+     Absolute toasts covered the scene label (and once the
+     PA line) for seconds. In-flow toasts can never overlap
+     the scene, PA, or dialogue; the column shifts briefly
+     instead. At most two show at once. */
 
   .cog-toasts {
-    top: 8px;
-    bottom: auto;
-    left: 8px;
-    right: 8px;
+    position: static;
+    margin-top: 0;
     max-width: none;
-    align-items: flex-start;
-    z-index: 12;
+    z-index: auto;
+  }
+
+  .cog-toasts:has(.cog-toast) {
+    margin-top: 8px;
   }
 
   .cog-toast {
+    display: none;
     max-width: 100%;
     box-sizing: border-box;
+    overflow-wrap: break-word;
+  }
+
+  .cog-toast:nth-last-child(-n + 2) {
+    display: block;
+  }
+
+  /* ---------- 5b. Hub live-defects fixes (Dec 19, 2026) ----------
+     Live phone verification found the PA clipped, narration
+     cut mid-word at the right edge, the scene label
+     truncated to "THE AISL…" with banners up, and toasts
+     over the scene. Measured root causes:
+     - .cog-main is a size container; on phones its height
+       is content-driven, so size containment collapsed it
+       to 0px. Children overflowed a 0-height box inside
+       .cog's overflow:hidden, and 100cqh = 0 pinned the
+       scene to the desktop formulas' 160px floor whenever
+       a banner was present (chip ellipsis at 62% of 160px).
+     - .window-scroll img { height: auto } (specificity
+       0,1,1) beat .cog-dialogue-sprite (0,1,0), so the
+       sprite rendered at natural 260x640 and crushed the
+       dialogue lines box to 24px — words overflowed and
+       were cut mid-word at the box edge.
+     - pixel.css pins dialogue/choice type to 1.2rem; the
+       desktop fix re-asserted scaled sizes only >=641px,
+       so A-/A+ did nothing for phone reading text. */
+
+  .cog-main {
+    container-type: normal;
+  }
+
+  /* Scene keeps its full-width 16:9 shape with banners up
+     (same :has selectors as the desktop budget rules,
+     later in the cascade). */
+  .cog-main:has(.cog-pa) .cog-scene-wrap,
+  .cog-main:has(.cog-task) .cog-scene-wrap,
+  .cog-main:has(.cog-task):has(.cog-pa) .cog-scene-wrap {
+    width: 100%;
+  }
+
+  /* Sprite: small portrait beside the lines, never the
+     natural 260px-wide art. */
+  .window-scroll .cog-dialogue-sprite {
+    height: 96px;
+    width: auto;
+    max-width: 84px;
+    flex: 0 0 auto;
+  }
+
+  .cog-dialogue {
+    max-height: none;
+  }
+
+  .cog-dialogue-lines {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Reading text scales with A-/A+ on phones too, and
+     wraps instead of running off the right edge. */
+  .cog-play .cog-line-text {
+    font-size: calc(21px * var(--cog-ts));
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  .cog-speaker {
+    font-size: calc(19px * var(--cog-ts));
+    line-height: 1.25;
+  }
+
+  .cog-play .cog-choice {
+    font-size: calc(19px * var(--cog-ts));
+    line-height: 1.4;
+  }
+
+  /* PA: tag + dismiss on their own row, announcement text
+     full-width below — fit-content, fully readable. */
+  .cog-play .cog-pa {
+    flex-wrap: wrap;
+    font-size: calc(17px * var(--cog-ts));
+    line-height: 1.45;
+  }
+
+  .cog-pa-tag {
+    flex: none;
+  }
+
+  .cog-pa p {
+    flex: 1 1 100%;
+    order: 3;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .cog-pa-dismiss {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .cog-task-text {
+    font-size: calc(17px * var(--cog-ts));
+    line-height: 1.45;
+  }
+
+  /* Scene label: wraps, never ellipsizes. */
+  .cog-scene-chip {
+    white-space: normal;
+    max-width: 85%;
+    overflow: visible;
+    text-overflow: clip;
     overflow-wrap: break-word;
   }
 

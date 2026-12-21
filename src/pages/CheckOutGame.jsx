@@ -266,6 +266,7 @@ export default function CheckOutGame() {
   const taskTimerRef = useRef(null);
   const visitedRef = useRef(false);
   const knownMailRef = useRef(new Set());
+  const linesRef = useRef(null);
 
   const fill = useCallback(
     (text) => String(text || "").replaceAll("{name}", glitchName),
@@ -336,6 +337,15 @@ export default function CheckOutGame() {
       }
     });
   }, [unlockedEmails, run, screen, fill, toast]);
+
+  // Keep the current speaker line in view: the lines box
+  // scrolls to the newest line whenever lines advance or a
+  // banner changes the dialogue height (Dec 19, 2026 live
+  // check: Mikachu's hub line sat below the dialogue fold).
+  useEffect(() => {
+    const el = linesRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [run?.lineIdx, run?.nodeId, screen, paText, task]);
 
   // In-game clock: 1 game-minute every 3 real seconds.
   useEffect(() => {
@@ -1018,7 +1028,7 @@ export default function CheckOutGame() {
 
           <div className="cog-dialogue" aria-live="polite">
             {node.sprite && <GameSprite sprite={node.sprite} className="cog-dialogue-sprite" />}
-            <div className="cog-dialogue-lines">
+            <div className="cog-dialogue-lines" ref={linesRef}>
               {linesShown.map((line, i) => (
                 <div key={i} className={`cog-line who-${line.who}`}>
                   {SPEAKERS[line.who] && <p className="cog-speaker">{SPEAKERS[line.who]}</p>}
@@ -1042,7 +1052,7 @@ export default function CheckOutGame() {
               className="cog-btn is-gold cog-continue"
               onClick={() => setRun((r) => ({ ...r, lineIdx: r.lineIdx + 1 }))}
             >
-              Continue ▸
+              Continue <span className="cog-continue-arrow" aria-hidden="true">▸</span>
             </button>
           ) : (
             <div className="cog-choices">
