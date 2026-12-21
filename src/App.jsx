@@ -147,6 +147,11 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
   const [zOrder, setZOrder] = useState({ main: 10, radio: 20 });
   const bringToFront = (which) =>
     setZOrder((z) => ({ ...z, [which]: Math.max(z.main, z.radio) + 1 }));
+  // Opening the radio focuses it, like any OS window.
+  const openRadio = () => {
+    setRadioOpen(true);
+    bringToFront("radio");
+  };
   const bodyRef = useRef(null);
 
   const openWindow = useCallback(() => {
@@ -255,9 +260,9 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
                     <>
                       <SpawnScene />
                       <Home />
-                      <MikaverseMap onOpenRadio={() => setRadioOpen(true)} />
+                      <MikaverseMap onOpenRadio={openRadio} />
                       <WelcomePanel
-                        onOpenRadio={() => setRadioOpen(true)}
+                        onOpenRadio={openRadio}
                         onOpenProfile={onOpenProfile}
                       />
                     </>
@@ -326,7 +331,7 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
         mainActive={!closed && !minimized && zOrder.main >= zOrder.radio}
         radioOpen={radioOpen}
         radioActive={radioOpen && zOrder.radio > zOrder.main}
-        onOpenRadio={() => setRadioOpen(true)}
+        onOpenRadio={openRadio}
         onFocusRadio={() => bringToFront("radio")}
         onCloseRadio={() => setRadioOpen(false)}
         onOpenProfile={onOpenProfile}
