@@ -64,8 +64,14 @@ const SKIP_AFTER_MS = 1000;
 const RAIN_MIN_MS = 1800;
 const RAIN_REDUCED_MIN_MS = 900;
 // Luna's badge line is beloved canon: BIOS can't be skipped
-// until it has typed out, in either BIOS variant.
+// until it has typed out, in either BIOS variant. Typing
+// alone isn't enough — under an Enter mash the gate used
+// to open the same frame Luna appeared, so she was never
+// actually SEEN. She now dwells on screen for a minimum
+// stretch before any input (or the natural timer) may
+// move past BIOS.
 const LUNA_LINE_INDEX = BIOS_LINES.findIndex((l) => l.includes("LUNA"));
+const LUNA_DWELL_MS = 700;
 
 const STEP_LABELS = {
   power: "step 1 of 5 · power",
@@ -86,8 +92,14 @@ export default function StartupSequence({ onDone }) {
   const [dialPlayed, setDialPlayed] = useState(false);
   const [skipReady, setSkipReady] = useState(false);
   const [rainReady, setRainReady] = useState(false);
+  const [lunaDwellReady, setLunaDwellReady] = useState(false);
   const doneRef = useRef(false);
   const dialFiredRef = useRef(false);
+  // Luna gate refs: the skip path checks these directly so
+  // no stale render closure can ever let an input through
+  // before her line has typed AND dwelled.
+  const lunaAtRef = useRef(null); // performance.now() when her line typed
+  const lunaShownRef = useRef(false);
   const reducedRef = useRef(
     typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -114,13 +126,32 @@ export default function StartupSequence({ onDone }) {
   }, [skipIntro]);
 
   // One gate for every skip route (link AND keyboard):
-  // BIOS waits for Luna's line, rain waits out its minimum
-  // on-screen time. A stray Enter can no longer blow
-  // through the show Mikachu wants seen and heard.
+  // BIOS waits for Luna's line plus her minimum dwell,
+  // rain waits out its minimum on-screen time. A stray
+  // Enter can no longer blow through the show Mikachu
+  // wants seen and heard.
   const lunaShown = lineCount > LUNA_LINE_INDEX;
+
+  // Stamp the moment Luna's line types; her dwell clock
+  // runs from there. Reset whenever BIOS is (re)entered.
+  useEffect(() => {
+    if (phase !== "bios") {
+      lunaAtRef.current = null;
+      lunaShownRef.current = false;
+      setLunaDwellReady(false);
+      return;
+    }
+    if (lunaShown && lunaAtRef.current === null) {
+      lunaAtRef.current = performance.now();
+      lunaShownRef.current = true;
+      const t = setTimeout(() => setLunaDwellReady(true), LUNA_DWELL_MS);
+      return () => clearTimeout(t);
+    }
+  }, [phase, lunaShown]);
+
   const skipAllowed =
     phase === "bios"
-      ? skipReady && lunaShown
+      ? skipReady && lunaShown && lunaDwellReady
       : phase === "dial"
         ? skipReady
         : phase === "rain"
@@ -128,6 +159,13 @@ export default function StartupSequence({ onDone }) {
           : false;
 
   const skip = useCallback(() => {
+    // Hard guard, checked against refs (never stale): in
+    // BIOS, NOTHING advances until Luna's line has typed
+    // and dwelled for LUNA_DWELL_MS.
+    if (phase === "bios") {
+      if (!lunaShownRef.current || lunaAtRef.current === null) return;
+      if (performance.now() - lunaAtRef.current < LUNA_DWELL_MS) return;
+    }
     if (!skipAllowed) return;
     if (phase === "bios" || phase === "dial") setPhase("login");
     else if (phase === "rain") finish();
@@ -147,12 +185,15 @@ export default function StartupSequence({ onDone }) {
 
   // Memory check counts up, then BIOS lines type out.
   // Returning Glitches run the same checks at double speed.
+  // The natural advance to dial also respects Luna's
+  // dwell: her line stays on screen at least
+  // LUNA_DWELL_MS no matter how fast the checks run.
   useEffect(() => {
     if (phase !== "bios") return;
     if (reduced) {
       setMemory(112900);
       setLineCount(BIOS_LINES.length);
-      const t = setTimeout(() => setPhase("dial"), 500);
+      const t = setTimeout(() => setPhase("dial"), LUNA_DWELL_MS);
       return () => clearTimeout(t);
     }
     if (memory < 112900) {
@@ -169,10 +210,15 @@ export default function StartupSequence({ onDone }) {
       }, returning ? 90 : 240);
       return () => clearTimeout(t);
     }
+    const hold = returning ? 160 : 350;
+    const dwellLeft =
+      lunaAtRef.current === null
+        ? LUNA_DWELL_MS
+        : LUNA_DWELL_MS - (performance.now() - lunaAtRef.current);
     const t = setTimeout(() => {
       readyChime();
       setPhase("dial");
-    }, returning ? 160 : 350);
+    }, Math.max(hold, dwellLeft));
     return () => clearTimeout(t);
   }, [phase, memory, lineCount, returning, reduced]);
 
@@ -225,17 +271,21 @@ export default function StartupSequence({ onDone }) {
   // the login phase owns its keys, the power button is a
   // real button so Enter/Space press it natively). skip()
   // itself enforces the gates, so keyboard mashing can't
-  // cut Luna's line or the rain short.
+  // cut Luna's line or the rain short. Capture phase +
+  // stopPropagation so a mashed Enter can never reach a
+  // focused button's native activation or any other
+  // listener while the front door owns the screen.
   useEffect(() => {
     function onKey(e) {
       if (phase === "login" || phase === "power") return;
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
         e.preventDefault();
+        e.stopPropagation();
         skip();
       }
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [phase, skip]);
 
   const dialStatus =
@@ -254,6 +304,7 @@ export default function StartupSequence({ onDone }) {
       data-dial-played={dialPlayed ? "true" : "false"}
       data-returning={returning ? "true" : "false"}
       data-luna-shown={lunaShown ? "true" : "false"}
+      data-luna-dwell-ready={lunaDwellReady ? "true" : "false"}
       data-skip-allowed={skipAllowed ? "true" : "false"}
     >
       {phase === "rain" && <DigitalRain className="startup-rain" />}
