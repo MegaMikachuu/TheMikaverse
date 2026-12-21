@@ -73,10 +73,19 @@ function defaultSave() {
       checkoutMaxStageId: "calm",
       checkoutTotalSeconds: 0,
       visitedLocations: [],
+      // Ink (Dec 21, 2026): VN affinity + encounter state.
+      ink: {
+        affinity: 0,
+        met: false,
+        gift: false,
+        penthouseUnlocked: false,
+        glyphSolved: [],
+        topicsSeen: [],
+      },
       radio: { tuned: false, onAir: false, track: 0, lastTunedAt: null },
       mixtapeDrafts: [],
     },
-    preferences: { soundMuted: false },
+    preferences: { soundMuted: false, skipIntro: false },
     meta: { createdAt: now, updatedAt: now, lastSavedAt: null, saveCount: 0 },
   };
 }
@@ -206,6 +215,17 @@ function loadSave() {
           ? Math.floor(progress.checkoutTotalSeconds)
           : 0,
       visitedLocations: asStringArray(progress.visitedLocations),
+      ink: {
+        affinity:
+          Number.isFinite(progress.ink?.affinity) && progress.ink.affinity > 0
+            ? Math.min(10, Math.floor(progress.ink.affinity))
+            : 0,
+        met: Boolean(progress.ink?.met),
+        gift: Boolean(progress.ink?.gift),
+        penthouseUnlocked: Boolean(progress.ink?.penthouseUnlocked),
+        glyphSolved: asStringArray(progress.ink?.glyphSolved),
+        topicsSeen: asStringArray(progress.ink?.topicsSeen),
+      },
       radio: {
         // Phase 8: `onAir` is the site-wide ON AIR switch.
         // Older saves only have `tuned` (the mini radio's
@@ -234,6 +254,9 @@ function loadSave() {
     },
     preferences: {
       soundMuted: Boolean(stored.preferences?.soundMuted),
+      // Dec 21, 2026: startup front door — Glitches can opt
+      // out of the BIOS + dial-up + rain intro (Start menu).
+      skipIntro: Boolean(stored.preferences?.skipIntro),
     },
     meta: {
       createdAt:
@@ -430,6 +453,7 @@ export function SaveProvider({ children }) {
   const resetSave = useCallback(() => {
     const fresh = defaultSave();
     fresh.preferences.soundMuted = saveRef.current.preferences.soundMuted;
+    fresh.preferences.skipIntro = saveRef.current.preferences.skipIntro;
     setRadioOnAir(false);
     setRadioTrack(0);
     writeSave(fresh);
@@ -476,6 +500,19 @@ export function SaveProvider({ children }) {
         },
       }));
       return true;
+    },
+    [updateSave]
+  );
+
+  const updateInk = useCallback(
+    (patch) => {
+      updateSave((prev) => ({
+        ...prev,
+        progress: {
+          ...prev.progress,
+          ink: { ...prev.progress.ink, ...(typeof patch === "function" ? patch(prev.progress.ink) : patch) },
+        },
+      }));
     },
     [updateSave]
   );
@@ -542,6 +579,20 @@ export function SaveProvider({ children }) {
     [updateSave]
   );
 
+  // Startup intro preference (Dec 21, 2026): when true, the
+  // front door goes power → login → desktop, skipping the
+  // BIOS + dial-up + rain show. Default false — Mikachu
+  // wants the intro SEEN.
+  const setSkipIntro = useCallback(
+    (next) => {
+      updateSave((prev) => ({
+        ...prev,
+        preferences: { ...prev.preferences, skipIntro: Boolean(next) },
+      }));
+    },
+    [updateSave]
+  );
+
   const addMixtapeDraft = useCallback(
     (title, track) => {
       const clean = cleanGlitchName(title).slice(0, 40);
@@ -593,9 +644,11 @@ export function SaveProvider({ children }) {
       recordSceneDiscovery,
       recordCheckoutDiscovery,
       recordVisit,
+      updateInk,
       recordCheckoutVisit,
       recordCheckoutStage,
       setRadioState,
+      setSkipIntro,
       addMixtapeDraft,
       removeMixtapeDraft,
     }),
@@ -610,9 +663,11 @@ export function SaveProvider({ children }) {
       recordSceneDiscovery,
       recordCheckoutDiscovery,
       recordVisit,
+      updateInk,
       recordCheckoutVisit,
       recordCheckoutStage,
       setRadioState,
+      setSkipIntro,
       addMixtapeDraft,
       removeMixtapeDraft,
     ]

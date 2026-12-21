@@ -32,6 +32,13 @@ export function isMuted() {
   return muted;
 }
 
+// Whether a user gesture has woken the audio context yet.
+// The startup front door uses this to prove the dial-up
+// actually sounded (vs. being scheduled into a locked ctx).
+export function isAudioUnlocked() {
+  return unlocked;
+}
+
 export function setMuted(next) {
   muted = next;
   try {
@@ -171,7 +178,7 @@ export function readyChime() {
 }
 
 export function modemHandshake() {
-  if (!ready()) return;
+  if (!ready()) return false;
   // The full 56k journey: dial tone → DTMF dialing (1-1-2-9,
   // obviously) → ringback → handshake screech/warble → connect.
   // Playful, not painful: the screech stays short and filtered.
@@ -203,6 +210,7 @@ export function modemHandshake() {
   // 5) Connected. The happy chirp.
   tone({ freq: 1046, type: "triangle", dur: 0.1, vol: 0.12, delay: 3.3 });
   tone({ freq: 1568, type: "triangle", dur: 0.2, vol: 0.12, delay: 3.4 });
+  return true;
 }
 
 // Short dial-up flavor for entering a place that "connects":

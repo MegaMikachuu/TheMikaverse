@@ -1,4 +1,5 @@
-/* Mikaverse OS startup — BIOS, splash, Glitch login. */
+/* Mikaverse OS startup — the front door: power, BIOS,
+   dial-up, Glitch login, matrix rain. */
 
 .startup {
   position: fixed;
@@ -39,6 +40,168 @@
 
 .startup-cursor {
   animation: startup-blink 0.8s steps(1) infinite;
+}
+
+/* Step indicator — the ritual always says where it is,
+   so it never feels stuck. */
+.startup-steps {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 3;
+  margin: 0;
+  font-family: "VT323", monospace;
+  font-size: 1.05rem;
+  color: #8f7cc4;
+}
+
+/* ---------- Power screen ---------- */
+
+.startup-power {
+  width: min(560px, 94vw);
+  text-align: center;
+}
+
+.startup-power-moon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  letter-spacing: 4px;
+  color: var(--os-gold);
+  text-shadow: 0 0 14px rgba(255, 217, 77, 0.55);
+}
+
+.startup-power-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(1.15rem, 5.5vw, 1.9rem);
+  line-height: 1.5;
+  color: var(--os-gold);
+  text-shadow: 3px 3px 0 var(--os-purple), 0 0 26px rgba(255, 217, 77, 0.35);
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.startup-power-sub {
+  font-family: "VT323", monospace;
+  font-size: 1.35rem;
+  color: #cdbcf0;
+  margin: 0 0 26px;
+}
+
+.startup-power-btn {
+  display: block;
+  width: min(440px, 92vw);
+  min-height: 68px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(0.95rem, 4.2vw, 1.2rem);
+  line-height: 1.4;
+  color: var(--os-ink);
+  background: var(--os-gold);
+  border: 3px solid;
+  border-color: #fff3b0 #8a6d00 #8a6d00 #fff3b0;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.6);
+  animation: startup-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.startup-power-btn:hover,
+.startup-power-btn:focus-visible {
+  background: #ffe97a;
+  outline: 3px solid var(--os-purple);
+  outline-offset: 3px;
+}
+
+.startup-power-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.startup-power-hint {
+  font-family: "VT323", monospace;
+  font-size: 1.25rem;
+  color: var(--os-emerald);
+  margin: 18px 0 0;
+}
+
+.startup-power-note {
+  font-family: "VT323", monospace;
+  font-size: 1.1rem;
+  color: #8f7cc4;
+  margin: 6px 0 0;
+}
+
+.startup-intro-toggle {
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-family: "VT323", monospace;
+  font-size: 1.15rem;
+  color: #cdbcf0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.startup-intro-toggle:hover,
+.startup-intro-toggle:focus-visible {
+  color: var(--os-gold);
+}
+
+/* ---------- Matrix rain ---------- */
+
+.startup-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.startup-entering-wrap {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.startup-entering {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(1rem, 5vw, 1.8rem);
+  line-height: 1.6;
+  color: var(--os-gold);
+  text-shadow:
+    3px 3px 0 var(--os-purple),
+    0 0 22px rgba(255, 217, 77, 0.65),
+    0 0 44px rgba(123, 47, 247, 0.8);
+  margin: 0;
+  animation: startup-entering-in 0.6s ease both;
+}
+
+.startup-entering-sub {
+  font-family: "VT323", monospace;
+  font-size: 1.4rem;
+  color: #eafff5;
+  text-shadow: 0 0 12px rgba(46, 230, 168, 0.6);
+  margin: 12px 0 0;
+  animation: startup-entering-in 0.6s ease 0.25s both;
+}
+
+@keyframes startup-entering-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes startup-blink {
@@ -377,10 +540,25 @@
 
 @media (prefers-reduced-motion: reduce) {
   .startup-cursor,
-  .glitch-login-jackin {
+  .glitch-login-jackin,
+  .startup-power-btn {
     animation: none;
   }
   .startup-bar-fill {
     transition: none;
+  }
+  /* Rain becomes a gentle fade: DigitalRain draws a static
+     frame; the words ease in without travel. */
+  .startup-entering,
+  .startup-entering-sub {
+    animation: startup-entering-fade 0.8s ease both;
+  }
+  @keyframes startup-entering-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }

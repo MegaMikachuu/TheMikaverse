@@ -52,7 +52,8 @@ export default function Taskbar({
   const [startOpen, setStartOpen] = useState(false);
   const clock = useClock();
   const barRef = useRef(null);
-  const { profile } = useSave();
+  const { profile, save, setSkipIntro } = useSave();
+  const skipIntro = Boolean(save.preferences.skipIntro);
   const profileColor = colorById(profile?.color);
 
   useEffect(() => {
@@ -165,6 +166,23 @@ export default function Taskbar({
             <li className="start-menu-sep" aria-hidden="true" />
             <li className="start-menu-toggles">
               <SoundToggle />
+            </li>
+            <li>
+              <button
+                type="button"
+                aria-pressed={skipIntro}
+                onClick={() => { iconBlip(); setSkipIntro(!skipIntro); }}
+                onMouseEnter={hoverTick}
+                onFocus={hoverTick}
+                title={
+                  skipIntro
+                    ? "Startup goes straight to login — tap to bring back BIOS + dial-up + rain"
+                    : "Startup plays BIOS + dial-up + rain — tap to skip it next time"
+                }
+              >
+                <PixelIcon glyph="portal" size={20} />
+                {skipIntro ? "Startup intro: skipped" : "Startup intro: full"}
+              </button>
             </li>
             <li>
               <button

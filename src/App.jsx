@@ -182,11 +182,13 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
     }
   }, [fullscreenSupported]);
 
-  // F toggles fullscreen — never while typing.
+  // F toggles fullscreen — never while typing, and never
+  // while the startup front door owns the screen.
   useEffect(() => {
     function onKey(e) {
       if (e.key !== "f" && e.key !== "F") return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector(".startup")) return;
       if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
       toggleFullscreen();
     }
@@ -220,6 +222,8 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
       if (e.key !== "Escape") return;
       if (e.target.closest?.("input, textarea, select, .start-menu")) return;
       if (document.querySelector(".profile-overlay")) return;
+      // The startup front door owns Esc while it's up.
+      if (document.querySelector(".startup")) return;
       if (radioOpen && zOrder.radio > zOrder.main) {
         setRadioOpen(false);
       } else if (!closed) {
@@ -345,8 +349,10 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
 }
 
 // The desktop is the beginning — Mikaverse.exe opens the world beyond it.
-// Startup runs once per page load: full BIOS → splash → login
-// when landing on the desktop, a brief splash on deep links.
+// Startup is the front door (Dec 21, 2026): landing on "/"
+// runs power → BIOS → dial-up → login → matrix rain →
+// desktop. Deep links (/apps/…, /grudge-library, /codex…)
+// are never gated — no startup at all.
 function AppInner() {
   const [soundToast, setSoundToast] = useState(false);
   const [startupDone, setStartupDone] = useState(false);
@@ -358,8 +364,7 @@ function AppInner() {
   const initialPathRef = useRef(
     typeof window !== "undefined" ? window.location.pathname : "/"
   );
-  const startupMode =
-    startupRun > 0 || initialPathRef.current === "/" ? "full" : "brief";
+  const startupArmed = startupRun > 0 || initialPathRef.current === "/";
 
   const jackOut = useCallback(() => {
     navigate("/");
@@ -430,10 +435,9 @@ function AppInner() {
         />
       </Routes>
 
-      {!startupDone && (
+      {startupArmed && !startupDone && (
         <StartupSequence
           key={startupRun}
-          mode={startupMode}
           onDone={() => setStartupDone(true)}
         />
       )}

@@ -2,21 +2,39 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PortalsLogo from "./PortalsLogo.jsx";
 import GlitchLogin from "./GlitchLogin.jsx";
 import SoundToggle from "./SoundToggle.jsx";
+import PixelIcon from "./PixelIcon.jsx";
+import DigitalRain from "./DigitalRain.jsx";
 import { useSave } from "../save/SaveContext.jsx";
-import { pcBeep, diskBlip, readyChime, modemHandshake } from "../audio/sound.js";
+import {
+  unlockAudio,
+  pcBeep,
+  diskBlip,
+  readyChime,
+  modemHandshake,
+} from "../audio/sound.js";
 import "./StartupSequence.css";
 
 // ============================================================
-// Mikaverse OS startup — power on like it's 1999.
-//   BIOS/POST  → memory check, Velvet Rift signal, Luna's
-//                badge verified, disk chatter + PC beep
-//   OS splash  → Portals logo, loading bar, dial-up tones
-//                (1-1-2-9, obviously)
-//   Login      → name / color / sigil, or "Welcome back"
-// Full mode (landing on /) runs all three. Brief mode (deep
-// links like /world or /shop) is a quick splash only — no
-// login wall. Skippable by click, key, or the skip button.
-// Reduced motion gets a calm, shortened version.
+// Mikaverse OS startup — THE FRONT DOOR (Dec 21, 2026).
+// Mikachu: "the matrix part must be seeeeenn and the dial
+// must be heard before desktop." So the homepage now opens
+// on the full ritual instead of hiding it behind an icon:
+//
+//   POWER   → "ENTER THE MIKAVERSE" (one click = the user
+//             gesture browsers need before audio can play)
+//   BIOS    → memory test to 112,900K, Luna's badge line
+//   DIAL-UP → Portals splash + the full 56k handshake,
+//             dialing 1-1-2-9, HEARD this time
+//   LOGIN   → name / color / sigil, or "Welcome back"
+//   RAIN    → purple/gold matrix rain into the desktop
+//
+// Returning Glitches get a shorter BIOS but the same dial
+// and rain — it plays every visit. A "skip intro →" link
+// appears 1s into BIOS/dial/rain, and the Start menu holds
+// a persistent skip-intro toggle (default: show the intro).
+// Deep links never see this — App.jsx only arms it on "/".
+// Reduced motion: BIOS text still shows, the dial still
+// sounds, the rain becomes a calm static fade.
 // ============================================================
 
 const BIOS_LINES = [
@@ -27,27 +45,47 @@ const BIOS_LINES = [
   "loading Mikaverse OS…",
 ];
 
-const SPLASH_STATUSES = [
-  "warming up the stars…",
-  "dialing 1-1-2-9…",
-  "loading your save file…",
-  "watering the Velvet Rift…",
-  "almost there, Glitch…",
+// Dial statuses track the handshake stages in sound.js:
+// dial tone → DTMF 1-1-2-9 → ringback → warble → connect.
+const DIAL_STATUSES = [
+  { until: 14, text: "dial tone… ☎" },
+  { until: 34, text: "connecting… dialing 1-1-2-9" },
+  { until: 52, text: "ringing the Velvet Rift…" },
+  { until: 86, text: "handshake… screech of destiny" },
+  { until: 100, text: "connected ✦ 56k of pure magic" },
 ];
 
-export default function StartupSequence({ mode = "full", onDone }) {
-  const { hasProfile } = useSave();
-  const [phase, setPhase] = useState("bios"); // bios -> splash -> login
+const DIAL_MS = 3700; // the handshake lands at ~3.6s
+const RAIN_MS = 2600;
+const RAIN_REDUCED_MS = 1400;
+const SKIP_AFTER_MS = 1000;
+
+const STEP_LABELS = {
+  power: "step 1 of 5 · power",
+  bios: "step 2 of 5 · BIOS",
+  dial: "step 3 of 5 · dial-up",
+  login: "step 4 of 5 · login",
+  rain: "step 5 of 5 · entering",
+};
+
+export default function StartupSequence({ onDone }) {
+  const { profile, hasProfile, save, setSkipIntro } = useSave();
+  const skipIntro = Boolean(save.preferences.skipIntro);
+  const muted = Boolean(save.preferences.soundMuted);
+  const [phase, setPhase] = useState("power"); // power -> bios -> dial -> login -> rain
   const [memory, setMemory] = useState(0);
   const [lineCount, setLineCount] = useState(0);
-  const [splashProgress, setSplashProgress] = useState(0);
+  const [dialProgress, setDialProgress] = useState(0);
+  const [dialPlayed, setDialPlayed] = useState(false);
+  const [skipReady, setSkipReady] = useState(false);
   const doneRef = useRef(false);
+  const dialFiredRef = useRef(false);
   const reducedRef = useRef(
     typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-  const brief = mode === "brief";
   const reduced = reducedRef.current;
+  const returning = hasProfile;
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -55,35 +93,49 @@ export default function StartupSequence({ mode = "full", onDone }) {
     onDone();
   }, [onDone]);
 
-  const toLogin = useCallback(() => {
-    if (brief) finish();
-    else setPhase("login");
-  }, [brief, finish]);
+  // The power click IS the audio unlock: everything after
+  // this is heard, not just seen.
+  const powerOn = useCallback(() => {
+    unlockAudio();
+    if (skipIntro) {
+      setPhase("login");
+      return;
+    }
+    pcBeep();
+    setPhase("bios");
+  }, [skipIntro]);
 
   const skip = useCallback(() => {
-    if (phase === "login") return;
-    toLogin();
-  }, [phase, toLogin]);
+    if (phase === "bios" || phase === "dial") setPhase("login");
+    else if (phase === "rain") finish();
+  }, [phase, finish]);
 
-  // PC beep as the BIOS wakes (audible once audio unlocks;
-  // the first click/key anywhere unlocks it — see App.jsx).
+  // The skip link shows 1s into BIOS / dial / rain — long
+  // enough to register the show, soon enough to never trap.
   useEffect(() => {
-    pcBeep();
-  }, []);
+    if (phase !== "bios" && phase !== "dial" && phase !== "rain") {
+      setSkipReady(false);
+      return;
+    }
+    setSkipReady(false);
+    const t = setTimeout(() => setSkipReady(true), SKIP_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [phase]);
 
   // Memory check counts up, then BIOS lines type out.
+  // Returning Glitches run the same checks at double speed.
   useEffect(() => {
     if (phase !== "bios") return;
     if (reduced) {
       setMemory(112900);
       setLineCount(BIOS_LINES.length);
-      const t = setTimeout(() => setPhase("splash"), brief ? 250 : 450);
+      const t = setTimeout(() => setPhase("dial"), 500);
       return () => clearTimeout(t);
     }
     if (memory < 112900) {
       const t = setTimeout(
         () => setMemory((m) => Math.min(112900, m + 11290)),
-        brief ? 18 : 55
+        returning ? 22 : 55
       );
       return () => clearTimeout(t);
     }
@@ -91,42 +143,53 @@ export default function StartupSequence({ mode = "full", onDone }) {
       const t = setTimeout(() => {
         diskBlip();
         setLineCount((c) => c + 1);
-      }, brief ? 60 : 240);
+      }, returning ? 90 : 240);
       return () => clearTimeout(t);
     }
     const t = setTimeout(() => {
       readyChime();
-      setPhase("splash");
-    }, brief ? 120 : 350);
+      setPhase("dial");
+    }, returning ? 160 : 350);
     return () => clearTimeout(t);
-  }, [phase, memory, lineCount, brief, reduced]);
+  }, [phase, memory, lineCount, returning, reduced]);
 
-  // Splash: loading bar + dial-up tones, then login (or done).
+  // Dial-up: the handshake sounds while the bar fills.
+  // data-dial-played records whether it truly sounded
+  // (audio unlocked) — the harness checks it.
   useEffect(() => {
-    if (phase !== "splash") return;
-    modemHandshake();
-    if (reduced) {
-      setSplashProgress(100);
-      const t = setTimeout(toLogin, brief ? 250 : 500);
-      return () => clearTimeout(t);
+    if (phase !== "dial") return;
+    if (!dialFiredRef.current) {
+      dialFiredRef.current = true;
+      setDialPlayed(modemHandshake() === true);
     }
-    const totalMs = brief ? 900 : 2400;
     const started = performance.now();
     const id = setInterval(() => {
-      const pct = Math.min(100, Math.round(((performance.now() - started) / totalMs) * 100));
-      setSplashProgress(pct);
+      const pct = Math.min(
+        100,
+        Math.round(((performance.now() - started) / DIAL_MS) * 100)
+      );
+      setDialProgress(pct);
       if (pct >= 100) {
         clearInterval(id);
-        setTimeout(toLogin, 200);
+        setTimeout(() => setPhase("login"), 250);
       }
-    }, 60);
+    }, 50);
     return () => clearInterval(id);
-  }, [phase, brief, reduced, toLogin]);
+  }, [phase]);
 
-  // Skip by keypress (not while typing in the login form).
+  // Rain carries the Glitch into the desktop.
+  useEffect(() => {
+    if (phase !== "rain") return;
+    const t = setTimeout(finish, reduced ? RAIN_REDUCED_MS : RAIN_MS);
+    return () => clearTimeout(t);
+  }, [phase, reduced, finish]);
+
+  // Esc skips; Enter/Space skip too (never while typing —
+  // the login phase owns its keys, the power button is a
+  // real button so Enter/Space press it natively).
   useEffect(() => {
     function onKey(e) {
-      if (phase === "login") return;
+      if (phase === "login" || phase === "power") return;
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         skip();
@@ -136,10 +199,12 @@ export default function StartupSequence({ mode = "full", onDone }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, skip]);
 
-  const statusIndex = Math.min(
-    SPLASH_STATUSES.length - 1,
-    Math.floor((splashProgress / 100) * SPLASH_STATUSES.length)
-  );
+  const dialStatus =
+    DIAL_STATUSES.find((s) => dialProgress <= s.until)?.text ||
+    DIAL_STATUSES[DIAL_STATUSES.length - 1].text;
+
+  const showSkip =
+    skipReady && (phase === "bios" || phase === "dial" || phase === "rain");
 
   return (
     <div
@@ -147,18 +212,78 @@ export default function StartupSequence({ mode = "full", onDone }) {
       role="dialog"
       aria-modal="true"
       aria-label="Mikaverse OS startup"
-      onPointerDown={(e) => {
-        if (phase !== "login" && !e.target.closest("button")) skip();
-      }}
+      data-phase={phase}
+      data-dial-played={dialPlayed ? "true" : "false"}
     >
+      {phase === "rain" && <DigitalRain className="startup-rain" />}
+
       <div className="startup-corner">
         <SoundToggle />
-        {phase !== "login" && (
+        {showSkip && (
           <button type="button" className="startup-skip" onClick={skip}>
-            skip ▸
+            skip intro →
           </button>
         )}
       </div>
+
+      <p className="startup-steps" aria-hidden="true">
+        {STEP_LABELS[phase]}
+      </p>
+
+      {phase === "power" && (
+        <div className="startup-power">
+          <PortalsLogo className="startup-logo" />
+          <p className="startup-power-moon" aria-hidden="true">
+            <PixelIcon glyph="moon" size={34} />
+            <span>XVIII</span>
+          </p>
+          {returning ? (
+            <>
+              <h1 className="startup-power-title">
+                welcome back, {profile.sigil} {profile.name}
+              </h1>
+              <p className="startup-power-sub">
+                your save is right where you left it, Glitch
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="startup-power-title">THE MIKAVERSE</h1>
+              <p className="startup-power-sub">
+                a whole world is loading behind this button
+              </p>
+            </>
+          )}
+          <button
+            type="button"
+            className="startup-power-btn"
+            onClick={powerOn}
+            autoFocus
+          >
+            {returning ? "▶ JACK IN" : "ENTER THE MIKAVERSE"}
+          </button>
+          <p className="startup-power-hint">
+            {muted
+              ? "sound is off — unmute up top, the dial-up is half the magic 📞"
+              : "sound on for the full dial-up 📞"}
+          </p>
+          <p className="startup-power-note">
+            {skipIntro
+              ? "intro skipped — straight to login"
+              : "BIOS + dial-up + matrix rain, about 8 seconds"}
+          </p>
+          <button
+            type="button"
+            className="startup-intro-toggle"
+            aria-pressed={skipIntro}
+            onClick={() => setSkipIntro(!skipIntro)}
+          >
+            {skipIntro
+              ? "intro: skipped — tap to bring back the show"
+              : "skip the intro next time"}
+          </button>
+        </div>
+      )}
 
       {phase === "bios" && (
         <div className="startup-bios">
@@ -177,12 +302,12 @@ export default function StartupSequence({ mode = "full", onDone }) {
             ))}
           </div>
           <p className="startup-bios-hint">
-            press any key to skip<span className="startup-cursor">_</span>
+            dialing the Velvet Rift next<span className="startup-cursor">_</span>
           </p>
         </div>
       )}
 
-      {phase === "splash" && (
+      {phase === "dial" && (
         <div className="startup-splash">
           <PortalsLogo className="startup-logo" />
           <p className="startup-os-name">Mikaverse OS</p>
@@ -191,13 +316,16 @@ export default function StartupSequence({ mode = "full", onDone }) {
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={splashProgress}
-            aria-label="Starting Mikaverse OS"
+            aria-valuenow={dialProgress}
+            aria-label="Dialing into the Mikaverse"
           >
-            <div className="startup-bar-fill" style={{ width: `${splashProgress}%` }} />
+            <div
+              className="startup-bar-fill"
+              style={{ width: `${dialProgress}%` }}
+            />
           </div>
           <p className="startup-status" role="status">
-            {SPLASH_STATUSES[statusIndex]}
+            {dialStatus}
           </p>
         </div>
       )}
@@ -207,8 +335,19 @@ export default function StartupSequence({ mode = "full", onDone }) {
           <PortalsLogo className="startup-logo is-small" />
           <GlitchLogin
             mode={hasProfile ? "returning" : "create"}
-            onDone={() => finish()}
+            onDone={() => (skipIntro ? finish() : setPhase("rain"))}
           />
+        </div>
+      )}
+
+      {phase === "rain" && (
+        <div className="startup-entering-wrap">
+          <p className="startup-entering" role="status">
+            ENTERING THE MIKAVERSE
+          </p>
+          <p className="startup-entering-sub">
+            {profile ? `welcome home, ${profile.name} ✦` : "welcome home, Glitch ✦"}
+          </p>
         </div>
       )}
     </div>

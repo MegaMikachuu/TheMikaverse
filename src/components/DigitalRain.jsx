@@ -17,11 +17,15 @@ export default function DigitalRain({ className = "" }) {
 
     let raf = 0;
     let drops = [];
-    const FONT = 18;
+    // Glyph size doubles as the performance cap: bigger
+    // glyphs on phones (fewer columns to paint) and on
+    // very wide screens (column count stays bounded).
+    let FONT = 18;
 
     function resize() {
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
+      FONT = canvas.width < 600 ? 24 : canvas.width > 2600 ? 22 : 18;
       const cols = Math.max(1, Math.floor(canvas.width / FONT));
       drops = Array.from({ length: cols }, () =>
         Math.floor(Math.random() * (canvas.height / FONT))
