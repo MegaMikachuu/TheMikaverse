@@ -7,8 +7,14 @@ import {
   EXE,
   BOOK_VIBE,
   GLITCH_SERPENT,
+  SNIPS_SPELLS,
   CHECKOUT_GAME,
+  WORLD,
+  CHARACTERS,
+  CHECKOUT,
 } from "../data/locations.js";
+import { SCENE_LIST } from "../data/scenes.js";
+import { SNS_DISCOVERIES } from "../data/snipsAndSpells.js";
 import PixelIcon from "./PixelIcon.jsx";
 import { useSave, colorById } from "../save/SaveContext.jsx";
 import { useRadio } from "../audio/useRadio.js";
@@ -33,6 +39,25 @@ function prefersReducedMotion() {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
+
+// Every discoverable secret in the Mikaverse, counted from
+// the same data the world/scenes/store count from — so the
+// welcome widget's progress bar never lies. World eggs +
+// characters + Luna, every scene hotspot that counts as a
+// discovery, every Check Out spot, and the Snips & Spells
+// grooming milestones.
+const TOTAL_DISCOVERIES =
+  WORLD.easterEggs.length +
+  CHARACTERS.length +
+  1 +
+  CHECKOUT.spots.length +
+  Object.keys(SNS_DISCOVERIES).length +
+  SCENE_LIST.reduce((sum, scene) => {
+    const hotspots = scene.rooms
+      ? scene.rooms.flatMap((r) => r.hotspots)
+      : scene.hotspots;
+    return sum + hotspots.filter((h) => h.discovery !== false).length;
+  }, 0);
 
 // Tiny pixel Chica: chihuahua + pegasus wing + unicorn horn,
 // drawn as chunky rects. She trots across the desktop rarely.
@@ -69,6 +94,109 @@ function ChicaSprite() {
   );
 }
 
+// Moon Watch — a little desktop gadget: pixel moon phase,
+// date, and a soft clock. The taskbar keeps the "real"
+// clock; this one is furniture for moon lovers (XVIII).
+const SYNODIC_DAYS = 29.530588853;
+const NEW_MOON_EPOCH = Date.UTC(2000, 0, 6, 18, 14);
+
+function moonPhaseName(p) {
+  if (p < 0.033 || p > 0.967) return "new moon";
+  if (p < 0.217) return "waxing crescent";
+  if (p < 0.283) return "first quarter";
+  if (p < 0.467) return "waxing gibbous";
+  if (p < 0.533) return "full moon";
+  if (p < 0.717) return "waning gibbous";
+  if (p < 0.783) return "last quarter";
+  return "waning crescent";
+}
+
+// Chunky pixel moon: a 13×13 grid of squares, lit by the
+// real terminator for tonight's phase.
+function MoonPhaseIcon({ phase }) {
+  const cells = [];
+  const r = 11.6;
+  const cos = Math.cos(2 * Math.PI * phase);
+  const waxing = phase < 0.5;
+  for (let j = 0; j < 13; j++) {
+    for (let i = 0; i < 13; i++) {
+      const x = (i + 0.5) * 2 - 13;
+      const y = 13 - (j + 0.5) * 2;
+      if (x * x + y * y > r * r) continue;
+      const yn = y / r;
+      const s = Math.sqrt(Math.max(0, 1 - yn * yn));
+      const xn = x / r;
+      const lit = waxing ? xn > cos * s : xn < -cos * s;
+      const crater =
+        lit && ((i === 4 && j === 5) || (i === 8 && j === 8) || (i === 6 && j === 3));
+      cells.push(
+        <rect
+          key={`${i}-${j}`}
+          x={i * 2}
+          y={j * 2}
+          width="2"
+          height="2"
+          fill={crater ? "#e6c96e" : lit ? "#ffedb0" : "#2a1650"}
+        />
+      );
+    }
+  }
+  return (
+    <svg
+      className="moon-clock-moon"
+      viewBox="0 0 26 26"
+      width="34"
+      height="34"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+    >
+      {cells}
+    </svg>
+  );
+}
+
+function MoonClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const ageDays =
+    (((now.getTime() - NEW_MOON_EPOCH) / 86400000) % SYNODIC_DAYS +
+      SYNODIC_DAYS) %
+    SYNODIC_DAYS;
+  const phase = ageDays / SYNODIC_DAYS;
+  const phaseName = moonPhaseName(phase);
+  const hours12 = now.getHours() % 12 || 12;
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  const ampm = now.getHours() < 12 ? "am" : "pm";
+  const dateStr = now.toLocaleDateString([], {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
+  return (
+    <div
+      className="moon-clock"
+      role="img"
+      aria-label={`Moon watch: ${dateStr}, ${phaseName}`}
+    >
+      <MoonPhaseIcon phase={phase} />
+      <span className="moon-clock-readout" aria-hidden="true">
+        <span className="moon-clock-time">
+          {hours12}
+          <span className="moon-clock-colon">:</span>
+          {minutes}
+          <span className="moon-clock-ampm"> {ampm}</span>
+        </span>
+        <span className="moon-clock-date">{dateStr}</span>
+        <span className="moon-clock-phase">✦ {phaseName}</span>
+      </span>
+    </div>
+  );
+}
 // The welcome widget: who you are, how far you've gotten,
 // whether the radio is live, and a rotating transmission.
 function WelcomeWidget({ onOpenProfile }) {
@@ -80,6 +208,10 @@ function WelcomeWidget({ onOpenProfile }) {
     save.progress.sceneDiscoveries.length +
     save.progress.checkoutDiscoveries.length;
   const color = colorById(profile?.color);
+  const progressPct =
+    TOTAL_DISCOVERIES > 0
+      ? Math.min(100, Math.round((discoveries / TOTAL_DISCOVERIES) * 100))
+      : 0;
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -94,15 +226,11 @@ function WelcomeWidget({ onOpenProfile }) {
       onClick={onOpenProfile}
       onMouseEnter={hoverTick}
       onFocus={hoverTick}
-      style={profile ? { borderColor: color.accent } : undefined}
+      style={{ "--widget-accent": color.accent }}
       title="Open your Glitch profile"
     >
       <span className="welcome-widget-head">
-        <span
-          className="welcome-widget-sigil"
-          style={profile ? { color: color.accent } : undefined}
-          aria-hidden="true"
-        >
+        <span className="welcome-widget-sigil" aria-hidden="true">
           {profile ? profile.sigil : "☾"}
         </span>
         <span className="welcome-widget-title">
@@ -110,10 +238,19 @@ function WelcomeWidget({ onOpenProfile }) {
         </span>
       </span>
       <span className="welcome-widget-stats">
-        <span>✦ {discoveries} discoveries</span>
-        <span className={onAir ? "is-onair" : ""}>
+        <span>
+          ✦ {discoveries} of {TOTAL_DISCOVERIES} discoveries
+        </span>
+        <span className={`welcome-onair-chip${onAir ? " is-onair" : ""}`}>
+          <span className="welcome-onair-dot" aria-hidden="true" />
           {onAir ? `♪ 112.9 ON AIR — ${trackName}` : "112.9 sign is dark"}
         </span>
+      </span>
+      <span className="welcome-progress" aria-hidden="true">
+        <span
+          className="welcome-progress-fill"
+          style={{ width: `${progressPct}%` }}
+        />
       </span>
       <span className="welcome-widget-tip">{TIPS[tipIdx]}</span>
       <span className="welcome-widget-cta">
@@ -145,6 +282,7 @@ function DesktopIcon({ to, glyph, label, sub, tileClass = "", state, ariaLabel, 
         {label}
         {sub && <span className="desktop-icon-sub">{sub}</span>}
       </span>
+      {isOpen && <span className="desktop-icon-run-dot" aria-hidden="true" />}
     </Link>
   );
 }
@@ -197,7 +335,7 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
     setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1100);
   }
 
-  const apps = [CHECKOUT_GAME, BOOK_VIBE, GLITCH_SERPENT];
+  const apps = [CHECKOUT_GAME, BOOK_VIBE, GLITCH_SERPENT, SNIPS_SPELLS];
 
   return (
     <div
@@ -208,15 +346,32 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
       {/* Wallpaper sky: nebula + Moon XVIII + twinkles.
           Pure CSS layers (App.css .desktop-wallpaper). */}
       <div className="desktop-wallpaper" aria-hidden="true">
+        <div className="wallpaper-nebula-drift" />
+        <div className="wallpaper-starfield sf1" />
+        <div className="wallpaper-starfield sf2" />
+        <div className="wallpaper-moon-halo" />
+        <div className="wallpaper-moon-ring" />
         <div className="wallpaper-moon">
           <span className="wallpaper-moon-label">XVIII</span>
         </div>
+        <div className="wallpaper-shooting-star" />
         <div className="wallpaper-twinkle t1" />
         <div className="wallpaper-twinkle t2" />
         <div className="wallpaper-twinkle t3" />
         <div className="wallpaper-twinkle t4" />
         <div className="wallpaper-twinkle t5" />
+        <div className="wallpaper-twinkle t6" />
+        <div className="wallpaper-twinkle t7" />
+        <div className="wallpaper-twinkle t8" />
+        <div className="wallpaper-twinkle t9" />
+        <div className="wallpaper-twinkle t10" />
         <div className="wallpaper-horizon" />
+        <div className="wallpaper-mote m1" />
+        <div className="wallpaper-mote m2" />
+        <div className="wallpaper-mote m3" />
+        <div className="wallpaper-mote m4" />
+        <div className="wallpaper-mote m5" />
+        <div className="wallpaper-mote m6" />
       </div>
 
       <div className="desktop-main">
@@ -288,6 +443,7 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
         </div>
 
         <WelcomeWidget onOpenProfile={onOpenProfile} />
+        <MoonClock />
       </div>
 
       <p className="desktop-hint">

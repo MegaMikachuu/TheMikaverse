@@ -37,8 +37,8 @@ body {
 
 body {
   overflow-x: hidden;
-  /* VT323 runs small; 18px keeps body copy comfortably readable. */
-  font-size: 1.125rem;
+  /* VT323 runs small; 19px+ keeps body copy comfortably readable. */
+  font-size: 1.2rem;
   /* Starry purple/teal desktop — square pixel stars, no round dots */
   background:
     linear-gradient(#fff, #fff) 12% 22% / 2px 2px no-repeat,

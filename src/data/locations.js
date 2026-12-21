@@ -381,6 +381,17 @@ export const SCENE_ROUTES = [
     blurb:
       "GLITCH SERPENT: cosmic serpent snack run. eat stars and pudding cups, borrow time from Moon XVIII, and don't bite your own tail. Luna's badge is out there. she's judging the run.",
   },
+  {
+    // Snips & Spells magical grooming (Dec 21, 2026): Ri runs
+    // the salon floor, Kat takes the Butter Van on house
+    // calls. In-world home: the Hexchange storefront.
+    path: "/apps/snips-and-spells",
+    label: "Snips & Spells — Magical Grooming",
+    title: "C:\\Mikaverse\\Apps\\SnipsAndSpells.exe",
+    glyph: "paw",
+    blurb:
+      "Snips & Spells — magical grooming, done right. Ri runs the salon floor, Kat takes the Butter Van on house calls. Read the card. Respect the warnings. Zion has already read your aura.",
+  },
 ];
 
 // The Book Vibe Check desktop icon (its in-world home is
@@ -401,6 +412,16 @@ export const GLITCH_SERPENT = {
   title: "C:\\Mikaverse\\Apps\\GlitchSerpent.exe",
   glyph: "serpent",
   path: "/apps/glitch-serpent",
+};
+
+// The Snips & Spells desktop icon (its in-world home is the
+// Snips & Spells salon storefront in the Hexchange District).
+export const SNIPS_SPELLS = {
+  label: "Snips & Spells",
+  sublabel: "Magical Grooming",
+  title: "C:\\Mikaverse\\Apps\\SnipsAndSpells.exe",
+  glyph: "paw",
+  path: "/apps/snips-and-spells",
 };
 
 // The Check Out game desktop icon (its in-world door is the

@@ -251,6 +251,20 @@ const GLYPHS = {
       <rect x="10" y="16" width="4" height="2" fill="currentColor" />
     </>
   ),
+  // Fullscreen: four corner brackets reaching out.
+  fullscreen: (
+    <>
+      <path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <rect x="10" y="10" width="4" height="4" fill="currentColor" />
+    </>
+  ),
+  // Exit fullscreen: brackets folding back in.
+  fullscreenExit: (
+    <>
+      <path d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <rect x="10" y="10" width="4" height="4" fill="currentColor" />
+    </>
+  ),
 };
 
 export default function PixelIcon({ glyph, size = 30 }) {

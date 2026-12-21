@@ -11,7 +11,7 @@ const NOW_PLAYING = RADIO_TRACKS;
 // Phase 8: this dial flips the same ON AIR sign as the
 // studio. The signal keeps playing while the Glitch explores
 // the whole site — closing this window does NOT stop it.
-export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
+export default function RadioWindow({ onClose, zIndex = 20, onFocus, focused = true }) {
   const { save, addMixtapeDraft, removeMixtapeDraft } = useSave();
   const { onAir: playing, track, toggleOnAir } = useRadio();
   const [draftTitle, setDraftTitle] = useState("");
@@ -32,6 +32,7 @@ export default function RadioWindow({ onClose, zIndex = 20, onFocus }) {
         small
         zIndex={zIndex}
         onFocus={onFocus}
+        focused={focused}
       >
         <div className="radio">
           <p className="radio-name">VELVET RIFT RADIO</p>

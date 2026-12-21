@@ -24,6 +24,11 @@ export default function WindowFrame({
   hidden = false,
   zIndex = 10,
   onFocus,
+  // focused: purely cosmetic — the topmost window gets the
+  // bright titlebar + gold glow; others dim like a classic
+  // inactive window. Defaults true so in-flow cards (world /
+  // checkout discovery cards) always wear the bright chrome.
+  focused = true,
 }) {
   const sectionRef = useRef(null);
   const titlebarRef = useRef(null);
@@ -306,7 +311,7 @@ export default function WindowFrame({
   return (
     <section
       ref={sectionRef}
-      className={`window${maximized ? " is-maximized" : ""}${small ? " is-small" : ""}${isStatic ? " is-static" : ""}`}
+      className={`window${maximized ? " is-maximized" : ""}${small ? " is-small" : ""}${isStatic ? " is-static" : ""}${focused ? " is-focused" : ""}`}
       style={style}
       aria-label={title}
       onPointerDownCapture={() => onFocus?.()}

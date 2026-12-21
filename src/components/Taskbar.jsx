@@ -7,6 +7,7 @@ import {
   EXE,
   BOOK_VIBE,
   GLITCH_SERPENT,
+  SNIPS_SPELLS,
   CHECKOUT_GAME,
 } from "../data/locations.js";
 import PixelIcon from "./PixelIcon.jsx";
@@ -24,7 +25,7 @@ function useClock() {
   return now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-const APPS = [CHECKOUT_GAME, BOOK_VIBE, GLITCH_SERPENT];
+const APPS = [CHECKOUT_GAME, BOOK_VIBE, GLITCH_SERPENT, SNIPS_SPELLS];
 
 // The taskbar: Start button + menu (apps, places, toggles,
 // jack out), open-window buttons with real active states
@@ -44,6 +45,9 @@ export default function Taskbar({
   onCloseRadio,
   onOpenProfile,
   onJackOut,
+  isFullscreen = false,
+  fullscreenSupported = false,
+  onToggleFullscreen,
 }) {
   const [startOpen, setStartOpen] = useState(false);
   const clock = useClock();
@@ -161,6 +165,34 @@ export default function Taskbar({
             <li className="start-menu-sep" aria-hidden="true" />
             <li className="start-menu-toggles">
               <SoundToggle />
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  iconBlip();
+                  setStartOpen(false);
+                  onToggleFullscreen?.();
+                }}
+                onMouseEnter={hoverTick}
+                onFocus={hoverTick}
+                disabled={!fullscreenSupported}
+                aria-pressed={isFullscreen}
+                title={
+                  fullscreenSupported
+                    ? isFullscreen
+                      ? "Exit fullscreen (Esc)"
+                      : "Fullscreen (F)"
+                    : "Fullscreen isn't available in this browser"
+                }
+              >
+                <PixelIcon glyph={isFullscreen ? "fullscreenExit" : "fullscreen"} size={20} />
+                {fullscreenSupported
+                  ? isFullscreen
+                    ? "Exit fullscreen"
+                    : "Fullscreen"
+                  : "Fullscreen (not in this browser)"}
+              </button>
             </li>
             <li>
               <button

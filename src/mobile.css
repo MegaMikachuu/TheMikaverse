@@ -181,6 +181,12 @@ html {
     padding: 9px 12px;
   }
 
+  /* Phones use the Start sheet's fullscreen item; the
+     corner button would crowd the dock + sheet buttons. */
+  .fullscreen-btn {
+    display: none;
+  }
+
   .moon-clock-moon {
     width: 28px;
     height: 28px;

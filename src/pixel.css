@@ -125,7 +125,7 @@ video {
 h1,
 .window-scroll h1 {
   font-family: var(--font-pixel);
-  font-size: clamp(1rem, 3.4vw, 1.35rem);
+  font-size: clamp(1.08rem, 3.6vw, 1.45rem);
   line-height: 1.55;
   letter-spacing: 0;
 }
@@ -133,20 +133,20 @@ h1,
 h2,
 .window-scroll h2 {
   font-family: var(--font-pixel);
-  font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+  font-size: clamp(0.92rem, 2.8vw, 1.14rem);
   line-height: 1.6;
 }
 
 h3,
 .window-scroll h3 {
   font-family: var(--font-pixel);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   line-height: 1.65;
 }
 
 h4 {
   font-family: var(--font-pixel);
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   line-height: 1.7;
 }
 
@@ -158,7 +158,7 @@ li {
 /* Window chrome */
 .window-title-text {
   font-family: var(--font-pixel);
-  font-size: 0.6rem;
+  font-size: 0.68rem;
   line-height: 1.7;
   letter-spacing: 0;
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
@@ -166,13 +166,13 @@ li {
 
 .window-btn {
   font-family: var(--font-pixel);
-  font-size: 0.55rem;
+  font-size: 0.62rem;
 }
 
 /* Buttons + short labels */
 .retro-btn {
   font-family: var(--font-pixel);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   line-height: 1.6;
   padding: 10px 14px;
 }
@@ -184,20 +184,20 @@ li {
 .glitch-login-jackin,
 .welcome-btn {
   font-family: var(--font-pixel);
-  font-size: 0.6rem;
+  font-size: 0.66rem;
   line-height: 1.6;
 }
 
 .task-btn {
   font-family: var(--font-term);
-  font-size: 1.15rem;
+  font-size: 1.24rem;
   line-height: 1.1;
 }
 
 .start-menu-list button,
 .start-menu-list a {
   font-family: var(--font-term);
-  font-size: 1.2rem;
+  font-size: 1.32rem;
 }
 
 input,
@@ -206,7 +206,7 @@ select,
 .glitch-login-input,
 .radio-draft-input {
   font-family: var(--font-term);
-  font-size: 1.2rem;
+  font-size: 1.28rem;
 }
 
 /* Names + dialogue */
@@ -235,16 +235,16 @@ select,
 .world-card-body,
 .checkout-card-body {
   font-family: var(--font-term);
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   line-height: 1.35;
 }
 
 /* Labels that were Tahoma-small get VT323 at readable size */
 .desktop-icon-label {
   font-family: var(--font-term);
-  font-size: 1.02rem;
+  font-size: 1.14rem;
   line-height: 1.15;
-  text-shadow: 2px 2px 0 #000;
+  text-shadow: 1px 1px 0 #000, 0 0 7px rgba(0, 0, 0, 0.65);
 }
 
 .map-marker-label,
@@ -256,7 +256,7 @@ select,
 .save-indicator,
 .tray-station {
   font-family: var(--font-term);
-  font-size: 1.12rem;
+  font-size: 1.22rem;
   line-height: 1.15;
 }
 
@@ -264,12 +264,14 @@ select,
 
 .window {
   box-shadow:
-    8px 8px 0 rgba(0, 0, 0, 0.55),
+    6px 6px 0 rgba(0, 0, 0, 0.5),
+    0 22px 48px rgba(5, 0, 20, 0.55),
     inset 0 0 0 2px rgba(255, 255, 255, 0.1);
 }
 
 .window-titlebar {
   background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 46%),
     var(--dither),
     linear-gradient(
       90deg,
@@ -277,6 +279,9 @@ select,
       var(--os-purple) 34% 67%,
       var(--os-pink) 67% 100%
     );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28);
 }
 
 .retro-btn,
@@ -308,16 +313,52 @@ select,
 /* ---------- Desktop + taskbar ---------- */
 
 .desktop-icon-tile {
-  background-image: var(--dither);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0) 46%),
+    var(--dither);
   clip-path: var(--pixel-corners);
-  box-shadow: none;
+  /* Inset bevel highlights survive the corner clip;
+     outer glows ride the drop-shadow filter. */
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35);
   filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.5));
 }
 
 .desktop-icon:hover .desktop-icon-tile,
 .desktop-icon:focus-visible .desktop-icon-tile {
   background-color: rgba(123, 47, 247, 0.45);
-  background-image: var(--dither);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 46%),
+    var(--dither);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    inset 0 0 14px rgba(255, 217, 77, 0.3);
+  filter:
+    drop-shadow(3px 6px 0 rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 10px rgba(255, 217, 77, 0.45));
+}
+
+/* Open window's icon: inset gold ring (survives the clip)
+   + outer glow. */
+.desktop-icon.is-open .desktop-icon-tile {
+  box-shadow:
+    inset 0 0 0 2px var(--os-gold),
+    inset 0 2px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    inset 0 0 14px rgba(255, 217, 77, 0.25);
+  filter:
+    drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 9px rgba(255, 217, 77, 0.5));
+}
+
+.desktop-icon:hover .desktop-icon-tile.is-exe,
+.desktop-icon:focus-visible .desktop-icon-tile.is-exe {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 46%),
+    var(--dither-dark),
+    linear-gradient(180deg, #ffe97a 0 50%, var(--os-gold) 50% 100%);
 }
 
 .desktop-icon-tile.is-exe {
@@ -404,7 +445,7 @@ select,
 
 .scene-discovery-chip {
   font-family: var(--font-pixel);
-  font-size: 0.58rem;
+  font-size: 0.64rem;
   line-height: 1.6;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
 }
@@ -421,7 +462,7 @@ select,
 .boot-wait,
 .startup-status {
   font-family: var(--font-term);
-  font-size: 1.25rem;
+  font-size: 1.32rem;
   line-height: 1.3;
 }
 
@@ -548,15 +589,15 @@ select,
 
 @media (max-width: 640px) {
   .window-title-text {
-    font-size: 0.55rem;
+    font-size: 0.62rem;
   }
 
   .retro-btn {
-    font-size: 0.6rem;
+    font-size: 0.66rem;
     padding: 9px 11px;
   }
 
   .desktop-icon-label {
-    font-size: 0.98rem;
+    font-size: 1.06rem;
   }
 }

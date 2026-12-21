@@ -38,25 +38,235 @@
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 55% 38% at 18% 8%, rgba(123, 47, 247, 0.4), transparent 65%),
+    radial-gradient(ellipse 120% 90% at 50% 42%, transparent 52%, rgba(4, 1, 12, 0.52) 100%),
+    radial-gradient(circle 34% at 86% 12%, rgba(255, 217, 77, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 38% at 18% 8%, rgba(123, 47, 247, 0.42), transparent 65%),
     radial-gradient(ellipse 45% 32% at 82% 22%, rgba(255, 79, 216, 0.22), transparent 65%),
     radial-gradient(ellipse 60% 40% at 55% 88%, rgba(46, 230, 168, 0.14), transparent 65%),
+    radial-gradient(ellipse 70% 45% at 50% 115%, rgba(42, 10, 74, 0.55), transparent 70%),
     linear-gradient(180deg, rgba(27, 6, 64, 0.35), transparent 55%);
 }
 
 /* 4px checkerboard dither over the nebula for that chunky
-   pixel-gradient feel. */
+   pixel-gradient feel, plus a finer 2px grain on top. */
 .desktop-wallpaper::before {
   content: "";
   position: absolute;
   inset: 0;
   background-image:
     linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%);
-  background-size: 8px 8px;
-  background-position: 0 0, 4px 4px;
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+    repeating-conic-gradient(rgba(255, 255, 255, 0.035) 0% 25%, transparent 0% 50%);
+  background-size: 8px 8px, 8px 8px, 4px 4px;
+  background-position: 0 0, 4px 4px, 0 0;
   opacity: 0.5;
 }
+
+/* A slow-breathing second nebula wash drifting over the
+   base sky — depth without a single image file. */
+.wallpaper-nebula-drift {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 40% 30% at 30% 20%, rgba(155, 77, 255, 0.26), transparent 65%),
+    radial-gradient(ellipse 34% 26% at 72% 62%, rgba(255, 79, 216, 0.15), transparent 65%),
+    radial-gradient(ellipse 30% 24% at 55% 85%, rgba(46, 230, 168, 0.11), transparent 65%);
+  animation: nebula-drift 64s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes nebula-drift {
+  from {
+    transform: translate(-1.5%, -1%) scale(1);
+  }
+  to {
+    transform: translate(1.5%, 1.2%) scale(1.06);
+  }
+}
+
+/* Static square-star fields: one 2px element, dozens of
+   box-shadow stars scattered in viewport units. */
+.wallpaper-starfield {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  background: transparent;
+}
+
+.wallpaper-starfield.sf1 {
+  box-shadow:
+    6vw 14vh 0 rgba(255, 255, 255, 0.55),
+    14vw 32vh 0 rgba(255, 255, 255, 0.4),
+    22vw 6vh 0 1px rgba(255, 233, 168, 0.5),
+    31vw 44vh 0 rgba(255, 255, 255, 0.35),
+    38vw 18vh 0 rgba(205, 188, 240, 0.5),
+    45vw 58vh 0 rgba(255, 255, 255, 0.3),
+    52vw 10vh 0 rgba(255, 255, 255, 0.5),
+    58vw 36vh 0 1px rgba(255, 255, 255, 0.45),
+    64vw 66vh 0 rgba(255, 233, 168, 0.35),
+    71vw 24vh 0 rgba(255, 255, 255, 0.4),
+    77vw 48vh 0 rgba(205, 188, 240, 0.4),
+    84vw 8vh 0 rgba(255, 255, 255, 0.5),
+    90vw 38vh 0 1px rgba(255, 233, 168, 0.45),
+    95vw 60vh 0 rgba(255, 255, 255, 0.3),
+    10vw 68vh 0 rgba(255, 255, 255, 0.3),
+    27vw 74vh 0 rgba(205, 188, 240, 0.35),
+    48vw 80vh 0 rgba(255, 255, 255, 0.28),
+    69vw 82vh 0 rgba(255, 255, 255, 0.3),
+    88vw 76vh 0 rgba(255, 233, 168, 0.3);
+}
+
+.wallpaper-starfield.sf2 {
+  box-shadow:
+    4vw 26vh 0 rgba(255, 217, 77, 0.4),
+    18vw 52vh 0 rgba(46, 230, 168, 0.35),
+    26vw 28vh 0 rgba(255, 255, 255, 0.3),
+    35vw 8vh 0 rgba(255, 217, 77, 0.45),
+    42vw 40vh 0 rgba(255, 79, 216, 0.3),
+    50vw 26vh 0 rgba(255, 255, 255, 0.35),
+    56vw 54vh 0 rgba(255, 217, 77, 0.3),
+    62vw 14vh 0 rgba(46, 230, 168, 0.4),
+    68vw 44vh 0 rgba(255, 255, 255, 0.3),
+    74vw 70vh 0 rgba(255, 79, 216, 0.28),
+    81vw 30vh 0 rgba(255, 217, 77, 0.4),
+    93vw 18vh 0 rgba(255, 255, 255, 0.35),
+    8vw 84vh 0 rgba(46, 230, 168, 0.3),
+    33vw 88vh 0 rgba(255, 217, 77, 0.28),
+    59vw 90vh 0 rgba(255, 255, 255, 0.25),
+    97vw 88vh 0 rgba(205, 188, 240, 0.3);
+}
+
+/* Moon XVIII's halo: a soft gold glow breathing behind the
+   moon, plus a slow-turning diamond ring of pixel light. */
+.wallpaper-moon-halo {
+  position: absolute;
+  top: calc(5% - clamp(84px, 13vw, 150px) * 0.65);
+  right: calc(7% - clamp(84px, 13vw, 150px) * 0.65);
+  width: calc(clamp(84px, 13vw, 150px) * 2.3);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle, transparent 56%, rgba(255, 217, 77, 0.13) 60%, transparent 65%),
+    radial-gradient(circle, rgba(255, 233, 168, 0.2) 0 30%, rgba(255, 217, 77, 0.1) 46%, transparent 68%);
+  animation: halo-pulse 7s ease-in-out infinite alternate;
+}
+
+@keyframes halo-pulse {
+  from {
+    opacity: 0.72;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.wallpaper-moon-ring {
+  position: absolute;
+  top: calc(5% - clamp(84px, 13vw, 150px) * 0.225);
+  right: calc(7% - clamp(84px, 13vw, 150px) * 0.225);
+  width: calc(clamp(84px, 13vw, 150px) * 1.45);
+  aspect-ratio: 1;
+  border: 2px solid rgba(255, 217, 77, 0.32);
+  box-shadow: 0 0 14px rgba(255, 217, 77, 0.18), inset 0 0 14px rgba(255, 217, 77, 0.12);
+  transform: rotate(45deg);
+  animation: moon-ring-turn 52s steps(64) infinite;
+}
+
+@keyframes moon-ring-turn {
+  from {
+    transform: rotate(45deg);
+  }
+  to {
+    transform: rotate(405deg);
+  }
+}
+
+/* A shooting star every so often: square head, stepped
+   pixel tail, gone before you can wish twice. */
+.wallpaper-shooting-star {
+  position: absolute;
+  top: 9%;
+  right: 24%;
+  width: 5px;
+  height: 5px;
+  background: #fff7d6;
+  box-shadow: 0 0 10px rgba(255, 233, 168, 0.9), 0 0 22px rgba(255, 217, 77, 0.5);
+  opacity: 0;
+  animation: shooting-star 19s steps(22) infinite;
+}
+
+.wallpaper-shooting-star::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  width: 66px;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 233, 168, 0.85) 0 6px,
+    rgba(255, 233, 168, 0.35) 6px 12px,
+    transparent 12px 16px
+  );
+  transform: rotate(-31deg);
+  transform-origin: left bottom;
+}
+
+@keyframes shooting-star {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  10% {
+    transform: translate(-34vw, 20vh);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-34vw, 20vh);
+    opacity: 0;
+  }
+}
+
+/* Sparkle motes: tiny squares of dust drifting up through
+   the nebula light, stepped like everything else here. */
+.wallpaper-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  opacity: 0;
+  animation: mote-rise linear infinite;
+}
+
+@keyframes mote-rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  55% {
+    transform: translate(10px, -84px);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-6px, -168px);
+    opacity: 0;
+  }
+}
+
+.wallpaper-mote.m1 { left: 16%; bottom: 18%; background: var(--os-gold); animation-duration: 21s; animation-timing-function: steps(26); }
+.wallpaper-mote.m2 { left: 34%; bottom: 10%; background: var(--os-emerald); animation-duration: 27s; animation-delay: 4s; animation-timing-function: steps(30); }
+.wallpaper-mote.m3 { left: 52%; bottom: 22%; background: var(--os-pink); animation-duration: 18s; animation-delay: 8s; animation-timing-function: steps(24); }
+.wallpaper-mote.m4 { left: 66%; bottom: 12%; background: var(--os-gold); animation-duration: 24s; animation-delay: 2s; animation-timing-function: steps(28); }
+.wallpaper-mote.m5 { left: 78%; bottom: 26%; background: #cdbcf0; animation-duration: 29s; animation-delay: 11s; animation-timing-function: steps(32); }
+.wallpaper-mote.m6 { left: 8%; bottom: 30%; background: var(--os-emerald); animation-duration: 23s; animation-delay: 6s; animation-timing-function: steps(26); }
 
 .wallpaper-moon {
   position: absolute;
@@ -107,6 +317,11 @@
 .wallpaper-twinkle.t3 { top: 8%; left: 48%; animation-delay: 1.3s; }
 .wallpaper-twinkle.t4 { top: 44%; left: 10%; animation-delay: 0.4s; background: var(--os-emerald); }
 .wallpaper-twinkle.t5 { top: 52%; left: 84%; animation-delay: 1.8s; }
+.wallpaper-twinkle.t6 { top: 20%; left: 38%; animation-delay: 2.1s; width: 3px; height: 3px; background: var(--os-pink); }
+.wallpaper-twinkle.t7 { top: 62%; left: 30%; animation-delay: 0.9s; width: 5px; height: 5px; }
+.wallpaper-twinkle.t8 { top: 16%; left: 76%; animation-delay: 1.5s; background: var(--os-gold); }
+.wallpaper-twinkle.t9 { top: 70%; left: 58%; animation-delay: 2.4s; width: 3px; height: 3px; background: var(--os-emerald); }
+.wallpaper-twinkle.t10 { top: 36%; left: 88%; animation-delay: 0.2s; width: 5px; height: 5px; background: #cdbcf0; }
 
 @keyframes twinkle {
   0%, 100% { opacity: 1; }
@@ -127,8 +342,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wallpaper-twinkle {
+  .wallpaper-twinkle,
+  .wallpaper-nebula-drift,
+  .wallpaper-moon-halo,
+  .wallpaper-moon-ring {
     animation: none;
+  }
+  .wallpaper-shooting-star,
+  .wallpaper-mote {
+    display: none;
   }
 }
 
@@ -136,46 +358,67 @@
 .desktop-main {
   display: flex;
   align-items: flex-start;
-  gap: 18px;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
 .desktop-groups {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-width: min(430px, 100%);
   flex: 1 1 430px;
   max-width: 640px;
 }
 
 .desktop-group {
-  padding: 8px 8px 4px;
-  background: rgba(10, 5, 24, 0.42);
-  border: 2px solid rgba(205, 188, 240, 0.22);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  padding: 10px 10px 6px;
+  background: linear-gradient(160deg, rgba(42, 16, 84, 0.52), rgba(10, 5, 24, 0.46));
+  -webkit-backdrop-filter: blur(6px) saturate(1.2);
+  backdrop-filter: blur(6px) saturate(1.2);
+  border: 2px solid rgba(205, 188, 240, 0.26);
+  box-shadow:
+    4px 4px 0 rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 26px rgba(123, 47, 247, 0.1);
 }
 
 .desktop-group.is-hero {
   display: flex;
   gap: 6px;
-  background: rgba(42, 10, 74, 0.5);
-  border-color: rgba(255, 217, 77, 0.4);
+  background: linear-gradient(160deg, rgba(64, 34, 116, 0.58), rgba(24, 10, 52, 0.5));
+  border-color: rgba(255, 217, 77, 0.45);
+  box-shadow:
+    4px 4px 0 rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(255, 217, 77, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 26px rgba(255, 217, 77, 0.07);
 }
 
 .desktop-group-title {
-  margin: 0 0 4px 4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 2px 5px 4px;
   font-family: "Press Start 2P", monospace;
-  font-size: 0.58rem;
+  font-size: 0.64rem;
   letter-spacing: 2px;
   color: var(--os-emerald);
-  text-shadow: 1px 1px 0 #000;
+  text-shadow: 1px 1px 0 #000, 0 0 9px rgba(46, 230, 168, 0.45);
+}
+
+/* The little OS-label rule trailing off the header. */
+.desktop-group-title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 217, 77, 0.5), rgba(255, 217, 77, 0));
 }
 
 .desktop-icons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 6px 4px;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px 8px;
 }
 
 .desktop-icon {
@@ -200,21 +443,30 @@
   width: 52px;
   height: 52px;
   color: var(--os-gold);
-  background: rgba(18, 8, 31, 0.72);
+  background: linear-gradient(180deg, rgba(72, 40, 128, 0.88), rgba(18, 8, 31, 0.82));
   border: 2px solid;
   border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
     var(--os-panel-light);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
-  transition: transform 90ms steps(2), background 90ms, border-color 90ms;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.4),
+    3px 3px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 160ms cubic-bezier(0.22, 0.9, 0.28, 1),
+    background 140ms ease-out, border-color 140ms ease-out,
+    box-shadow 160ms ease-out, filter 160ms ease-out;
 }
 
 /* Hover lift + sparkle corners */
 .desktop-icon:hover .desktop-icon-tile,
 .desktop-icon:focus-visible .desktop-icon-tile {
-  background: rgba(123, 47, 247, 0.45);
+  background: linear-gradient(180deg, rgba(123, 47, 247, 0.62), rgba(42, 10, 74, 0.7));
   border-color: var(--os-gold);
-  transform: translateY(-3px);
-  box-shadow: 3px 6px 0 rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 217, 77, 0.35);
+  transform: translateY(-3px) scale(1.06);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    3px 6px 0 rgba(0, 0, 0, 0.45),
+    0 0 16px rgba(255, 217, 77, 0.4);
 }
 
 .desktop-icon:hover .desktop-icon-tile::before,
@@ -260,8 +512,31 @@
   }
 }
 
+/* The open window's icon wears a gold ring + running dot,
+   classic OS style. */
+.desktop-icon.is-open .desktop-icon-tile {
+  border-color: var(--os-gold);
+  background: linear-gradient(180deg, rgba(155, 77, 255, 0.72), rgba(42, 10, 74, 0.78));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 0 0 2px rgba(255, 217, 77, 0.55),
+    0 0 16px rgba(255, 217, 77, 0.4),
+    3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
 .desktop-icon.is-open .desktop-icon-label {
-  background: var(--os-purple);
+  background: linear-gradient(180deg, #9b4dff, var(--os-purple));
+  color: #fff;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.desktop-icon-run-dot {
+  width: 6px;
+  height: 6px;
+  margin-top: 1px;
+  background: var(--os-gold);
+  box-shadow: 0 0 8px rgba(255, 217, 77, 0.85);
 }
 
 .desktop-icon-tile.is-radio {
@@ -279,16 +554,21 @@
   color: var(--os-ink);
   background: linear-gradient(180deg, #ffe97a, var(--os-gold));
   border-color: #fff3b0 #8a6d00 #8a6d00 #fff3b0;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 217, 77, 0.55);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(138, 109, 0, 0.45),
+    3px 3px 0 rgba(0, 0, 0, 0.5);
   animation: exe-glow 1.8s ease-in-out infinite alternate;
 }
 
+/* Glow rides the drop-shadow filter so the pixel-corner
+   clip can't eat it. */
 @keyframes exe-glow {
   from {
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 217, 77, 0.35);
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.5)) drop-shadow(0 0 7px rgba(255, 217, 77, 0.4));
   }
   to {
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5), 0 0 26px rgba(255, 217, 77, 0.8);
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.5)) drop-shadow(0 0 16px rgba(255, 217, 77, 0.85));
   }
 }
 
@@ -304,89 +584,208 @@
 }
 
 .desktop-icon-label {
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   line-height: 1.25;
-  padding: 1px 5px;
-  text-shadow: 1px 1px 0 #000, 0 0 6px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0;
+  padding: 1px 2px;
+  text-shadow: 1px 1px 0 #000, 0 0 7px rgba(0, 0, 0, 0.65);
   max-width: 100%;
   overflow-wrap: break-word;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 
 .desktop-icon-sub {
   display: block;
   font-family: "VT323", monospace;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   color: var(--os-emerald);
 }
 
 .desktop-hint {
+  display: inline-block;
   margin: 14px 4px 0;
+  padding: 6px 12px;
   font-family: "VT323", monospace;
-  font-size: 1.15rem;
+  font-size: 1.26rem;
   color: #e8dcff;
   text-shadow: 1px 1px 0 #000;
+  background: rgba(10, 5, 24, 0.52);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border-left: 3px solid var(--os-gold);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
 }
 
 /* ---------- Welcome widget ---------- */
 
 .welcome-widget {
+  --widget-accent: #c9a7ff;
   flex: 0 1 300px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   text-align: left;
   font: inherit;
   color: #f3ecff;
-  background: rgba(29, 15, 56, 0.88);
+  /* Frosted glass over the nebula, gold corner screws,
+     gold bevel trim — a little OS gadget card. */
+  background:
+    radial-gradient(circle at 11px 11px, #241047 1.2px, rgba(255, 217, 77, 0.85) 2.2px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 11px) 11px, #241047 1.2px, rgba(255, 217, 77, 0.85) 2.2px, transparent 3.4px),
+    radial-gradient(circle at 11px calc(100% - 11px), #241047 1.2px, rgba(255, 217, 77, 0.85) 2.2px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), #241047 1.2px, rgba(255, 217, 77, 0.85) 2.2px, transparent 3.4px),
+    linear-gradient(165deg, rgba(64, 34, 116, 0.78), rgba(18, 8, 31, 0.87));
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+  backdrop-filter: blur(8px) saturate(1.25);
   border: 2px solid;
-  border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
-    var(--os-panel-light);
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+  border-color: #ffe9a8 #8a6d00 #8a6d00 #ffe9a8;
+  box-shadow:
+    5px 5px 0 rgba(0, 0, 0, 0.45),
+    0 14px 30px rgba(5, 0, 20, 0.5),
+    inset 0 0 0 1px rgba(255, 233, 168, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.22, 0.9, 0.28, 1),
+    box-shadow 160ms ease-out;
 }
 
 .welcome-widget:hover,
 .welcome-widget:focus-visible {
-  background: rgba(42, 10, 74, 0.94);
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 16px rgba(123, 47, 247, 0.4);
+  transform: translateY(-2px);
+  box-shadow:
+    5px 7px 0 rgba(0, 0, 0, 0.45),
+    0 18px 34px rgba(5, 0, 20, 0.55),
+    0 0 22px rgba(255, 217, 77, 0.22),
+    inset 0 0 0 1px rgba(255, 233, 168, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-widget {
+    transition: none;
+  }
+  .welcome-widget:hover,
+  .welcome-widget:focus-visible {
+    transform: none;
+  }
 }
 
 .welcome-widget-head {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
+/* The Glitch's sigil in a little glowing badge, tinted
+   with their chosen color. */
 .welcome-widget-sigil {
-  font-size: 1.5rem;
-  color: var(--os-gold);
-  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  font-size: 1.45rem;
+  color: var(--widget-accent);
+  background: rgba(10, 5, 24, 0.78);
+  border: 2px solid var(--widget-accent);
+  box-shadow:
+    inset 0 0 12px rgba(123, 47, 247, 0.45),
+    0 0 12px rgba(201, 167, 255, 0.3),
+    2px 2px 0 rgba(0, 0, 0, 0.4);
+  box-shadow:
+    inset 0 0 12px rgba(123, 47, 247, 0.45),
+    0 0 12px color-mix(in srgb, var(--widget-accent) 45%, transparent),
+    2px 2px 0 rgba(0, 0, 0, 0.4);
+  text-shadow: 0 0 9px currentColor;
 }
 
 .welcome-widget-title {
   font-family: "Press Start 2P", monospace;
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   line-height: 1.7;
   color: var(--os-gold);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6), 0 0 10px rgba(255, 217, 77, 0.3);
 }
 
 .welcome-widget-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  align-items: center;
+  gap: 5px 10px;
   font-family: "VT323", monospace;
-  font-size: 1.08rem;
+  font-size: 1.2rem;
   color: #cdbcf0;
 }
 
-.welcome-widget-stats .is-onair {
+/* 112.9 status chip — quiet when dark, glowing when live. */
+.welcome-onair-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border: 1px solid rgba(205, 188, 240, 0.3);
+  color: #8f7cc4;
+}
+
+.welcome-onair-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: #6b5b95;
+}
+
+.welcome-onair-chip.is-onair {
   color: var(--os-pink);
+  border-color: rgba(255, 79, 216, 0.6);
+  background: rgba(255, 79, 216, 0.12);
+  box-shadow: 0 0 12px rgba(255, 79, 216, 0.3);
+  text-shadow: 0 0 8px rgba(255, 79, 216, 0.55);
+}
+
+.welcome-onair-chip.is-onair .welcome-onair-dot {
+  background: var(--os-pink);
+  box-shadow: 0 0 8px var(--os-pink);
+  animation: onair-pulse 1.1s steps(2, jump-none) infinite;
+}
+
+@keyframes onair-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Segmented pixel progress toward every secret found. */
+.welcome-progress {
+  display: block;
+  height: 10px;
+  border: 2px solid rgba(205, 188, 240, 0.35);
+  background: #0a0518;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.welcome-progress-fill {
+  display: block;
+  height: 100%;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 4px), var(--os-gold) calc(100% - 4px)),
+    repeating-linear-gradient(90deg, var(--os-emerald) 0 7px, rgba(46, 230, 168, 0.45) 7px 9px);
+  box-shadow: 0 0 8px rgba(46, 230, 168, 0.5);
+  transition: width 0.5s steps(14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-onair-chip.is-onair .welcome-onair-dot,
+  .welcome-widget-tip::after {
+    animation: none;
+  }
+  .welcome-progress-fill {
+    transition: none;
+  }
 }
 
 .welcome-widget-tip {
   font-family: "VT323", monospace;
-  font-size: 1.08rem;
+  font-size: 1.2rem;
   line-height: 1.35;
   color: #e8dcff;
   border-top: 2px solid rgba(205, 188, 240, 0.25);
@@ -394,9 +793,21 @@
   min-height: 2.6em;
 }
 
+/* A blinking terminal cursor rides the transmission. */
+.welcome-widget-tip::after {
+  content: " ▮";
+  color: var(--os-gold);
+  animation: tip-blink 1.06s steps(1, end) infinite;
+}
+
+@keyframes tip-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
 .welcome-widget-cta {
   font-family: "VT323", monospace;
-  font-size: 0.98rem;
+  font-size: 1.08rem;
   color: var(--os-emerald);
 }
 
@@ -455,6 +866,23 @@
   filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.4));
 }
 
+/* A tiny gold sparkle rides her wing as she goes. */
+.chica-patrol::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: -7px;
+  width: 4px;
+  height: 4px;
+  background: var(--os-gold);
+  box-shadow:
+    0 -4px 0 rgba(255, 217, 77, 0.7),
+    0 4px 0 rgba(255, 217, 77, 0.7),
+    -4px 0 0 rgba(255, 217, 77, 0.7),
+    4px 0 0 rgba(255, 217, 77, 0.7);
+  animation: twinkle 1.4s steps(2, jump-none) infinite;
+}
+
 @keyframes chica-trot {
   0% {
     transform: translateX(0) translateY(0);
@@ -480,6 +908,150 @@
   .chica-patrol {
     display: none;
   }
+}
+
+/* ---------- Moon Watch gadget ---------- */
+
+/* Desktop furniture: pixel moon phase + date + soft clock,
+   docked bottom-right above the taskbar. Windows slide
+   over it; on phones it flows under the welcome card
+   (mobile.css). The taskbar keeps the working clock. */
+.moon-clock {
+  position: fixed;
+  right: 14px;
+  bottom: 122px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px 10px 11px;
+  color: #f3ecff;
+  background: linear-gradient(165deg, rgba(64, 34, 116, 0.72), rgba(18, 8, 31, 0.85));
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+  backdrop-filter: blur(8px) saturate(1.25);
+  border: 2px solid;
+  border-color: #ffe9a8 #8a6d00 #8a6d00 #ffe9a8;
+  box-shadow:
+    5px 5px 0 rgba(0, 0, 0, 0.45),
+    0 14px 30px rgba(5, 0, 20, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.moon-clock-moon {
+  flex: none;
+  filter: drop-shadow(0 0 7px rgba(255, 233, 168, 0.45));
+}
+
+.moon-clock-readout {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.moon-clock-time {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.85rem;
+  color: var(--os-gold);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.moon-clock-colon {
+  animation: tip-blink 1s steps(1, end) infinite;
+}
+
+.moon-clock-ampm {
+  font-size: 0.55rem;
+  color: #cdbcf0;
+}
+
+.moon-clock-date {
+  font-family: "VT323", monospace;
+  font-size: 1.12rem;
+  color: #e8dcff;
+  text-transform: lowercase;
+}
+
+.moon-clock-phase {
+  font-family: "VT323", monospace;
+  font-size: 1.12rem;
+  color: var(--os-emerald);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-clock-colon {
+    animation: none;
+  }
+}
+
+/* ---------- Fullscreen corner button ---------- */
+
+/* Desktop furniture, bottom-right above the taskbar (the
+   Moon Watch gadget sits just above it). Sits over the
+   window stage so it's always reachable; the Start menu
+   carries the same toggle, and phones use that instead
+   (mobile.css hides this button). */
+.fullscreen-btn {
+  position: fixed;
+  right: 14px;
+  bottom: 70px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--os-gold);
+  background: linear-gradient(165deg, rgba(64, 34, 116, 0.78), rgba(18, 8, 31, 0.88));
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+  backdrop-filter: blur(8px) saturate(1.25);
+  border: 2px solid;
+  border-color: #ffe9a8 #8a6d00 #8a6d00 #ffe9a8;
+  box-shadow:
+    4px 4px 0 rgba(0, 0, 0, 0.45),
+    0 10px 22px rgba(5, 0, 20, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.22, 0.9, 0.28, 1),
+    box-shadow 140ms ease-out, background 140ms ease-out;
+}
+
+.fullscreen-btn:hover,
+.fullscreen-btn:focus-visible {
+  transform: translateY(-2px);
+  box-shadow:
+    4px 6px 0 rgba(0, 0, 0, 0.45),
+    0 14px 26px rgba(5, 0, 20, 0.55),
+    0 0 16px rgba(255, 217, 77, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.fullscreen-btn:active {
+  transform: translateY(0);
+}
+
+.fullscreen-btn[aria-pressed="true"] {
+  color: var(--os-emerald);
+  border-color: #b8ffe3 #0b6b4f #0b6b4f #b8ffe3;
+  box-shadow:
+    4px 4px 0 rgba(0, 0, 0, 0.45),
+    0 0 16px rgba(46, 230, 168, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fullscreen-btn {
+    transition: none;
+  }
+  .fullscreen-btn:hover,
+  .fullscreen-btn:focus-visible {
+    transform: none;
+  }
+}
+
+/* Start-menu fullscreen item, unavailable state. */
+.start-menu-list button:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 /* ---------- Window stage + frame ---------- */
@@ -509,8 +1081,50 @@
   background: var(--os-panel);
   border: 2px solid;
   border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5), 0 0 34px rgba(123, 47, 247, 0.35);
+  box-shadow:
+    6px 6px 0 rgba(0, 0, 0, 0.5),
+    0 22px 48px rgba(5, 0, 20, 0.55),
+    0 0 34px rgba(123, 47, 247, 0.3);
   padding: 3px;
+  /* Windows ease in when they open/unhide (mount or
+     display toggle restarts the animation). The `scale`
+     property composes with static cards' drag transform
+     instead of fighting it. */
+  animation: window-open 200ms cubic-bezier(0.22, 0.9, 0.28, 1);
+  transform-origin: center;
+  transition: box-shadow 220ms ease;
+}
+
+@keyframes window-open {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Focused window: gold-kissed glow. Unfocused windows dim
+   their titlebar like a classic inactive window. Visual
+   only — stacking/focus behavior is untouched. */
+.window.is-focused {
+  box-shadow:
+    6px 6px 0 rgba(0, 0, 0, 0.5),
+    0 22px 48px rgba(5, 0, 20, 0.55),
+    0 0 26px rgba(255, 217, 77, 0.2),
+    0 0 38px rgba(123, 47, 247, 0.34);
+}
+
+.window:not(.is-focused) {
+  box-shadow:
+    6px 6px 0 rgba(0, 0, 0, 0.45),
+    0 14px 30px rgba(5, 0, 20, 0.45);
+}
+
+.window:not(.is-focused) .window-titlebar {
+  filter: saturate(0.5) brightness(0.8);
 }
 
 .window.is-maximized {
@@ -555,6 +1169,8 @@
   cursor: grab;
   user-select: none;
   touch-action: none;
+  /* Focus dim/brighten eases instead of snapping. */
+  transition: filter 180ms ease;
 }
 
 .window-titlebar:active {
@@ -571,7 +1187,7 @@
 
 .window-title-text {
   font-family: "VT323", monospace;
-  font-size: 1.15rem;
+  font-size: 1.28rem;
   line-height: 1.15;
   letter-spacing: 0.5px;
   color: #fff;
@@ -605,6 +1221,17 @@
   cursor: pointer;
   padding: 0;
   touch-action: manipulation;
+  transition: background 120ms ease-out, box-shadow 120ms ease-out,
+    transform 120ms ease-out;
+}
+
+.window-btn:hover {
+  background: #fff3b0;
+  box-shadow: 0 0 9px rgba(255, 217, 77, 0.55);
+}
+
+.window-btn:active {
+  transform: translateY(1px);
 }
 
 /* Hit slop: a press a few px off the button (or drifting a few
@@ -643,6 +1270,42 @@
   min-height: 0;
   overflow-y: auto;
   padding: 6px 10px 18px;
+  /* Keyed by route in App.jsx — each location eases in.
+     `translate` (not transform) keeps the scroll box's
+     own layout and the game height chain untouched. */
+  animation: page-fade 180ms ease-out;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .window-scroll,
+  .start-menu {
+    animation: none;
+  }
+  .window,
+  .window-titlebar,
+  .window-btn,
+  .retro-btn,
+  .task-btn,
+  .start-btn,
+  .sound-toggle,
+  .glitch-chip,
+  .welcome-btn,
+  .desktop-icon-tile,
+  .desktop-icon-label {
+    transition: none;
+  }
 }
 
 .window.is-small .window-scroll {
@@ -738,6 +1401,8 @@
   cursor: pointer;
   text-decoration: none;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+  transition: background 120ms ease-out, box-shadow 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .retro-btn:hover {
@@ -776,7 +1441,7 @@
 
 .welcome-panel-title {
   font-family: "Press Start 2P", monospace;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   line-height: 1.7;
   color: var(--os-gold);
   margin: 4px 0 14px;
@@ -794,7 +1459,7 @@
   gap: 8px;
   padding: 9px 12px;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.98rem;
   font-weight: bold;
   color: var(--os-ink);
   background: var(--os-panel);
@@ -804,6 +1469,8 @@
   cursor: pointer;
   text-decoration: none;
   text-align: left;
+  transition: background 120ms ease-out, box-shadow 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .welcome-btn:hover {
@@ -822,7 +1489,7 @@
 
 .welcome-panel-note {
   font-family: "VT323", monospace;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   color: #cdbcf0;
   margin: 12px 0 2px;
 }
@@ -851,7 +1518,7 @@
 .welcome-exe small {
   display: block;
   font-family: "VT323", monospace;
-  font-size: 1.05rem;
+  font-size: 1.14rem;
   font-weight: normal;
 }
 
@@ -896,7 +1563,7 @@
 
 .character-aka {
   font-family: "VT323", monospace;
-  font-size: 1.15rem;
+  font-size: 1.24rem;
   color: #cdbcf0;
   margin: 2px 0 10px;
 }
@@ -905,7 +1572,7 @@
   margin: 0 0 12px;
   padding: 10px 14px;
   font-family: "VT323", monospace;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   line-height: 1.25;
   color: #fff7d6;
   background: #12081f;
@@ -913,7 +1580,7 @@
 }
 
 .character-line {
-  font-size: 0.98rem;
+  font-size: 1.06rem;
   line-height: 1.45;
   color: #f3ecff;
   margin: 0 0 8px;
@@ -930,7 +1597,7 @@
 
 .character-familiar {
   margin: 0 0 6px;
-  font-size: 0.95rem;
+  font-size: 1.03rem;
   color: #e8dcff;
 }
 
@@ -980,13 +1647,15 @@
   padding: 7px 16px 7px 10px;
   font: inherit;
   font-family: "Press Start 2P", monospace;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: #fff;
   background: linear-gradient(180deg, #9b4dff, var(--os-purple-deep));
   border: 2px solid;
   border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
   cursor: pointer;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  transition: background 120ms ease-out, box-shadow 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .start-btn.is-open,
@@ -1008,7 +1677,7 @@
   gap: 7px;
   padding: 7px 12px;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.96rem;
   font-weight: bold;
   color: var(--os-ink);
   background: var(--os-panel);
@@ -1017,6 +1686,8 @@
     var(--os-panel-light);
   cursor: pointer;
   max-width: 220px;
+  transition: background 120ms ease-out, box-shadow 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .task-btn.is-active {
@@ -1058,7 +1729,7 @@
   border-color: var(--os-panel-dark) var(--os-panel-light) var(--os-panel-light)
     var(--os-panel-dark);
   font-family: "VT323", monospace;
-  font-size: 1.15rem;
+  font-size: 1.24rem;
   white-space: nowrap;
 }
 
@@ -1080,6 +1751,19 @@
   border-color: var(--os-panel-light) #2a1b4d #2a1b4d var(--os-panel-light);
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
   padding: 3px;
+  /* Eases up from the taskbar on open (mount animation). */
+  animation: start-open 150ms ease-out;
+}
+
+@keyframes start-open {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .start-menu-banner {
@@ -1096,7 +1780,7 @@
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-family: "Press Start 2P", monospace;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: #fff;
   letter-spacing: 2px;
 }
@@ -1116,13 +1800,14 @@
   width: 100%;
   padding: 8px 10px;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1.04rem;
   color: var(--os-ink);
   background: none;
   border: none;
   cursor: pointer;
   text-decoration: none;
   text-align: left;
+  transition: background 100ms ease-out, color 100ms ease-out;
 }
 
 .start-menu-list a:hover,
@@ -1143,7 +1828,7 @@
 .start-menu-heading {
   padding: 7px 10px 2px;
   font-family: "Press Start 2P", monospace;
-  font-size: 0.55rem;
+  font-size: 0.62rem;
   letter-spacing: 2px;
   color: #0b6b4f;
 }
@@ -1273,7 +1958,7 @@
 
 .radio-now {
   font-family: "VT323", monospace;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   color: #e8dcff;
   margin: 0 0 12px;
   min-height: 1.4em;
@@ -1288,7 +1973,7 @@
 }
 
 .radio-note {
-  font-size: 0.85rem;
+  font-size: 0.94rem;
   color: #cdbcf0;
   margin: 0 4px 6px;
 }
@@ -1442,7 +2127,7 @@
   gap: 8px;
   margin: 0 0 4px;
   font-family: "Press Start 2P", monospace;
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   line-height: 1.8;
   color: var(--os-emerald);
 }
@@ -1450,7 +2135,7 @@
 .story-panel-blurb {
   margin: 0;
   font-family: "VT323", monospace;
-  font-size: 1.3rem;
+  font-size: 1.44rem;
   line-height: 1.3;
   color: #f3ecff;
 }
@@ -1459,7 +2144,7 @@
   display: inline-block;
   margin-top: 8px;
   font-family: "VT323", monospace;
-  font-size: 1.15rem;
+  font-size: 1.26rem;
   color: var(--os-gold);
 }
 
@@ -1559,7 +2244,7 @@
   padding: 4px 9px;
   font: inherit;
   font-family: "VT323", monospace;
-  font-size: 1.05rem;
+  font-size: 1.14rem;
   line-height: 1;
   color: var(--os-ink);
   background: var(--os-panel);
@@ -1567,6 +2252,8 @@
   border-color: var(--os-panel-light) var(--os-panel-dark) var(--os-panel-dark)
     var(--os-panel-light);
   cursor: pointer;
+  transition: background 120ms ease-out, box-shadow 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .sound-toggle:active {
@@ -1629,7 +2316,7 @@
   padding: 6px 11px;
   font: inherit;
   font-family: "VT323", monospace;
-  font-size: 1.1rem;
+  font-size: 1.18rem;
   line-height: 1;
   color: var(--os-ink);
   background: #12081f;
@@ -1638,6 +2325,8 @@
   cursor: pointer;
   max-width: 180px;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  transition: background 120ms ease-out, box-shadow 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .glitch-chip:hover,
