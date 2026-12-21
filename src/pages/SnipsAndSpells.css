@@ -908,3 +908,12 @@
     transition: none;
   }
 }
+
+/* Keep the step continue / next-appointment buttons reachable without scrolling */
+[data-testid="sns-step-continue"],
+[data-testid="sns-next"] {
+  position: sticky;
+  bottom: 10px;
+  z-index: 5;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
