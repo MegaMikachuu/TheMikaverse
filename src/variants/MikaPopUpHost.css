@@ -1,0 +1,14 @@
+/* MikaPopUpHost — transparent overlay that lets scene
+   hotspots stay clickable; only the pop-up card itself
+   takes pointer events. */
+
+.mika-popup-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.mika-popup-host .mika-popup {
+  pointer-events: auto;
+}

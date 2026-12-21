@@ -1,0 +1,203 @@
+/* MikaPopUp — variant pop-in card. Anchors bottom-right of
+   its (position:relative) stage; pixel pop-in, speech bubble,
+   reply chips. Never traps the scene: dismissible by ×, Esc,
+   or the "later, Glitch" reply. */
+
+.mika-popup {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 40;
+  width: min(360px, calc(100% - 24px));
+  background: #1d1033;
+  background-image: var(--dither, none);
+  border: 3px solid var(--mika-accent, #9b4dff);
+  box-shadow:
+    0 0 0 2px #12081f,
+    6px 6px 0 rgba(0, 0, 0, 0.45),
+    0 0 22px color-mix(in srgb, var(--mika-accent, #9b4dff) 45%, transparent);
+  clip-path: var(--pixel-corners, none);
+  padding: 12px 12px 10px;
+  animation: mika-pop-in 0.28s steps(4, end) both;
+  outline: none;
+}
+
+.mika-popup:focus-visible {
+  outline: 2px solid #ffd94d;
+  outline-offset: 2px;
+}
+
+@keyframes mika-pop-in {
+  0% {
+    transform: translateY(18px) scale(0.85);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-4px) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.mika-popup-sparkles {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  display: flex;
+  gap: 14px;
+  color: var(--mika-accent, #9b4dff);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.mika-popup-sparkles span {
+  animation: mika-sparkle 0.9s steps(2, end) infinite;
+}
+
+.mika-popup-sparkles span:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.mika-popup-sparkles span:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes mika-sparkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.mika-popup-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #12081f;
+  background: #ff4fd8;
+  color: #12081f;
+  font-family: "Press Start 2P", monospace;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mika-popup-close:hover {
+  background: #ffd94d;
+}
+
+.mika-popup-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.mika-popup-sprite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  width: 84px;
+}
+
+.mika-popup-name {
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  line-height: 1.5;
+  color: #ffd94d;
+  text-align: center;
+}
+
+.mika-popup-met {
+  font-family: "VT323", monospace;
+  font-size: 14px;
+  color: #12081f;
+  background: #2ee6a8;
+  padding: 0 6px;
+  border: 2px solid #12081f;
+}
+
+.mika-popup-met.is-portal {
+  background: #c9a7ff;
+}
+
+.mika-popup-talk {
+  flex: 1;
+  min-width: 0;
+}
+
+.mika-popup-line {
+  margin: 2px 0 10px;
+  font-family: "VT323", monospace;
+  font-size: 21px;
+  line-height: 1.35;
+  color: #f3e9ff;
+  background: #12081f;
+  border: 2px solid var(--mika-accent, #9b4dff);
+  padding: 8px 10px;
+}
+
+.mika-popup-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mika-popup-reply {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  line-height: 1.2;
+  color: #f3e9ff;
+  background: #2b1b4d;
+  border: 2px solid var(--mika-accent, #9b4dff);
+  padding: 5px 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.mika-popup-reply:hover {
+  background: var(--mika-accent, #9b4dff);
+  color: #12081f;
+}
+
+.mika-popup-reply:focus-visible {
+  outline: 2px solid #ffd94d;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .mika-popup {
+    right: 8px;
+    bottom: 8px;
+    width: calc(100% - 16px);
+  }
+
+  .mika-popup-sprite {
+    width: 64px;
+  }
+
+  .mika-popup-line {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mika-popup {
+    animation: none;
+  }
+
+  .mika-popup-sparkles span {
+    animation: none;
+  }
+}

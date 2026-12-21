@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
 import Footer from "./components/Footer.jsx";
@@ -18,6 +18,7 @@ import CheckOut from "./pages/CheckOut.jsx";
 import CheckOutGame from "./pages/CheckOutGame.jsx";
 import BookVibeCheck from "./pages/BookVibeCheck.jsx";
 import GlitchSerpent from "./pages/GlitchSerpent.jsx";
+import SnipsAndSpells from "./pages/SnipsAndSpells.jsx";
 import World from "./pages/World.jsx";
 import WitchHex from "./pages/scenes/WitchHex.jsx";
 import RiftCafe from "./pages/scenes/RiftCafe.jsx";
@@ -108,6 +109,25 @@ function WelcomePanel({ onOpenRadio, onOpenProfile }) {
   );
 }
 
+// The fullscreen corner button: one tap and the whole OS
+// shell fills the screen. Esc (browser-native) or another
+// tap brings it back; the glyph + pressed state mirror
+// the browser's own fullscreen state.
+function FullscreenButton({ isFullscreen, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="fullscreen-btn"
+      onClick={onToggle}
+      aria-pressed={isFullscreen}
+      aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+      title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen (F)"}
+    >
+      <PixelIcon glyph={isFullscreen ? "fullscreenExit" : "fullscreen"} size={20} />
+    </button>
+  );
+}
+
 function DesktopShell({ onOpenProfile, onJackOut }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -134,6 +154,40 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
     setMinimized(false);
   }, []);
   const closeWindow = useCallback(() => setClosed(true), []);
+
+  // Fullscreen mode: the browser owns the truth (Esc exits
+  // natively); we mirror it for the button + Start item.
+  // Where element fullscreen doesn't exist (iPhone Safari),
+  // the corner button hides and the Start item says so.
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreenSupported =
+    typeof document !== "undefined" &&
+    Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  const toggleFullscreen = useCallback(() => {
+    if (!fullscreenSupported) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  }, [fullscreenSupported]);
+
+  // F toggles fullscreen — never while typing.
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== "f" && e.key !== "F") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      toggleFullscreen();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleFullscreen]);
 
   // Fresh window state on every location change; scroll content back to top.
   // A window-open blip marks the new window (skipped on first paint,
@@ -190,8 +244,9 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
           hidden={minimized || closed}
           zIndex={zOrder.main}
           onFocus={() => bringToFront("main")}
+          focused={zOrder.main >= zOrder.radio}
         >
-            <div className="window-scroll" ref={bodyRef}>
+            <div className="window-scroll" key={pathname} ref={bodyRef}>
               <StoryPanel current={current} />
               <Routes>
                 <Route
@@ -226,6 +281,7 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
                 <Route path="/apps/the-check-out" element={<CheckOutGame />} />
                 <Route path="/apps/book-vibe-check" element={<BookVibeCheck />} />
                 <Route path="/apps/glitch-serpent" element={<GlitchSerpent />} />
+                <Route path="/apps/snips-and-spells" element={<SnipsAndSpells />} />
                 <Route
                   path="*"
                   element={
@@ -251,9 +307,14 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
             onClose={() => setRadioOpen(false)}
             zIndex={zOrder.radio}
             onFocus={() => bringToFront("radio")}
+            focused={zOrder.radio > zOrder.main}
           />
         )}
       </div>
+
+      {fullscreenSupported && (
+        <FullscreenButton isFullscreen={isFullscreen} onToggle={toggleFullscreen} />
+      )}
 
       <Taskbar
         current={current}
@@ -270,6 +331,9 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
         onCloseRadio={() => setRadioOpen(false)}
         onOpenProfile={onOpenProfile}
         onJackOut={onJackOut}
+        isFullscreen={isFullscreen}
+        fullscreenSupported={fullscreenSupported}
+        onToggleFullscreen={toggleFullscreen}
       />
     </div>
   );
@@ -352,6 +416,9 @@ function AppInner() {
     <>
       <Routes>
         <Route path="/world" element={<World onOpenProfile={openProfile} />} />
+        {/* The Codex holds the citizen census at /codex
+            (Dec 21, 2026); /citadel redirects there. */}
+        <Route path="/citadel" element={<Navigate to="/codex" replace />} />
         <Route
           path="*"
           element={<DesktopShell onOpenProfile={openProfile} onJackOut={jackOut} />}

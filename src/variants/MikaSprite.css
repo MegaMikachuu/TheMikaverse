@@ -1,0 +1,31 @@
+/* Mika variant sprite — idle bob + silhouette mystery mode. */
+
+.mika-sprite {
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.mika-sprite.is-bobbing {
+  animation: mika-bob 1.6s steps(2, end) infinite;
+}
+
+@keyframes mika-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.mika-sprite.is-silhouette {
+  filter: brightness(0) saturate(0);
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mika-sprite.is-bobbing {
+    animation: none;
+  }
+}

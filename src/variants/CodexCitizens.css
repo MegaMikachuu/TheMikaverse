@@ -1,0 +1,472 @@
+/* The Codex — citizen census. Big readable type throughout
+   (Mikachu asked for bigger fonts). Palette: deep purple /
+   black / antique gold / emerald, pixel OS style. */
+
+.codex-citizens {
+  padding: 10px 4px 24px;
+}
+
+.codex-heading {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(18px, 3.6vw, 28px);
+  color: #ffd94d;
+  text-align: center;
+  text-shadow: 3px 3px 0 #4b2a6b;
+  margin: 6px 0 10px;
+}
+
+.codex-sub {
+  text-align: center;
+  font-family: "VT323", monospace;
+  font-size: 22px;
+  color: #c9a7ff;
+  margin: 0 0 14px;
+}
+
+.codex-intro {
+  max-width: 780px;
+  margin: 0 auto 16px;
+  font-family: "VT323", monospace;
+  font-size: 21px;
+  line-height: 1.5;
+  color: #f3e9ff;
+  text-align: center;
+}
+
+.codex-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  justify-content: center;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  color: #c9a7ff;
+  margin-bottom: 16px;
+}
+
+.codex-counts strong {
+  color: #2ee6a8;
+}
+
+.codex-count-main {
+  font-size: 24px;
+  color: #ffd94d;
+}
+
+.codex-citizen-no {
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  color: #9b8fc9;
+  letter-spacing: 1px;
+}
+
+.codex-hint {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  font-style: italic;
+  color: #c9a7ff;
+  margin: 0;
+}
+
+.codex-draft {
+  font-family: "VT323", monospace;
+  font-size: 15px;
+  color: #12081f;
+  background: #c9a7ff;
+  border: 2px solid #12081f;
+  padding: 0 6px;
+  width: fit-content;
+}
+
+.codex-summon:disabled {
+  background: #2b1b4d;
+  color: #9b8fc9;
+  cursor: not-allowed;
+}
+
+/* Reveal: a freshly met citizen's card unseals with a glow. */
+.codex-card.is-revealed {
+  animation: codex-reveal 0.9s steps(6, end) both;
+}
+
+@keyframes codex-reveal {
+  0% {
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 0 rgba(255, 217, 77, 0);
+    transform: scale(0.985);
+  }
+  40% {
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 34px rgba(255, 217, 77, 0.85);
+    transform: scale(1.015);
+  }
+  100% {
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45), 0 0 16px color-mix(in srgb, var(--mika-accent, #9b4dff) 40%, transparent);
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-card.is-revealed {
+    animation: none;
+  }
+}
+
+.codex-stage {
+  position: relative;
+  min-height: 350px;
+  max-width: 780px;
+  margin: 0 auto 22px;
+  border: 3px dashed #9b4dff;
+  background:
+    radial-gradient(ellipse 46% 62% at 50% 55%, rgba(155, 77, 255, 0.35), transparent 70%),
+    #12081f;
+  overflow: hidden;
+}
+
+.codex-stage-label {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  color: #9b4dff;
+  letter-spacing: 1px;
+}
+
+.codex-stage-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "VT323", monospace;
+  font-size: 21px;
+  color: #c9a7ff;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+}
+
+.codex-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.codex-filter {
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  color: #f3e9ff;
+  background: #2b1b4d;
+  border: 2px solid #9b4dff;
+  padding: 5px 16px;
+  cursor: pointer;
+}
+
+.codex-filter:hover {
+  background: #4b2a6b;
+}
+
+.codex-filter.is-active {
+  background: #ffd94d;
+  color: #12081f;
+  border-color: #12081f;
+}
+
+.codex-section {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(12px, 2.2vw, 16px);
+  color: #ffd94d;
+  text-shadow: 2px 2px 0 #4b2a6b;
+  margin: 28px 0 14px;
+}
+
+.codex-subsection {
+  font-family: "VT323", monospace;
+  font-size: 21px;
+  color: #c9a7ff;
+  margin: 20px 0 10px;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.codex-card {
+  background: #241344;
+  border: 3px solid var(--mika-accent, #9b4dff);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.codex-card.is-met {
+  box-shadow:
+    5px 5px 0 rgba(0, 0, 0, 0.45),
+    0 0 16px color-mix(in srgb, var(--mika-accent, #9b4dff) 40%, transparent);
+}
+
+.codex-card-top {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.codex-card-id {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.codex-card-id h3 {
+  font-family: "Press Start 2P", monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #ffd94d;
+  margin: 2px 0 0;
+}
+
+.codex-status {
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  padding: 5px 7px;
+  width: fit-content;
+  border: 2px solid #12081f;
+}
+
+.codex-status.is-met {
+  background: #2ee6a8;
+  color: #12081f;
+}
+
+.codex-status.is-unmet {
+  background: #2b1b4d;
+  color: #c9a7ff;
+}
+
+.codex-status.is-registry {
+  background: #ffd94d;
+  color: #12081f;
+}
+
+.codex-status.is-rename {
+  background: #ff4fd8;
+  color: #12081f;
+}
+
+.codex-rename-note {
+  font-family: "VT323", monospace;
+  font-size: 16px;
+  color: #ff8fd8;
+}
+
+.codex-home {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  color: #c9a7ff;
+  margin: 0;
+}
+
+.codex-home a {
+  color: #2ee6a8;
+}
+
+.codex-dimension {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  font-style: italic;
+  color: #f3e9ff;
+  margin: 0;
+}
+
+.codex-sealed {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  color: #c9a7ff;
+  background: #12081f;
+  border: 2px dashed #9b4dff;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.codex-personality,
+.codex-file,
+.codex-look {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  line-height: 1.45;
+  color: #f3e9ff;
+  margin: 0;
+}
+
+.codex-file {
+  background: #12081f;
+  border-left: 4px solid var(--mika-accent, #9b4dff);
+  padding: 10px 12px;
+}
+
+.codex-look {
+  color: #c9a7ff;
+  font-size: 17px;
+}
+
+.codex-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.codex-summon {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  color: #12081f;
+  background: var(--mika-accent, #9b4dff);
+  border: 2px solid #12081f;
+  padding: 5px 14px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.codex-summon:hover {
+  background: #ffd94d;
+}
+
+.codex-note {
+  font-family: "VT323", monospace;
+  font-size: 16px;
+  color: #c9a7ff;
+  margin: 0;
+}
+
+.codex-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.codex-slot {
+  background: #1a0e30;
+  border: 2px dashed #6b4a9e;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.codex-slot.is-filled {
+  border-style: solid;
+  border-color: #2ee6a8;
+}
+
+.codex-slot h4 {
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #c9a7ff;
+  margin: 0;
+}
+
+.codex-slot-who {
+  font-family: "VT323", monospace;
+  font-size: 19px;
+  color: #f3e9ff;
+  margin: 0;
+}
+
+.codex-slot-who.is-tbd {
+  color: #9b8fc9;
+  font-style: italic;
+}
+
+.codex-slot-note {
+  font-family: "VT323", monospace;
+  font-size: 16px;
+  color: #c9a7ff;
+  margin: 0;
+}
+
+.codex-slot-link {
+  font-family: "VT323", monospace;
+  font-size: 17px;
+  color: #2ee6a8;
+  margin-top: auto;
+}
+
+.codex-places {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.codex-place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  background: #1a0e30;
+  border: 2px solid #4b2a6b;
+  padding: 10px 14px;
+}
+
+.codex-place-name {
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  color: #ffd94d;
+  min-width: 200px;
+}
+
+.codex-place-name a {
+  color: #ffd94d;
+}
+
+.codex-place-citizens {
+  font-family: "VT323", monospace;
+  font-size: 18px;
+  color: #f3e9ff;
+}
+
+.codex-none {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  color: #c9a7ff;
+}
+
+.codex-footer {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.codex-footer p {
+  max-width: 720px;
+  margin: 0 auto;
+  font-family: "VT323", monospace;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #c9a7ff;
+}
+
+@media (max-width: 560px) {
+  .codex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .codex-stage {
+    min-height: 400px;
+  }
+
+  .codex-place-name {
+    min-width: 0;
+  }
+}
