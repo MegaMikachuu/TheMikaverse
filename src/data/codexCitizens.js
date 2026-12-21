@@ -68,7 +68,7 @@ export const CODEX_VARIANTS = [
   },
   {
     id: "mikachu-the-fifth",
-    citizenNo: 2,
+    citizenNo: 5,
     name: "Mikachu the Fifth",
     section: "variant",
     kind: "canon",
@@ -142,7 +142,7 @@ export const CODEX_VARIANTS = [
   }),
   V({
     id: "barista-mika",
-    citizenNo: 5,
+    citizenNo: 2,
     name: "Barista Mika",
     home: { placeId: "riftCafe", label: "Rift Café", path: "/hexchange/rift-cafe", sceneId: "riftCafe" },
     dimension: "a cozy dimension where it's always almost-closing-time and nobody minds.",
