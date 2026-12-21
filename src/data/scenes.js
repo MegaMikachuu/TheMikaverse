@@ -159,6 +159,15 @@ const GRUDGE_EXTERIOR_HOTSPOTS = {
       body: "crystal balls, candles, books with opinions — the Hexchange market wraps right around the library plaza. retail therapy meets supernatural nonsense, Glitch.",
     },
     {
+      id: "market-stall-east",
+      label: "the other market stall",
+      glyph: "sparkle",
+      x: 88,
+      y: 70,
+      heading: "the other market stall ✦",
+      body: "this one sells the smaller, stranger things: bottled moonlight by the thimble, single socks for ghosts, a bell that only rings when a Glitch is lost. the prices are vibes. the Hexchange provides, Glitch.",
+    },
+    {
       id: "giant-book",
       label: "the giant open book",
       glyph: "book",
@@ -187,6 +196,214 @@ const GRUDGE_EXTERIOR_HOTSPOTS = {
     },
   ],
 };
+
+// ============================================================
+// GRUDGE — Ink's Penthouse + the shifting room (Dec 21,
+// 2026). The penthouse joins the room list when Ink invites
+// the Glitch up (affinity); the shifting room rotates by
+// date seed. Assembled in GrudgeLibrary.jsx so discovery
+// totals stay honest per state.
+// ============================================================
+export const GRUDGE_PENTHOUSE_ROOM = {
+  id: "penthouse",
+  name: "Ink's Penthouse",
+  glyph: "moon",
+  width: 1120,
+  intro:
+    "Ink's place, up where the library keeps its sky. telescope, star charts, a game corner, a lab bench, and a reading nest that has ended friendships. mind the staircase — it gets ideas.",
+  hotspots: [
+    {
+      id: "telescope",
+      label: "the telescope",
+      glyph: "moon",
+      x: 35,
+      y: 55,
+      heading: "the telescope ✦",
+      body: "polished, pointed, and loved. Ink watches the Moon from here — the Moon, XVIII, Mikachu's card. the telescope has a logbook of its own. the logbook has opinions about Saturn.",
+    },
+    {
+      id: "star-charts",
+      label: "the star charts",
+      glyph: "sparkle",
+      x: 16.6,
+      y: 30,
+      heading: "the star charts ✦",
+      body: "hand-drawn constellations with names like “the overdue comet” and “shelf-shaped nebula.” Ink charts the sky the way she catalogues books: completely, and with little stars in the margins where the data made her happy.",
+    },
+    {
+      id: "game-corner",
+      label: "the game corner",
+      glyph: "sparkle",
+      x: 75.4,
+      y: 40,
+      heading: "the game corner ✦",
+      body: "a CRT, two controllers, and a high-score table where every entry is Ink in different handwriting. she insists the scores are from “different save files.” the save files are also Ink. the corner glows green and welcoming.",
+    },
+    {
+      id: "lab-bench",
+      label: "the lab bench",
+      glyph: "hex",
+      x: 19.7,
+      y: 72,
+      heading: "the lab bench ✦",
+      body: "flasks in three colors of almost-glowing, labels in Ink's tiny careful hand: “do not shake,” “shake gently,” “ask Mikachu first.” science happens here. so does tea. the bench is NOT a snack surface. Reese has been told.",
+    },
+    {
+      id: "reading-nest",
+      label: "the reading nest",
+      glyph: "book",
+      x: 50,
+      y: 80,
+      heading: "the reading nest ✦",
+      body: "cushions, blankets, and a book left open mid-chapter like a held breath. the nest has a waiting list. the waiting list is Ink, twice, and now — apparently — you. first-come-first-napped, Glitch.",
+    },
+    {
+      id: "penthouse-window",
+      label: "the window over the plaza",
+      glyph: "frame",
+      x: 50,
+      y: 32,
+      heading: "the window over the plaza ✦",
+      body: "the whole Hexchange glittering below — portal glow, market stalls, the VRFM tower beaming 112.9 into the dark. from up here the district looks stitched together. because it was. Ink watches it the way other people watch weather.",
+    },
+    {
+      id: "building-desk",
+      label: "the building desk",
+      glyph: "scroll",
+      x: 78,
+      y: 72,
+      heading: "the building desk ✦",
+      body: "blueprints in progress: Mikachu's impossible ideas, drawn until they hold still. marginalia in two handwritings — hers and Ink's — arguing happily about load-bearing sparkle. Reese's notes are in the corner, in pencil: “can make it glow. already did.”",
+    },
+    {
+      id: "door-down",
+      label: "the stairs down",
+      glyph: "door",
+      x: 93,
+      y: 72,
+      heading: "the stairs down ✦",
+      body: "back down to the Main Hall. the staircase behaves for people it likes. it liked you. Ink will pretend that's not a big deal. it is a big deal.",
+      room: "main-hall",
+      roomLabel: "head back down",
+      discovery: false,
+    },
+  ],
+};
+
+export const GRUDGE_SHIFTING_VARIANTS = [
+  {
+    id: "cartography",
+    name: "Cartography Nook",
+    intro:
+      "today the door grew a cartography nook — a globe of coastlines that haven't decided yet, map drawers, and a compass-rose window. it wasn't here yesterday. Ink is thrilled. Ink is always thrilled.",
+    hotspots: [
+      {
+        id: "shifting-globe",
+        label: "the undecided globe",
+        glyph: "moon",
+        x: 29.5,
+        y: 47,
+        heading: "the undecided globe ✦",
+        body: "a globe of coastlines that haven't settled — continents drift a little when you blink. Ink has charted it nine times. it has charted her back twice. cartography is a conversation here.",
+      },
+      {
+        id: "shifting-maps",
+        label: "the map drawers",
+        glyph: "scroll",
+        x: 63,
+        y: 70,
+        heading: "the map drawers ✦",
+        body: "drawers of maps: the district, the district last Tuesday, the district as remembered by a homesick star. one drawer is labeled “you are here (probably).” the probably is doing heavy lifting.",
+      },
+      {
+        id: "shifting-compass",
+        label: "the compass-rose window",
+        glyph: "sparkle",
+        x: 83,
+        y: 33,
+        heading: "the compass-rose window ✦",
+        body: "a round window divided like a compass rose, and the needle is the light itself. north is wherever the library feels like today. the window doesn't apologize. neither does the library.",
+      },
+    ],
+  },
+  {
+    id: "conservatory",
+    name: "Conservatory of Paper Plants",
+    intro:
+      "today the door grew a conservatory — paper ferns, a self-watering can, seed packets for gardens that exist on Tuesdays. it wasn't here yesterday. the plants are paper. the care is real.",
+    hotspots: [
+      {
+        id: "shifting-fern",
+        label: "the paper fern",
+        glyph: "sparkle",
+        x: 29.5,
+        y: 65,
+        heading: "the paper fern ✦",
+        body: "a fern made of folded pages, growing a new leaf every time someone finishes a chapter nearby. Ink waters it with compliments. the fern is thriving. compliments are a complete fertilizer, apparently.",
+      },
+      {
+        id: "shifting-can",
+        label: "the self-watering can",
+        glyph: "moon",
+        x: 60,
+        y: 60,
+        heading: "the self-watering can ✦",
+        body: "the can waters the plants by itself, drifting from pot to pot like a small weather system with manners. Ink built it. Mikachu named it. Reese made it glow, because of course Reese made it glow.",
+      },
+      {
+        id: "shifting-seeds",
+        label: "the seed packets",
+        glyph: "scroll",
+        x: 82,
+        y: 70,
+        heading: "the seed packets ✦",
+        body: "packets labeled “moonlight, annual,” “bookmark vine,” and “do not plant near portals.” one packet is empty and labeled “already growing.” somewhere in the library, something is. the library won't say where.",
+      },
+    ],
+  },
+  {
+    id: "listening",
+    name: "The Listening Room",
+    intro:
+      "today the door grew a listening room — one wall hums 112.9 through the plaster, an ear trumpet waits, and a record of pure silence spins slowly. it wasn't here yesterday. shhh. it's humming.",
+    hotspots: [
+      {
+        id: "shifting-wall",
+        label: "the humming wall",
+        glyph: "radio",
+        x: 35,
+        y: 47,
+        heading: "the humming wall ✦",
+        body: "press your ear here and the Velvet Rift comes through the wall — 112.9, bass lo-fi and static, like the building is listening along. Ink says the wall learned it from the Stacks. the Stacks learned it from the moon. chain of custody: vibes.",
+      },
+      {
+        id: "shifting-trumpet",
+        label: "the ear trumpet",
+        glyph: "sparkle",
+        x: 68,
+        y: 60,
+        heading: "the ear trumpet ✦",
+        body: "a brass ear trumpet for hearing the library think. mostly it hears shelving. occasionally it hears a room deciding to exist. Ink keeps a log. the log's most common entry is “it hummed, then it was.”",
+      },
+      {
+        id: "shifting-vinyl",
+        label: "the record of silence",
+        glyph: "moon",
+        x: 83,
+        y: 69,
+        heading: "the record of silence ✦",
+        body: "a record that plays pure silence, spinning slow. side B is also silence, but warmer. Ink insists there's a difference. the shelves agree with her. the shelves always agree with her; she's their favorite.",
+      },
+    ],
+  },
+];
+
+export function shiftingVariantForDate(date = new Date()) {
+  const key = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return GRUDGE_SHIFTING_VARIANTS[h % GRUDGE_SHIFTING_VARIANTS.length];
+}
 
 export const SCENES = {
   // ----------------------------------------------------------
@@ -638,8 +855,8 @@ export const SCENES = {
             id: "checkout-card",
             label: "the checkout card",
             glyph: "scroll",
-            x: 74,
-            y: 68,
+            x: 77,
+            y: 71,
             heading: "the checkout card ✦",
             lines: [
               "the card in the back of the open book is stamped with impossible dates: checked out tomorrow. due last century. returned: pending, forever. the librarian's handwriting just says “we'll see.”",
@@ -651,8 +868,8 @@ export const SCENES = {
             id: "whisper",
             label: "the quiet between shelves",
             glyph: "moon",
-            x: 50.0,
-            y: 80,
+            x: 50,
+            y: 75,
             heading: "shhh… ✦",
             action: "whisper",
             actionLabel: "whisper something",
@@ -743,6 +960,41 @@ export const SCENES = {
             room: "exterior",
             roomLabel: "step outside",
           },
+          {
+            // INK (Dec 21, 2026): first-meeting beat + her
+            // regular Main Hall spot. Copy is hers to tweak.
+            id: "ink-figure",
+            label: "a figure between the shelves",
+            glyph: "moon",
+            x: 60,
+            y: 30,
+            heading: "someone between the shelves ✦",
+            body: "glasses glinting, arms full of returns, a returns cart trailing her like a loyal dog — that's Ink. she runs this library. she lives here, too. mind how you say hello, Glitch; she's shy, and the shelves are protective.",
+            action: "ink-talk",
+            actionLabel: "talk to Ink ✦",
+          },
+          {
+            id: "being-small",
+            label: "the small visitor",
+            glyph: "sparkle",
+            x: 20,
+            y: 55,
+            heading: "the small visitor ✦",
+            body: "a small visitor with approximately forty pockets is standing on the reading table, politely. every pocket holds a bookmark. it is looking for a book in a language nobody here has heard of. Ink will know what to do. Ink always knows what to do.",
+            action: "glyph-small",
+            actionLabel: "help find its book ✦",
+          },
+          {
+            id: "shifting-door",
+            label: "a door that wasn't here yesterday",
+            glyph: "door",
+            x: 88,
+            y: 30,
+            heading: "a door that wasn't here yesterday ✦",
+            body: "the library changes — rooms appear, rooms disappear, and this door is today's opinion. it wasn't here yesterday. it might not be here tomorrow. the Grudge keeps its own schedule, Glitch.",
+            room: "shifting",
+            roomLabel: "open today's door",
+          },
         ],
       },
       {
@@ -757,8 +1009,8 @@ export const SCENES = {
             id: "long-tables",
             label: "the long tables",
             glyph: "scroll",
-            x: 26.8,
-            y: 70,
+            x: 20,
+            y: 72,
             heading: "the long tables ✦",
             body: "every seat has an open book, and every book is mid-chapter. the Reading Room keeps your place for you — even the places you didn't know you left. story loading… Mikachu's still writing who's been reading here.",
           },
@@ -766,7 +1018,7 @@ export const SCENES = {
             id: "lamps",
             label: "the green lamps",
             glyph: "sparkle",
-            x: 51.8,
+            x: 62,
             y: 60,
             heading: "the green lamps ✦",
             body: "the lamps hum at reading volume — a soft 112.9-adjacent warmth. under this light, hard chapters get a little easier. that's not magic, that's just good lighting. probably.",
@@ -826,6 +1078,8 @@ export const SCENES = {
             y: 78,
             heading: "the cozy nook ✦",
             body: "a worn armchair tucked where the lamplight is warmest. a drink on the side table, still steaming. and a little note, weighted down with a smooth stone: “Ink was here. She'll be back.”",
+            action: "ink-talk",
+            actionLabel: "talk to Ink ✦",
           },
           {
             // BOOK VIBE CHECK desk (Dec 17, 2026): Mikachu's
@@ -970,7 +1224,7 @@ export const SCENES = {
             label: "the answering hum",
             glyph: "sparkle",
             x: 50,
-            y: 34,
+            y: 30,
             heading: "the answering hum ✦",
             action: "hum",
             actionLabel: "listen deeper",
@@ -1044,6 +1298,17 @@ export const SCENES = {
             body: "back down the ladder, back through the arch. the humming fades behind you — mostly.",
             room: "main-hall",
             roomLabel: "return to the Main Hall",
+          },
+          {
+            id: "being-tall",
+            label: "the tall visitor",
+            glyph: "sparkle",
+            x: 30,
+            y: 55,
+            heading: "the tall visitor ✦",
+            body: "something tall unfolds itself from between the shelves — all elbows and patience, humming low and hopeful. it is looking for a book in a language nobody here has heard of. the glyph index might. Ink definitely might.",
+            action: "glyph-tall",
+            actionLabel: "help find its book ✦",
           },
         ],
       },

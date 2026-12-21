@@ -86,6 +86,10 @@
   aspect-ratio: 16 / 11;
   background: #0a0518;
   overflow: hidden;
+  /* clip (not hidden): a hidden box is still focus-scrollable,
+     and focusing an off-canvas hotspot would scroll the stage
+     itself, shifting the canvas outside the pan transform. */
+  overflow: clip;
 }
 
 /* Phase 8: wider-than-the-window scenes pan. The canvas is
@@ -111,6 +115,10 @@
   top: 0;
   left: 0;
   height: 100%;
+  /* Above the pan arrows (z5): hotspot chips must never be
+     covered by an arrow. The solver keeps chips clear of
+     the arrow rects so the arrows stay clickable. */
+  z-index: 6;
   transition: transform 0.35s ease;
   will-change: transform;
 }
@@ -136,7 +144,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
+  z-index: 7; /* above canvas art, below nothing interactive */
   background-image:
     radial-gradient(circle, rgba(255, 233, 168, 0.5) 1.6px, transparent 2.2px),
     radial-gradient(circle, rgba(185, 140, 255, 0.45) 1.2px, transparent 1.8px),
@@ -194,6 +202,7 @@
   width: min(220px, 46%);
   height: 8px;
   z-index: 5;
+  pointer-events: none; /* decorative — never eat a chip click */
   background: rgba(10, 5, 24, 0.75);
   border: 1px solid rgba(255, 217, 77, 0.55);
 }
@@ -254,16 +263,21 @@
 
 /* ---------- Hotspots ---------- */
 
+/* The button box is just the dot (44px desktop / 56px
+   mobile tap target); the label chip is absolutely placed
+   by the layout solver in LocationScene.jsx so it can wrap
+   in full and dodge neighbours, stage edges, and the pan
+   arrows. translateY(-12px) preserves the legacy dot
+   position (the old in-flow chip pushed the dot ~12px
+   above the hotspot point). */
 .scene-hotspot {
   position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  transform: translate(-50%, -50%) translateY(-12px);
+  display: grid;
+  place-items: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 4px 2px;
+  padding: 3px;
   background: none;
   border: none;
   color: #fff;
@@ -304,19 +318,36 @@
   box-shadow: 0 0 0 3px rgba(46, 230, 168, 0.14), 0 0 12px rgba(46, 230, 168, 0.35);
 }
 
-.scene-hotspot-label {
+/* Full label, always: wraps to two lines instead of
+   ellipsizing. Position/width come from the solver's
+   inline styles; the fallback below (pre-measure) centers
+   the chip under the dot. Higher specificity so mobile.css
+   max-widths can't re-cap it. */
+.scene .scene-hotspot-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: translateX(-50%);
   font-family: "VT323", monospace;
-  font-size: 1rem;
-  line-height: 1.1;
-  padding: 1px 6px;
+  font-size: 0.95rem;
+  line-height: 1.15;
+  padding: 2px 6px;
   background: rgba(10, 5, 24, 0.85);
   border: 1px solid rgba(255, 217, 77, 0.55);
   color: #fff3d6;
   text-shadow: 1px 1px 0 #000;
-  white-space: nowrap;
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  box-sizing: border-box;
+}
+
+/* Solver-placed chips use explicit left/top/width. */
+.scene .scene-hotspot-label[style] {
+  transform: none;
 }
 
 .scene-hotspot-new {
@@ -514,14 +545,16 @@
 /* ---------- Mobile ---------- */
 
 @media (max-width: 640px) {
-  .scene-hotspot-label {
-    font-size: 0.85rem;
-    max-width: 96px;
+  .scene .scene-hotspot-label {
+    font-size: 0.74rem;
+    line-height: 1.08;
+    padding: 1px 4px;
+    max-width: none;
   }
 
   .scene-hotspot-dot {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
   }
 
   .scene-head-side {

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PixelIcon from "./PixelIcon.jsx";
 import { discoveryChime, hoverTick, uiClick } from "../audio/sound.js";
 import { useSave } from "../save/SaveContext.jsx";
+import MikaPopUpHost from "../variants/MikaPopUpHost.jsx";
 import "./LocationScene.css";
 
 // ============================================================
@@ -33,6 +34,761 @@ import "./LocationScene.css";
 const STAGE_ASPECT = 16 / 11;
 const ART_H = 550;
 
+// ---------- hotspot chip layout ----------
+// Chips used to be fixed-width, single-line, ellipsized, and
+// stacked in DOM order — long labels made wide buttons that
+// swallowed their neighbours' clicks (live Grudge defects,
+// Dec 21, 2026). Now each chip wraps to full text and a
+// small solver places it: never over another hotspot's
+// center, never over the pan arrows, inside the stage when
+// its dot is in view, and smaller chips stack above larger.
+const CHIP_FONT_PX = 15.2; // 0.95rem VT323 (desktop)
+const CHIP_FONT_PX_MOBILE = 11.84; // 0.74rem VT323 (phone)
+const CHIP_PAD_X = 14; // padding + border, horizontal total
+const CHIP_PAD_Y = 6; // padding + border, vertical total
+const DOT_LIFT = 12; // legacy dot sat ~12px above the (x,y) point
+
+let measureCtx = null;
+function measureTextWidth(text, fontPx) {
+  if (typeof document === "undefined") return text.length * fontPx * 0.5;
+  if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+  measureCtx.font = `${fontPx}px VT323, monospace`;
+  // 6% safety so a late-loading webfont can't clip the chip.
+  return measureCtx.measureText(text).width * 1.06;
+}
+
+function lineHFor(fontPx) {
+  return fontPx <= CHIP_FONT_PX_MOBILE + 0.01 ? 1.08 : 1.15;
+}
+
+function chipMetrics(label, maxChipW, fontPx) {
+  const maxTextW = Math.max(40, maxChipW - CHIP_PAD_X);
+  const words = label.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && measureTextWidth(next, fontPx) > maxTextW) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  const widest = Math.max(...lines.map((l) => measureTextWidth(l, fontPx)), 10);
+  return {
+    w: Math.ceil(widest) + CHIP_PAD_X,
+    h: Math.ceil(lines.length * fontPx * lineHFor(fontPx)) + 5, // padding+border+buffer
+    lines: lines.length,
+  };
+}
+
+function rectsOverlap(a, b) {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+function layoutChips(hotspots, geom) {
+  const { stageW, stageH, canvasW, canvasOffX, pannable } = geom;
+  // Match the CSS media queries (viewport-based), not stage width.
+  const mobile = typeof window !== "undefined" && window.innerWidth <= 640;
+  const btnHalf = mobile ? 28 : 22; // dot box half-size (44/56px)
+  const fontPx = mobile ? CHIP_FONT_PX_MOBILE : CHIP_FONT_PX;
+  const maxChipW = stageW < 480 ? 118 : 176;
+  const arrows = pannable
+    ? [
+        { x: 2, y: stageH / 2 - (mobile ? 42 : 31), w: mobile ? 60 : 46, h: mobile ? 84 : 62 },
+        { x: stageW - (mobile ? 62 : 48), y: stageH / 2 - (mobile ? 42 : 31), w: mobile ? 60 : 46, h: mobile ? 84 : 62 },
+      ]
+    : [];
+
+  const items = hotspots.map((hotspot) => {
+    const dotCX = canvasOffX + (hotspot.x / 100) * canvasW;
+    const dotCY = (hotspot.y / 100) * stageH - DOT_LIFT;
+    // Two wraps: normal, and a narrower/taller fallback for
+    // dense clusters where the wide chip cannot fit cleanly.
+    const variants = [
+      chipMetrics(hotspot.label, maxChipW, fontPx),
+      chipMetrics(hotspot.label, Math.max(84, Math.round(maxChipW * 0.68)), fontPx),
+      chipMetrics(hotspot.label, Math.max(72, Math.round(maxChipW * 0.5)), fontPx),
+    ];
+    return { hotspot, dotCX, dotCY, variants, area: variants[0].w * variants[0].h, rect: null };
+  });
+
+  const inView = (it) =>
+    it.dotCX > -btnHalf && it.dotCX < stageW + btnHalf && it.dotCY > -btnHalf && it.dotCY < stageH + btnHalf;
+  // Packing effort focuses on dots in (or near) the stage;
+  // far-off chips ride with their dots at default placement.
+  const nearView = (it) =>
+    it.dotCX > -90 && it.dotCX < stageW + 90 && it.dotCY > -90 && it.dotCY < stageH + 90;
+
+  function candidates(it) {
+    const { dotCX, dotCY } = it;
+    const out = [];
+    const seen = new Set();
+    const arrowClear = mobile ? 64 : 50;
+    for (const [vi, chip] of it.variants.entries()) {
+      const spots = [];
+      const ys = [
+        { y: dotCY + btnHalf + 3, flip: false },
+        { y: dotCY - btnHalf - 3 - chip.h, flip: true },
+        { y: dotCY + btnHalf + 3 + chip.h * 0.55, flip: false },
+        { y: dotCY - btnHalf - 3 - chip.h * 1.55, flip: true },
+        { y: dotCY + btnHalf + 3 + chip.h + 4, flip: false },
+        { y: dotCY - btnHalf - 3 - chip.h * 2 - 4, flip: true },
+      ];
+      const xs = [
+        dotCX - chip.w / 2,
+        dotCX - chip.w / 2 - 16,
+        dotCX - chip.w / 2 + 16,
+        dotCX - chip.w / 2 - 32,
+        dotCX - chip.w / 2 + 32,
+        dotCX - chip.w / 2 - 56,
+        dotCX - chip.w / 2 + 56,
+        dotCX - btnHalf,
+        dotCX + btnHalf - chip.w,
+        2,
+        stageW - 2 - chip.w,
+        arrowClear,
+        stageW - arrowClear - chip.w,
+      ];
+      for (const { y, flip } of ys)
+        for (const x of xs) spots.push({ x, y, flip });
+      // Fine grid around the dot for tight packing.
+      for (const dy of [btnHalf + 3, btnHalf + 3 + chip.h * 0.35, btnHalf + 3 + chip.h * 0.7, btnHalf + 3 + chip.h + 4, btnHalf + 3 + chip.h * 1.5, btnHalf + 3 + chip.h * 2.1]) {
+        for (let gx = -160; gx <= 160; gx += 12) {
+          spots.push({ x: dotCX - chip.w / 2 + gx, y: dotCY + dy, flip: false });
+          spots.push({ x: dotCX - chip.w / 2 + gx, y: dotCY - dy - chip.h, flip: true });
+        }
+      }
+      // Stage slots: guaranteed escape routes when the local
+      // neighborhood is fully packed (dense phone scenes).
+      if (inView(it) && vi < 2) {
+        for (let sy = 6; sy + chip.h <= stageH - 4; sy += 18) {
+          for (let sx = 6; sx + chip.w <= stageW - 4; sx += 18) {
+            spots.push({ x: sx, y: sy, flip: sy + chip.h / 2 < dotCY });
+          }
+        }
+      }
+      // Beside the dot, vertically centered — escapes dense rows.
+      spots.push({ x: dotCX + btnHalf + 4, y: dotCY - chip.h / 2, flip: false });
+      spots.push({ x: dotCX - btnHalf - 4 - chip.w, y: dotCY - chip.h / 2, flip: false });
+      spots.push({ x: dotCX + btnHalf + 4, y: dotCY - chip.h - 2, flip: true });
+      spots.push({ x: dotCX - btnHalf - 4 - chip.w, y: dotCY + 2, flip: false });
+      for (const spot of spots) {
+        let { x, y } = spot;
+        if (inView(it)) {
+          x = Math.min(Math.max(x, 4), Math.max(4, stageW - 4 - chip.w));
+          y = Math.min(Math.max(y, 4), Math.max(4, stageH - 4 - chip.h));
+        }
+        const key = `${Math.round(x)}:${Math.round(y)}:${chip.w}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ x, y, w: chip.w, h: chip.h, flip: spot.flip, variant: vi });
+      }
+    }
+    return out;
+  }
+
+  function score(it, rect, placed) {
+    let s = rect.flip ? 40 : 0;
+    if (rect.variant > 0) s += 30; // prefer the normal wrap
+    // Anchor: chips belong near their dots. Distance is
+    // cheap for small nudges, steep beyond ~70px so a chip
+    // only flees when overlap leaves no choice.
+    const dist = Math.hypot(rect.x + rect.w / 2 - it.dotCX, rect.y + rect.h / 2 - it.dotCY);
+    s += dist * 0.8 + Math.max(0, dist - 90) * 2;
+    const ownBox = { x: it.dotCX - btnHalf, y: it.dotCY - btnHalf, w: btnHalf * 2, h: btnHalf * 2 };
+    s += rectsOverlap(rect, ownBox) * 5;
+    for (const other of items) {
+      if (other === it || !nearView(other)) continue;
+      // A chip must never cover another hotspot's center.
+      const grown = { x: rect.x - 2, y: rect.y - 2, w: rect.w + 4, h: rect.h + 4 };
+      if (
+        other.dotCX >= grown.x && other.dotCX <= grown.x + grown.w &&
+        other.dotCY >= grown.y && other.dotCY <= grown.y + grown.h
+      ) {
+        s += 200000;
+      }
+      const dotBox = { x: other.dotCX - btnHalf, y: other.dotCY - btnHalf, w: btnHalf * 2, h: btnHalf * 2 };
+      s += rectsOverlap(rect, dotBox) * 3;
+    }
+    const grownRect = { x: rect.x - 3, y: rect.y - 3, w: rect.w + 6, h: rect.h + 6 };
+    for (const p of placed) {
+      if (p === it || !p.rect || !nearView(p)) continue;
+      s += rectsOverlap(grownRect, p.rect) * 30;
+    }
+    for (const arrow of arrows) {
+      const ov = rectsOverlap(grownRect, arrow);
+      if (ov > 0) s += 1000000 + ov * 50;
+    }
+    if (inView(it)) {
+      const over =
+        Math.max(0, 2 - rect.x) + Math.max(0, rect.x + rect.w - (stageW - 2)) +
+        Math.max(0, 2 - rect.y) + Math.max(0, rect.y + rect.h - (stageH - 2));
+      s += over * 100 + (over > 0 ? 30000 : 0);
+    }
+    return s;
+  }
+
+  // Biggest chips first (hardest to place), then repair passes
+  // worst-penalty-first until stable. Two seed orders are
+  // tried and the better total kept; a pairwise joint pass
+  // then re-places overlapping pairs together, which escapes
+  // the local minima greedy placement falls into.
+  const candCache = new Map(items.map((it) => [it.hotspot.id, candidates(it)]));
+  const totalScore = () => items.reduce((sum, it) => sum + score(it, it.rect, items), 0);
+  // Delta of totalScore when moving one chip: its own score
+  // change plus every neighbor's overlap term against it.
+  // O(n) instead of O(n^2) — keeps the annealers fast.
+  const moveDelta = (it, old, newRect) => {
+    let d = score(it, newRect, items) - score(it, old, items);
+    for (const p of items) {
+      if (p === it || !p.rect || !nearView(p)) continue;
+      const grownP = { x: p.rect.x - 3, y: p.rect.y - 3, w: p.rect.w + 6, h: p.rect.h + 6 };
+      d += (rectsOverlap(grownP, newRect) - rectsOverlap(grownP, old)) * 30;
+    }
+    return d;
+  };
+
+  function greedy(order) {
+    for (const it of items) it.rect = null;
+    for (const it of order) {
+      let best = null;
+      let bestScore = Infinity;
+      for (const rect of candCache.get(it.hotspot.id)) {
+        const s = score(it, rect, items);
+        if (s < bestScore) { bestScore = s; best = rect; }
+      }
+      it.rect = best;
+    }
+    for (let pass = 0; pass < 5; pass++) {
+      const worstFirst = [...items].sort(
+        (a, b) => score(b, b.rect, items) - score(a, a.rect, items)
+      );
+      let changed = false;
+      for (const it of worstFirst) {
+        let best = it.rect;
+        let bestScore = score(it, it.rect, items);
+        for (const rect of candCache.get(it.hotspot.id)) {
+          const s = score(it, rect, items);
+          if (s < bestScore - 0.001) { bestScore = s; best = rect; }
+        }
+        if (best !== it.rect) changed = true;
+        it.rect = best;
+      }
+      if (!changed) break;
+    }
+  }
+
+  const orders = [
+    [...items].sort((a, b) => b.area - a.area),
+    [...items].sort((a, b) => a.dotCX - b.dotCX || a.dotCY - b.dotCY),
+    [...items].sort((a, b) => a.dotCY - b.dotCY || a.dotCX - b.dotCX),
+  ];
+  let bestTotal = Infinity;
+  let bestRects = null;
+  for (const order of orders) {
+    greedy(order);
+    const t = totalScore();
+    if (t < bestTotal) {
+      bestTotal = t;
+      bestRects = new Map(items.map((it) => [it.hotspot.id, it.rect]));
+    }
+  }
+  for (const it of items) it.rect = bestRects.get(it.hotspot.id);
+
+  // Pairwise joint re-placement for pairs still colliding.
+  const coversDot = (r, it) =>
+    it.dotCX >= r.x - 2 && it.dotCX <= r.x + r.w + 2 &&
+    it.dotCY >= r.y - 2 && it.dotCY <= r.y + r.h + 2;
+  const pairBad = (a, b) => {
+    if (!nearView(a) || !nearView(b)) return false;
+    if (rectsOverlap(a.rect, b.rect) > 0) return true;
+    const covers = (r, it) =>
+      it.dotCX >= r.x - 2 && it.dotCX <= r.x + r.w + 2 &&
+      it.dotCY >= r.y - 2 && it.dotCY <= r.y + r.h + 2;
+    return covers(a.rect, b) || covers(b.rect, a);
+  };
+  for (let round = 0; round < 3; round++) {
+    let improved = false;
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        if (!pairBad(a, b)) continue;
+        const staticTop = (it, partner) => {
+          const saved = partner.rect;
+          partner.rect = null;
+          const scored = candCache
+            .get(it.hotspot.id)
+            .map((rect) => ({ rect, s: score(it, rect, items) }))
+            .sort((x, y) => x.s - y.s)
+            .slice(0, 300);
+          partner.rect = saved;
+          return scored;
+        };
+        const aCands = staticTop(a, b);
+        const bCands = staticTop(b, a);
+        const baseA = a.rect;
+        const baseB = b.rect;
+        let bestPair = score(a, baseA, items) + score(b, baseB, items);
+        let bestA = baseA;
+        let bestB = baseB;
+        const growR = (r) => ({ x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 });
+        for (const ca of aCands) {
+          for (const cb of bCands) {
+            const s =
+              ca.s + cb.s +
+              rectsOverlap(growR(ca.rect), cb.rect) * 60 +
+              (coversDot(ca.rect, b) ? 200000 : 0) +
+              (coversDot(cb.rect, a) ? 200000 : 0);
+            if (s < bestPair - 0.001) { bestPair = s; bestA = ca.rect; bestB = cb.rect; }
+          }
+        }
+        a.rect = bestA;
+        b.rect = bestB;
+        if (bestA !== baseA || bestB !== baseB) improved = true;
+      }
+    }
+    if (!improved) break;
+  }
+
+
+  // Annealing-lite: seeded random single-chip moves, accepted
+  // only on total improvement — squeezes out the last overlaps
+  // in dense phone scenes.
+  {
+    let seed = 1129;
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    let current = totalScore();
+    const overlapOf = (it) =>
+      items.reduce(
+        (sum, p) => (p === it || !p.rect ? sum : sum + rectsOverlap(it.rect, p.rect)),
+        0
+      );
+    // Simulated annealing: worse moves are accepted early
+    // (temperature decays), which walks out of the local
+    // minima greedy placement gets stuck in. The best state
+    // ever seen is restored at the end.
+    let bestScore = current;
+    let bestState = new Map(items.map((it) => [it.hotspot.id, it.rect]));
+    const ITERS = 30000;
+    for (let seedRun = 0; seedRun < 2; seedRun++) {
+      if (seedRun > 0) {
+        // Restart from a shuffled layout for the second seed.
+        for (const it of items) {
+          const cands = candCache.get(it.hotspot.id);
+          it.rect = cands[Math.floor(rand() * cands.length)];
+        }
+        current = totalScore();
+      }
+    for (let iter = 0; iter < ITERS; iter++) {
+      const bad = items.filter((it) => it.rect && overlapOf(it) > 0);
+      if (!bad.length && iter > 400) break;
+      const pool = bad.length && rand() < 0.8 ? bad : items;
+      const it = pool[Math.floor(rand() * pool.length)];
+      const cands = candCache.get(it.hotspot.id);
+      const rect = cands[Math.floor(rand() * cands.length)];
+      const prev = it.rect;
+      it.rect = rect;
+      let other = null;
+      let otherPrev = null;
+      if (rand() < 0.3) {
+        other = items[Math.floor(rand() * items.length)];
+        if (other !== it) {
+          otherPrev = other.rect;
+          const oc = candCache.get(other.hotspot.id);
+          other.rect = oc[Math.floor(rand() * oc.length)];
+        } else other = null;
+      }
+      const t = current + moveDelta(it, prev, it.rect) + (other ? moveDelta(other, otherPrev, other.rect) : 0);
+      const temp = 22000 * Math.pow(0.0004, iter / ITERS) + 5;
+      if (t <= current || rand() < Math.exp(-(t - current) / temp)) {
+        current = t;
+        if (t < bestScore) {
+          // Delta sums can drift on pair moves; verify the
+          // true total before recording a new best.
+          const verified = totalScore();
+          current = verified;
+          if (verified < bestScore) {
+            bestScore = verified;
+            bestState = new Map(items.map((x) => [x.hotspot.id, x.rect]));
+          }
+        }
+      } else {
+        it.rect = prev;
+        if (other) other.rect = otherPrev;
+      }
+    }
+    }
+    for (const it of items) it.rect = bestState.get(it.hotspot.id);
+  }
+
+  // Continuous nudge pass: candidate positions are quantized,
+  // so a chip that needs a 10px shift to clear a neighbor may
+  // have no candidate there. Try small offsets of the current
+  // rect (clamped in-stage) and keep total-score improvements.
+  // Runs before the pairwise pass AND after the repair pass:
+  // nudge rects aren't in the candidate cache, so later
+  // candidate-only passes would otherwise undo them.
+  function nudgePass() {
+    for (let round = 0; round < 6; round++) {
+      let improved = false;
+      for (const it of items) {
+        if (!it.rect || !nearView(it)) continue;
+        const base = it.rect;
+        const baseScore = totalScore();
+        let best = base;
+        let bestScore = baseScore;
+        // Try offsets of the current rect AND of the other
+        // wrap variants (a narrower chip can fit a band the
+        // tall one cannot).
+        const shapes = it.variants.map((v, vi) => ({ w: v.w, h: v.h, variant: vi }));
+        for (const shape of shapes) {
+        for (const dx of [-24, -16, -10, -6, -3, 0, 3, 6, 10, 16, 24]) {
+          for (const dy of [-24, -16, -10, -6, -3, 0, 3, 6, 10, 16, 24]) {
+            if (dx === 0 && dy === 0 && shape.w === base.w && shape.h === base.h) continue;
+            let x = base.x + dx;
+            let y = base.y + dy;
+            if (inView(it)) {
+              x = Math.min(Math.max(x, 4), Math.max(4, stageW - 4 - shape.w));
+              y = Math.min(Math.max(y, 4), Math.max(4, stageH - 4 - shape.h));
+            }
+            const rect = { ...base, x, y, w: shape.w, h: shape.h, variant: shape.variant };
+            const sc = baseScore + moveDelta(it, base, rect);
+            if (sc < bestScore - 0.001) { bestScore = sc; best = rect; }
+          }
+        }
+        }
+        if (best !== base) { it.rect = best; improved = true; }
+      }
+      if (!improved) break;
+    }
+  }
+  nudgePass();
+
+  // Final pairwise pass after annealing for any pair still
+  // touching (annealing's total-score lens can leave a pair
+  // traded off against distance).
+  for (let round = 0; round < 2; round++) {
+    let improved = false;
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        if (!pairBad(a, b)) continue;
+        const staticTop = (it, partner) => {
+          const saved = partner.rect;
+          partner.rect = null;
+          const scored = candCache
+            .get(it.hotspot.id)
+            .map((rect) => ({ rect, s: score(it, rect, items) }))
+            .sort((x, y) => x.s - y.s)
+            .slice(0, 300);
+          partner.rect = saved;
+          return scored;
+        };
+        const aCands = staticTop(a, b);
+        const bCands = staticTop(b, a);
+        const baseA = a.rect;
+        const baseB = b.rect;
+        let bestPair = score(a, baseA, items) + score(b, baseB, items);
+        let bestA = baseA;
+        let bestB = baseB;
+        const growR = (r) => ({ x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 });
+        for (const ca of aCands) {
+          for (const cb of bCands) {
+            const s =
+              ca.s + cb.s +
+              rectsOverlap(growR(ca.rect), cb.rect) * 60 +
+              (coversDot(ca.rect, b) ? 200000 : 0) +
+              (coversDot(cb.rect, a) ? 200000 : 0);
+            if (s < bestPair - 0.001) { bestPair = s; bestA = ca.rect; bestB = cb.rect; }
+          }
+        }
+        a.rect = bestA;
+        b.rect = bestB;
+        if (bestA !== baseA || bestB !== baseB) improved = true;
+      }
+    }
+    if (!improved) break;
+  }
+
+  // Last resort for stubborn pairs: joint search over a
+  // wide candidate pool of both chips (top-N pools can
+  // exclude the one clean spot). Each candidate's score
+  // against everyone except the partner is precomputed
+  // once, so the combo loop is just the pair term.
+  for (let round = 0; round < 3; round++) {
+    let anyBad = false;
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        if (!pairBad(a, b)) continue;
+        anyBad = true;
+        // Full pool: top-by-static cutoffs can exclude the
+        // one clean spot (it may score poorly against a
+        // third chip while fixing this pair).
+        const staticPool = (it, partner) => {
+          const saved = partner.rect;
+          partner.rect = null;
+          const scored = candCache
+            .get(it.hotspot.id)
+            .map((rect) => ({ rect, s: score(it, rect, items) }));
+          partner.rect = saved;
+          return scored;
+        };
+        const aPool = staticPool(a, b);
+        const bPool = staticPool(b, a);
+        const baseA = a.rect;
+        const baseB = b.rect;
+        let bestPair = score(a, baseA, items) + score(b, baseB, items);
+        let bestA = baseA;
+        let bestB = baseB;
+        for (const ca of aPool) {
+          for (const cb of bPool) {
+            const pairTerm =
+              rectsOverlap(
+                { x: ca.rect.x - 3, y: ca.rect.y - 3, w: ca.rect.w + 6, h: ca.rect.h + 6 },
+                cb.rect
+              ) *
+                30 *
+                2 +
+              (coversDot(ca.rect, b) ? 200000 : 0) +
+              (coversDot(cb.rect, a) ? 200000 : 0);
+            const sc = ca.s + cb.s + pairTerm;
+            if (sc < bestPair - 0.001) { bestPair = sc; bestA = ca.rect; bestB = cb.rect; }
+          }
+        }
+        a.rect = bestA;
+        b.rect = bestB;
+      }
+    }
+    if (!anyBad) break;
+  }
+  nudgePass();
+
+  // Cluster repair: some fixes need three chips to move at
+  // once (a pair plus the neighbor blocking the escape).
+  // Joint-search the pair with its nearest neighboring chip.
+  for (let round = 0; round < 3; round++) {
+    let anyBad = false;
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        if (!pairBad(a, b)) continue;
+        anyBad = true;
+        // The blocking neighbor is the chip nearest the
+        // pair's rects (it may not overlap them yet — it
+        // blocks the escape route).
+        const rectGap = (r1, r2) => {
+          const dx = Math.max(0, Math.max(r1.x - (r2.x + r2.w), r2.x - (r1.x + r1.w)));
+          const dy = Math.max(0, Math.max(r1.y - (r2.y + r2.h), r2.y - (r1.y + r1.h)));
+          return Math.hypot(dx, dy);
+        };
+        let c = null;
+        let cGap = Infinity;
+        for (const it of items) {
+          if (it === a || it === b || !it.rect) continue;
+          const gap = Math.min(rectGap(it.rect, a.rect), rectGap(it.rect, b.rect));
+          if (gap < cGap) { cGap = gap; c = it; }
+        }
+        if (!c) continue;
+        const trio = [a, b, c];
+        const saved = trio.map((it) => it.rect);
+        const pools = trio.map((it) => {
+          for (const other of trio) if (other !== it) other.rect = null;
+          const scored = candCache
+            .get(it.hotspot.id)
+            .map((rect) => ({ rect, s: score(it, rect, items) }))
+            .sort((x, y) => x.s - y.s);
+          trio.forEach((other, k) => { other.rect = saved[k]; });
+          // Top overall plus top per wrap variant — the
+          // escape often needs a different chip shape.
+          const picked = new Map(scored.slice(0, 160).map((x) => [x.rect, x]));
+          for (const v of [0, 1, 2]) {
+            for (const x of scored.filter((y) => y.rect.variant === v).slice(0, 90)) {
+              picked.set(x.rect, x);
+            }
+          }
+          return [...picked.values()];
+        });
+        const grow = (r) => ({ x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 });
+        const pairTerm = (ra, rb, ia, ib) =>
+          rectsOverlap(grow(ra), rb) * 30 * 2 +
+          (coversDot(ra, ib) ? 200000 : 0) +
+          (coversDot(rb, ia) ? 200000 : 0);
+        let bestTrio = trio.reduce((sum, it) => sum + score(it, it.rect, items), 0);
+        let bestRects = saved;
+        for (const ca of pools[0]) {
+          for (const cb of pools[1]) {
+            const ab = ca.s + cb.s + pairTerm(ca.rect, cb.rect, a, b);
+            if (ab >= bestTrio) continue;
+            for (const cc of pools[2]) {
+              const sc =
+                ab + cc.s +
+                pairTerm(ca.rect, cc.rect, a, c) +
+                pairTerm(cb.rect, cc.rect, b, c);
+              if (sc < bestTrio - 0.001) {
+                bestTrio = sc;
+                bestRects = [ca.rect, cb.rect, cc.rect];
+              }
+            }
+          }
+        }
+        trio.forEach((it, k) => { it.rect = bestRects[k]; });
+      }
+    }
+    if (!anyBad) break;
+  }
+  nudgePass();
+
+  // Feasibility phase: if modeled overlaps remain, run a
+  // focused anneal whose objective is ONLY hard violations
+  // (chip-chip overlap, arrow coverage, dot coverage,
+  // out-of-bounds) — distance preferences are dropped so
+  // the solver will disturb bystanders to reach zero.
+  const hardScore = () => {
+    let total = 0;
+    for (const it of items) {
+      if (!it.rect || !nearView(it)) continue;
+      const grown = { x: it.rect.x - 3, y: it.rect.y - 3, w: it.rect.w + 6, h: it.rect.h + 6 };
+      for (const other of items) {
+        if (other === it || !other.rect || !nearView(other)) continue;
+        total += rectsOverlap(grown, other.rect) * 100;
+        if (coversDot(it.rect, other)) total += 100000;
+      }
+      for (const arrow of arrows) total += rectsOverlap(grown, arrow) * 100 + (rectsOverlap(grown, arrow) > 0 ? 100000 : 0);
+      if (inView(it)) {
+        const over =
+          Math.max(0, 2 - it.rect.x) + Math.max(0, it.rect.x + it.rect.w - (stageW - 2)) +
+          Math.max(0, 2 - it.rect.y) + Math.max(0, it.rect.y + it.rect.h - (stageH - 2));
+        total += over * 1000;
+      }
+    }
+    return total;
+  };
+  const hardDelta = (it, old, newRect) => {
+    const hardOf = (rect) => {
+      let total = 0;
+      const grown = { x: rect.x - 3, y: rect.y - 3, w: rect.w + 6, h: rect.h + 6 };
+      for (const other of items) {
+        if (other === it || !other.rect || !nearView(other)) continue;
+        total += rectsOverlap(grown, other.rect) * 100;
+        if (coversDot(rect, other)) total += 100000;
+        const grownOther = { x: other.rect.x - 3, y: other.rect.y - 3, w: other.rect.w + 6, h: other.rect.h + 6 };
+        total += rectsOverlap(grownOther, rect) * 100;
+      }
+      for (const arrow of arrows) {
+        const ov = rectsOverlap(grown, arrow);
+        total += ov * 100 + (ov > 0 ? 100000 : 0);
+      }
+      if (inView(it)) {
+        const over =
+          Math.max(0, 2 - rect.x) + Math.max(0, rect.x + rect.w - (stageW - 2)) +
+          Math.max(0, 2 - rect.y) + Math.max(0, rect.y + rect.h - (stageH - 2));
+        total += over * 1000;
+      }
+      return total;
+    };
+    return hardOf(newRect) - hardOf(old);
+  };
+  if (hardScore() > 0) {
+    let seed = 2971;
+    const rand2 = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    let current = hardScore();
+    let bestHard = current;
+    let bestHardState = new Map(items.map((it) => [it.hotspot.id, it.rect]));
+    const FITERS = 240000;
+    for (let iter = 0; iter < FITERS; iter++) {
+      if (bestHard === 0) break;
+      const bad = items.filter(
+        (it) =>
+          it.rect &&
+          items.some(
+            (p) => p !== it && p.rect && rectsOverlap(it.rect, p.rect) > 0
+          )
+      );
+      const pool = bad.length && rand2() < 0.7 ? bad : items;
+      const it = pool[Math.floor(rand2() * pool.length)];
+      if (!it.rect) continue;
+      const cands = candCache.get(it.hotspot.id);
+      const prev = it.rect;
+      it.rect = cands[Math.floor(rand2() * cands.length)];
+      let other = null;
+      let otherPrev = null;
+      if (rand2() < 0.35) {
+        other = items[Math.floor(rand2() * items.length)];
+        if (other !== it && other.rect) {
+          otherPrev = other.rect;
+          const oc = candCache.get(other.hotspot.id);
+          other.rect = oc[Math.floor(rand2() * oc.length)];
+        } else other = null;
+      }
+      let third = null;
+      let thirdPrev = null;
+      if (rand2() < 0.18) {
+        third = items[Math.floor(rand2() * items.length)];
+        if (third !== it && third !== other && third.rect) {
+          thirdPrev = third.rect;
+          const tc = candCache.get(third.hotspot.id);
+          third.rect = tc[Math.floor(rand2() * tc.length)];
+        } else third = null;
+      }
+      const t =
+        current +
+        hardDelta(it, prev, it.rect) +
+        (other ? hardDelta(other, otherPrev, other.rect) : 0) +
+        (third ? hardDelta(third, thirdPrev, third.rect) : 0);
+      const temp = 30000 * Math.pow(0.0003, iter / FITERS) + 10;
+      if (t <= current || rand2() < Math.exp(-(t - current) / temp)) {
+        current = t;
+        if (t < bestHard) {
+          const verified = hardScore();
+          current = verified;
+          if (verified < bestHard) {
+            bestHard = verified;
+            bestHardState = new Map(items.map((x) => [x.hotspot.id, x.rect]));
+          }
+        }
+      } else {
+        it.rect = prev;
+        if (other) other.rect = otherPrev;
+        if (third) third.rect = thirdPrev;
+      }
+    }
+    for (const it of items) it.rect = bestHardState.get(it.hotspot.id);
+    nudgePass();
+  }
+
+  // Smaller chips stack above larger ones.
+  const chosenArea = (it) => it.rect.w * it.rect.h;
+  const byAreaAsc = [...items].sort((a, b) => chosenArea(a) - chosenArea(b));
+  const zById = new Map(byAreaAsc.map((it, i) => [it.hotspot.id, 10 + (byAreaAsc.length - i)]));
+  return new Map(
+    items.map((it) => [
+      it.hotspot.id,
+      {
+        chipX: it.rect.x - (it.dotCX - btnHalf),
+        chipY: it.rect.y - (it.dotCY - btnHalf),
+        chipW: it.rect.w,
+        z: zById.get(it.hotspot.id),
+      },
+    ])
+  );
+}
+
 function discoveryId(sceneId, roomId, hotspotId, isDefaultRoom) {
   return isDefaultRoom
     ? `scene:${sceneId}:${hotspotId}`
@@ -45,6 +801,8 @@ export default function LocationScene({
   onAction,
   actionState,
   extraNav,
+  onRoomChange,
+  popupSuppressIds,
 }) {
   const { save, recordWorldDiscovery } = useSave();
   const found = new Set([
@@ -52,6 +810,7 @@ export default function LocationScene({
     ...(save?.progress?.sceneDiscoveries || []),
   ]);
   const [active, setActive] = useState(null); // hotspot being read
+  const [focusedId, setFocusedId] = useState(null); // keyboard/hover target
   const [lineIndex, setLineIndex] = useState({}); // per-hotspot rotation
   const [actionResult, setActionResult] = useState(null);
   const cardRef = useRef(null);
@@ -281,6 +1040,11 @@ export default function LocationScene({
     []
   );
 
+  useEffect(() => {
+    if (roomId) onRoomChange?.(roomId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId]);
+
   const nextLine = useCallback((hotspot) => {
     setLineIndex((prev) => ({
       ...prev,
@@ -313,6 +1077,50 @@ export default function LocationScene({
   const canvasTransform = pannable
     ? `translateX(${(-pan * maxShiftFrac * 100).toFixed(3)}%)`
     : undefined;
+
+  // ---------- chip layout (measured stage + solver) ----------
+  const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const update = () =>
+      setStageSize({ w: stage.clientWidth, h: stage.clientHeight });
+    update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(stage);
+    window.addEventListener("resize", update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  useEffect(() => {
+    let live = true;
+    document.fonts?.ready?.then(() => {
+      if (live) setFontsReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const layoutOffX = pannable
+    ? Math.round((-pan * maxShiftFrac * stageSize.w * (canvasPct / 100)) / 4) * 4
+    : 0;
+  const chipLayout = useMemo(
+    () =>
+      stageSize.w > 50
+        ? layoutChips(hotspots, {
+            stageW: stageSize.w,
+            stageH: stageSize.h,
+            canvasW: stageSize.w * (canvasPct / 100),
+            canvasOffX: layoutOffX,
+            pannable,
+            fontsReady, // re-measure once VT323 lands
+          })
+        : null,
+    [hotspots, stageSize.w, stageSize.h, canvasPct, layoutOffX, pannable, fontsReady]
+  );
   // Parallax sparkle layer: drifts faster than the canvas
   // (foreground depth), locked 1:1 under reduced-motion.
   const parallaxFactor = reducedMotionRef.current ? 1 : 1.35;
@@ -400,6 +1208,7 @@ export default function LocationScene({
             const id = discoveryId(scene.id, roomId, hotspot.id, isDefaultRoom);
             const isFound = hotspot.discovery === false || found.has(id);
             const isActive = active?.id === hotspot.id;
+            const layout = chipLayout?.get(hotspot.id);
             return (
               <button
                 key={hotspot.id}
@@ -407,20 +1216,45 @@ export default function LocationScene({
                 className={`scene-hotspot${isFound ? " is-found" : ""}${
                   isActive ? " is-active" : ""
                 }`}
-                style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
+                style={{
+                  left: `${hotspot.x}%`,
+                  top: `${hotspot.y}%`,
+                  zIndex: layout
+                    ? layout.z + (isActive ? 100 : focusedId === hotspot.id ? 60 : 0)
+                    : undefined,
+                }}
                 onClick={() => poke(hotspot)}
-                onMouseEnter={hoverTick}
+                onMouseEnter={() => {
+                  hoverTick();
+                  setFocusedId(hotspot.id);
+                }}
+                onMouseLeave={() => setFocusedId(null)}
                 onFocus={() => {
                   hoverTick();
+                  setFocusedId(hotspot.id);
                   ensureVisible(hotspot.x);
                 }}
+                onBlur={() => setFocusedId(null)}
                 aria-label={`${hotspot.label}${isFound ? "" : " — undiscovered"}`}
                 aria-pressed={isActive}
               >
                 <span className="scene-hotspot-dot" aria-hidden="true">
                   <PixelIcon glyph={hotspot.glyph || "sparkle"} size={18} />
                 </span>
-                <span className="scene-hotspot-label">{hotspot.label}</span>
+                <span
+                  className="scene-hotspot-label"
+                  style={
+                    layout
+                      ? {
+                          left: `${layout.chipX}px`,
+                          top: `${layout.chipY}px`,
+                          width: `${layout.chipW}px`,
+                        }
+                      : undefined
+                  }
+                >
+                  {hotspot.label}
+                </span>
                 {!isFound && (
                   <span className="scene-hotspot-new" aria-hidden="true">
                     ✦
@@ -430,6 +1264,8 @@ export default function LocationScene({
             );
           })}
         </div>
+
+        <MikaPopUpHost placeId={scene.id} suppressIds={popupSuppressIds} />
 
         {pannable && (
           <>

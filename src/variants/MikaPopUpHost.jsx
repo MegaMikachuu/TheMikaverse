@@ -26,9 +26,13 @@ import "./MikaPopUpHost.css";
 const GAP_MS = 20000;
 const REST_MS = GAP_MS * 6;
 
-export default function MikaPopUpHost({ placeId }) {
+export default function MikaPopUpHost({ placeId, suppressIds = [] }) {
   const { save } = useSave();
-  const candidates = useMemo(() => popupsForPlace(placeId), [placeId]);
+  const suppressed = useMemo(() => new Set(suppressIds || []), [suppressIds]);
+  const candidates = useMemo(
+    () => popupsForPlace(placeId).filter((c) => !suppressed.has(c.id)),
+    [placeId, suppressed]
+  );
   const [activeId, setActiveId] = useState(null);
   const [resting, setResting] = useState(() => new Set());
   const [ready, setReady] = useState(() => new Set());
@@ -60,6 +64,15 @@ export default function MikaPopUpHost({ placeId }) {
       clearInterval(tick);
     };
   }, [candidates, save]);
+
+  // A suppressed citizen (e.g. Ink while her VN encounter is
+  // open) steps aside immediately and rests before returning.
+  useEffect(() => {
+    if (activeId && suppressed.has(activeId)) {
+      setActiveId(null);
+      setResting((prev) => new Set(prev).add(activeId));
+    }
+  }, [activeId, suppressed]);
 
   // Show the first ready, non-resting candidate.
   useEffect(() => {

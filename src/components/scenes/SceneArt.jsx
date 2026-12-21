@@ -1113,7 +1113,7 @@ export function GrudgeLibraryArt({ portal = "blue" }) {
 // GRUDGE LIBRARY — Reading Room (Phase 8): long tables,
 // green lamps, one whisper that answers.
 // ------------------------------------------------------------
-export function GrudgeReadingRoomArt() {
+export function GrudgeReadingRoomArt({ inkPresent = false } = {}) {
   const lamp = (x, y) => (
     <g key={x}>
       <rect x={x - 3} y={y} width="6" height="34" fill="#12081f" />
@@ -1213,6 +1213,24 @@ export function GrudgeReadingRoomArt() {
         <rect x="84" y="486" width="40" height="24" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" transform="rotate(-4 104 498)" />
         <ellipse cx="104" cy="494" rx="9" ry="6" fill="#6b5b95" stroke="#12081f" strokeWidth="1.6" />
         <circle cx="48" cy="416" r="20" fill="#ffd94d" opacity="0.14" className="art-glow-pulse" />
+        {inkPresent && (
+          <g aria-hidden="true">
+            {/* Ink, in her chair: glasses, book, elf ears */}
+            <path d="M28 452 V428 a20 20 0 0 1 40 0 V452 Z" fill="#241430" />
+            <path d="M26 424 L14 414 l10 18 Z M70 424 L82 414 l-10 18 Z" fill="#7a4a2b" stroke="#633a20" strokeWidth="1.6" />
+            <circle cx="48" cy="430" r="15" fill="#7a4a2b" />
+            <path d="M33 428 q0 -16 15 -16 q15 0 15 16 q-6 -9 -15 -9 q-9 0 -15 9 Z" fill="#241430" />
+            <g fill="none" stroke="#ffd94d" strokeWidth="2">
+              <circle cx="42" cy="431" r="5.5" />
+              <circle cx="54" cy="431" r="5.5" />
+            </g>
+            <circle cx="42" cy="431" r="1.8" fill="#1a0f24" />
+            <circle cx="54" cy="431" r="1.8" fill="#1a0f24" />
+            <path d="M44 440 q4 3 8 0" fill="none" stroke="#4a1f2b" strokeWidth="2" />
+            <path d="M32 470 q16 -10 32 0 v-14 q-16 -8 -32 0 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="1.8" />
+            <path d="M48 456 v14" stroke="#2a0a4a" strokeWidth="1.6" />
+          </g>
+        )}
       </g>
       {/* a lone candle at the far end */}
       <g>
@@ -1436,6 +1454,210 @@ export function GrudgeStacksArt() {
       <text x="560" y="528" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
         every grudge, catalogued. allegedly.
       </text>
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------
+// GRUDGE LIBRARY — Ink's Penthouse (Dec 21, 2026): a nerd's
+// dream penthouse. Telescope, star charts, game corner,
+// lab bench, reading nest, window over the plaza.
+// ------------------------------------------------------------
+export function GrudgePenthouseArt({ portal = "purple" }) {
+  const pc = PORTAL_COLORS[portal] || PORTAL_COLORS.purple;
+  return (
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="penthouseWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1b0640" />
+          <stop offset="100%" stopColor="#2a0a4a" />
+        </linearGradient>
+      </defs>
+      <rect width="1120" height="550" fill="url(#penthouseWall)" />
+      <WideStars span={1120} seed={21} />
+      {/* big window over the plaza */}
+      <g>
+        <rect x="430" y="60" width="260" height="250" fill="#0a0518" stroke="#ffd94d" strokeWidth="4" />
+        <path d="M560 60 v250 M430 185 h260" stroke="#ffd94d" strokeWidth="3" />
+        <circle cx="612" cy="112" r="17" fill="#ffe9a8" />
+        <path d="M612 96 a17 17 0 1 0 10 30 a13 13 0 1 1 -10 -30 Z" fill="#0a0518" opacity="0.35" />
+        <path d="M470 290 q30 -34 60 0 q30 -34 60 0 q30 -34 60 0" fill="none" stroke={pc.mid} strokeWidth="4" className="art-glow-pulse" />
+        <path d="M648 250 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#ffd94d" />
+        <text x="560" y="334" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">the plaza, from above</text>
+      </g>
+      {/* telescope */}
+      <g>
+        <path d="M392 330 L330 210 l22 -10 L414 318 Z" fill="#3b1470" stroke="#ffd94d" strokeWidth="3" />
+        <circle cx="338" cy="204" r="13" fill="#7fd4ff" stroke="#ffd94d" strokeWidth="3" />
+        <path d="M392 330 L366 440 M392 330 L418 440 M392 330 L392 440" stroke="#8a6d00" strokeWidth="5" />
+        <circle cx="392" cy="330" r="8" fill="#ffd94d" />
+      </g>
+      {/* star charts */}
+      <g>
+        <rect x="96" y="90" width="180" height="150" fill="#efe7ff" stroke="#ffd94d" strokeWidth="3" />
+        <circle cx="150" cy="140" r="4" fill="#3b1470" />
+        <circle cx="210" cy="120" r="3" fill="#3b1470" />
+        <circle cx="236" cy="176" r="4" fill="#3b1470" />
+        <circle cx="170" cy="200" r="3" fill="#3b1470" />
+        <path d="M150 140 L210 120 L236 176 L170 200 Z" fill="none" stroke="#7b2ff7" strokeWidth="2.4" />
+        <path d="M110 224 h60 M110 232 h44" stroke="#6b5b95" strokeWidth="2" />
+        <text x="186" y="262" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">star charts</text>
+      </g>
+      {/* lab bench */}
+      <g>
+        <rect x="96" y="360" width="250" height="16" fill="#3b1470" stroke="#ffd94d" strokeWidth="2.5" />
+        <rect x="110" y="376" width="12" height="64" fill="#241047" />
+        <rect x="320" y="376" width="12" height="64" fill="#241047" />
+        <path d="M150 360 l8 -34 h16 l8 34 Z" fill="#2ee6a8" opacity="0.75" stroke="#0e5c46" strokeWidth="2" />
+        <circle cx="166" cy="344" r="4" fill="#fff" opacity="0.8" className="art-glow-pulse" />
+        <path d="M216 360 v-26 h10 v-10 h14 v10 h10 v26 Z" fill="#ff4fd8" opacity="0.7" stroke="#5c1a4a" strokeWidth="2" />
+        <path d="M282 360 q-8 -22 6 -34 q14 12 6 34 Z" fill="#7fd4ff" opacity="0.75" stroke="#123a4a" strokeWidth="2" />
+        <text x="221" y="462" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">the lab bench</text>
+      </g>
+      {/* game corner */}
+      <g>
+        <rect x="760" y="120" width="170" height="130" fill="#12081f" stroke="#ffd94d" strokeWidth="3" />
+        <rect x="776" y="136" width="138" height="84" fill="#0e5c46" />
+        <path d="M790 200 l24 -30 l18 18 l26 -34 l20 24" fill="none" stroke="#2ee6a8" strokeWidth="3.5" />
+        <circle cx="880" cy="160" r="7" fill="#ffd94d" />
+        <rect x="812" y="232" width="66" height="10" fill="#3b1470" />
+        <path d="M820 262 h50" stroke="#ff4fd8" strokeWidth="4" />
+        <circle cx="826" cy="262" r="5" fill="#ff4fd8" />
+        <circle cx="864" cy="262" r="5" fill="#ffd94d" />
+        <text x="845" y="292" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">game corner</text>
+      </g>
+      {/* Ink's building desk */}
+      <g>
+        <rect x="740" y="360" width="270" height="16" fill="#3b1470" stroke="#ffd94d" strokeWidth="2.5" />
+        <rect x="756" y="376" width="12" height="64" fill="#241047" />
+        <rect x="982" y="376" width="12" height="64" fill="#241047" />
+        <rect x="790" y="318" width="110" height="42" fill="#efe7ff" stroke="#6b5b95" strokeWidth="2" transform="rotate(-3 845 339)" />
+        <path d="M802 332 h80 M802 342 h64" stroke="#6b5b95" strokeWidth="2" transform="rotate(-3 845 339)" />
+        <circle cx="940" cy="338" r="16" fill="none" stroke="#ffd94d" strokeWidth="3" />
+        <path d="M940 322 v32 M924 338 h32" stroke="#ffd94d" strokeWidth="2.4" />
+        <text x="875" y="462" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#cdbcf0">the building desk</text>
+      </g>
+      {/* reading nest */}
+      <g>
+        <ellipse cx="560" cy="440" rx="120" ry="30" fill="#5c1a4a" stroke="#ff4fd8" strokeWidth="2.5" />
+        <ellipse cx="512" cy="428" rx="34" ry="16" fill="#7b2ff7" />
+        <ellipse cx="606" cy="428" rx="34" ry="16" fill="#ffd94d" />
+        <path d="M536 424 c10 -6 20 -6 28 0 c8 -6 18 -6 28 0 v10 c-10 -5 -20 -5 -28 0 c-8 -5 -18 -5 -28 0 Z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
+        <text x="560" y="492" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="15" fill="#ffd94d">the reading nest</text>
+      </g>
+      {/* door back down */}
+      <g>
+        <path d="M1018 470 V356 a26 26 0 0 1 52 0 V470 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M1028 470 V366 a16 16 0 0 1 32 0 V470 Z" fill="#ffe9a8" opacity="0.3" className="art-glow-pulse" />
+        <text x="1044" y="340" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#ffd94d">DOWN</text>
+      </g>
+      <rect y="470" width="1120" height="80" fill="#0d0620" />
+      <text x="560" y="528" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
+        a nerd's dream, with a telescope
+      </text>
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------
+// GRUDGE LIBRARY — the shifting room (Dec 21, 2026): one
+// room that wasn't here yesterday. Three variants rotate
+// by date seed: cartography / conservatory / listening.
+// ------------------------------------------------------------
+export function GrudgeShiftingArt({ variant = "cartography" }) {
+  return (
+    <svg viewBox="0 0 1120 550" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="shiftingWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#12081f" />
+          <stop offset="100%" stopColor="#241047" />
+        </linearGradient>
+      </defs>
+      <rect width="1120" height="550" fill="url(#shiftingWall)" />
+      <WideStars span={1120} seed={33} />
+      {variant === "cartography" && (
+        <g>
+          {/* globe of impossible coastlines */}
+          <circle cx="330" cy="260" r="120" fill="#123a4a" stroke="#ffd94d" strokeWidth="3.5" />
+          <path d="M250 210 q40 -30 80 -6 q36 22 70 4 M236 300 q50 34 104 12 q44 -18 84 8" fill="none" stroke="#2ee6a8" strokeWidth="4" />
+          <path d="M330 140 v240 M226 260 h208" stroke="#7fd4ff" strokeWidth="2" opacity="0.6" />
+          <path d="M286 380 h88 l10 60 h-108 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+          {/* map drawer */}
+          <rect x="560" y="330" width="300" height="110" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+          {[0, 1, 2].map((r) => (
+            <g key={r}>
+              <rect x="574" y={342 + r * 32} width="272" height="24" fill="#3b1470" stroke="#6b5b95" strokeWidth="1.6" />
+              <rect x="694" y={350 + r * 32} width="32" height="7" fill="#ffd94d" />
+            </g>
+          ))}
+          {/* compass rose window */}
+          <circle cx="930" cy="180" r="64" fill="#0a0518" stroke="#ffd94d" strokeWidth="3" />
+          <path d="M930 124 v112 M874 180 h112 M890 140 l80 80 M970 140 l-80 80" stroke="#ffd94d" strokeWidth="2.4" />
+          <path d="M930 138 l8 42 -8 42 -8 -42 Z" fill="#ff4fd8" />
+          <text x="560" y="528" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
+            the cartography nook — coastlines pending
+          </text>
+        </g>
+      )}
+      {variant === "conservatory" && (
+        <g>
+          {/* paper fern */}
+          <path d="M330 440 v-90 M330 380 q-60 -40 -84 -96 M330 366 q60 -44 84 -100 M330 396 q-76 -18 -108 -60 M330 396 q76 -18 108 -60" fill="none" stroke="#2ee6a8" strokeWidth="6" strokeLinecap="round" />
+          <path d="M292 440 h76 l-10 44 h-56 Z" fill="#5c1a4a" stroke="#ffd94d" strokeWidth="2.5" />
+          <path d="M252 292 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z M410 272 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#ffd94d" />
+          {/* self-watering can */}
+          <g className="art-float">
+            <path d="M620 300 h64 l10 44 h-84 Z" fill="#3b1470" stroke="#ffd94d" strokeWidth="2.5" />
+            <path d="M694 312 l36 -18 M620 312 l-30 14" stroke="#ffd94d" strokeWidth="4" />
+            <path d="M724 300 q6 12 0 22 M712 304 q6 12 0 22" stroke="#7fd4ff" strokeWidth="3" fill="none" className="art-glow-pulse" />
+          </g>
+          {/* seed packets */}
+          <g>
+            <rect x="830" y="330" width="180" height="110" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+            {[0, 1, 2].map((c) => (
+              <g key={c}>
+                <rect x={846 + c * 54} y="352" width="42" height="66" fill={["#efe7ff", "#ffe9a8", "#c9f5e3"][c]} stroke="#6b5b95" strokeWidth="1.6" />
+                <circle cx={867 + c * 54} cy="374" r="8" fill="#5c1a4a" />
+                <path d={`M${856 + c * 54} 396 h22 M${856 + c * 54} 404 h16`} stroke="#6b5b95" strokeWidth="2" />
+              </g>
+            ))}
+          </g>
+          <text x="560" y="528" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
+            the conservatory of paper plants
+          </text>
+        </g>
+      )}
+      {variant === "listening" && (
+        <g>
+          {/* the humming wall */}
+          <rect x="180" y="110" width="430" height="300" fill="#160833" stroke="#2ee6a8" strokeWidth="3" />
+          <g stroke="#2ee6a8" strokeWidth="3" fill="none" className="art-glow-pulse">
+            <path d="M250 260 a60 44 0 0 1 120 0" />
+            <path d="M226 260 a84 62 0 0 1 168 0" opacity="0.6" />
+            <path d="M202 260 a108 80 0 0 1 216 0" opacity="0.35" />
+          </g>
+          <circle cx="310" cy="272" r="10" fill="#2ee6a8" />
+          <text x="395" y="150" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="20" fill="#2ee6a8">112.9, through the wall</text>
+          {/* ear trumpet */}
+          <path d="M700 380 L820 250 l26 22 L726 402 Z" fill="#3b1470" stroke="#ffd94d" strokeWidth="3" />
+          <ellipse cx="834" cy="260" rx="20" ry="30" fill="#ffd94d" transform="rotate(38 834 260)" />
+          <path d="M700 380 q-14 30 4 52" fill="none" stroke="#ffd94d" strokeWidth="5" />
+          {/* vinyl of silence */}
+          <circle cx="930" cy="380" r="62" fill="#12081f" stroke="#ffd94d" strokeWidth="3" className="art-spin-slow" />
+          <circle cx="930" cy="380" r="20" fill="#5c1a4a" stroke="#ffd94d" strokeWidth="2" />
+          <path d="M930 330 v100 M880 380 h100" stroke="#6b5b95" strokeWidth="1.6" opacity="0.7" />
+          <text x="560" y="528" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="19" fill="#6b5b95">
+            the listening room — shhh, it's humming
+          </text>
+        </g>
+      )}
+      {/* door back */}
+      <g>
+        <path d="M1018 470 V356 a26 26 0 0 1 52 0 V470 Z" fill="#241047" stroke="#ffd94d" strokeWidth="2.5" />
+        <path d="M1028 470 V366 a16 16 0 0 1 32 0 V470 Z" fill="#ffe9a8" opacity="0.3" className="art-glow-pulse" />
+        <text x="1044" y="340" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#ffd94d">MAIN HALL</text>
+      </g>
+      <rect y="470" width="1120" height="80" fill="#0d0620" />
     </svg>
   );
 }
