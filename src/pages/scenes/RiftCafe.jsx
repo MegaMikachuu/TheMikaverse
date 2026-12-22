@@ -6,8 +6,8 @@ import CoffeeTarot from "../../components/cafe/CoffeeTarot.jsx";
 import { SCENES } from "../../data/scenes.js";
 import { CAFE_MENU, loadCafeSave, writeCafeSave } from "../../data/riftCafe.js";
 import { noxEntryGreeting, noxGreetingNode } from "../../data/noxCafe.js";
-import { cafeMusic } from "../../audio/cafeMusic.js";
-import { uiClick } from "../../audio/sound.js";
+import { cafeMusic, cafeDoorChime } from "../../audio/cafeMusic.js";
+import { uiClick, isAudioUnlocked, onUnlock } from "../../audio/sound.js";
 import { useSave } from "../../save/SaveContext.jsx";
 import { useMetVariants } from "../../variants/useMetVariants.js";
 import "../../components/cafe/Cafe.css";
@@ -60,15 +60,27 @@ export default function RiftCafe() {
 
   // Cozy jazz while you're here; ducks under 112.9 ON AIR,
   // obeys global mute. Starts on first gesture (autoplay
-  // rules), stops when you leave the café.
+  // rules), stops when you leave the café. The door chime
+  // rings once as you walk in (Mikachu, Dec 22, 2026) — on
+  // entry if audio is awake, else on the first gesture.
   useEffect(() => {
     const kick = () => cafeMusic.start();
     cafeMusic.start();
+    let chimed = false;
+    const chime = () => {
+      if (chimed) return;
+      chimed = true;
+      cafeDoorChime();
+    };
+    let offUnlock = null;
+    if (isAudioUnlocked()) chime();
+    else offUnlock = onUnlock(chime);
     window.addEventListener("pointerdown", kick);
     window.addEventListener("keydown", kick);
     return () => {
       window.removeEventListener("pointerdown", kick);
       window.removeEventListener("keydown", kick);
+      offUnlock?.();
       cafeMusic.stop();
     };
   }, []);

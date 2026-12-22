@@ -302,6 +302,57 @@ export function openMicHarmony() {
   cupClink(t0 + 0.7);
 }
 
+// ---------- café door chime (Dec 22, 2026) ----------
+// Mikachu: "the cafe ofc need a chime when you walk in."
+// A cute two-note shop bell over the door (ding-dong, E6 →
+// B5, with bell harmonics), a soft door whoosh under it,
+// and one tiny helper-helper cup clink answering from the
+// counter. Rings once per entry; mute wins, as everywhere.
+
+export function cafeDoorChime() {
+  if (isMuted() || !ready()) return;
+  const t0 = ctx.currentTime + 0.02;
+  // Door whoosh: warm air + candlelight escaping.
+  const dur = 0.5;
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 0.8;
+  bp.frequency.setValueAtTime(700, t0);
+  bp.frequency.exponentialRampToValueAtTime(1600, t0 + dur * 0.6);
+  const wg = ctx.createGain();
+  wg.gain.setValueAtTime(0.0001, t0);
+  wg.gain.exponentialRampToValueAtTime(0.02, t0 + 0.12);
+  wg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp).connect(wg).connect(master);
+  src.start(t0);
+  // The bell itself: ding… dong, bright but gentle.
+  [
+    { f: 1318.51, t: t0 + 0.03, vol: 0.055 }, // E6 ding
+    { f: 987.77, t: t0 + 0.24, vol: 0.045 }, // B5 dong
+  ].forEach(({ f, t, vol }) => {
+    [[1, vol], [2.76, vol * 0.35], [5.4, vol * 0.12]].forEach(([mul, v]) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = f * mul;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+      osc.connect(g).connect(master);
+      osc.start(t);
+      osc.stop(t + 1.7);
+    });
+  });
+  // A tiny helper answers with a cup, from behind the counter.
+  cupClink(t0 + 0.62);
+}
+
 // ---------- coffee tarot sounds ----------
 
 export function coffeePour() {

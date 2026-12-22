@@ -36,6 +36,7 @@ import GlitchLogin from "./components/GlitchLogin.jsx";
 import SaveIndicator from "./components/SaveIndicator.jsx";
 import { SaveProvider, useSave } from "./save/SaveContext.jsx";
 import { unlockAudio, onUnlock, isMuted, mouseClick, windowOpen, iconBlip, uiClick } from "./audio/sound.js";
+import { setPlaceTheme, clearPlaceTheme, themeForPath } from "./audio/placeMusic.js";
 
 import "./App.css";
 
@@ -128,9 +129,8 @@ function FullscreenButton({ isFullscreen, onToggle }) {
   );
 }
 
-function DesktopShell({ onOpenProfile, onJackOut }) {
+function DesktopShell({ onOpenProfile, onJackOut, musicEnabled }) {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const current = locationForPath(pathname);
   const { recordVisit } = useSave();
 
@@ -235,6 +235,25 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [radioOpen, closed, zOrder]);
+
+  // Place music (Dec 22, 2026): everywhere has its own
+  // music. The conductor crossfades per route; a closed or
+  // minimized window means the bare desktop, which has its
+  // own theme. Places with their own music (Grudge, Café,
+  // Check Out) map to null — silence from the conductor, no
+  // stacking. Held silent while the startup front door owns
+  // the screen so the dial-up is heard clean.
+  useEffect(() => {
+    if (!musicEnabled) {
+      clearPlaceTheme("desktop-shell");
+      return;
+    }
+    setPlaceTheme(
+      closed || minimized ? "desktop" : themeForPath(pathname),
+      "desktop-shell"
+    );
+  }, [pathname, closed, minimized, musicEnabled]);
+  useEffect(() => () => clearPlaceTheme("desktop-shell"), []);
 
   const hasOpenWindow = (!closed && !minimized) || radioOpen;
   return (
@@ -361,11 +380,20 @@ function AppInner() {
   const [startupRun, setStartupRun] = useState(0);
   const [profileOpen, setProfileOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { hasProfile } = useSave();
   const initialPathRef = useRef(
     typeof window !== "undefined" ? window.location.pathname : "/"
   );
   const startupArmed = startupRun > 0 || initialPathRef.current === "/";
+
+  // The World lives outside the desktop shell; its theme is
+  // conducted here. Owner tags keep the two shells' handoffs
+  // from killing each other's music mid-crossfade.
+  useEffect(() => {
+    if (pathname === "/world") setPlaceTheme("world", "world-shell");
+    else clearPlaceTheme("world-shell");
+  }, [pathname]);
 
   const jackOut = useCallback(() => {
     navigate("/");
@@ -432,7 +460,13 @@ function AppInner() {
         <Route path="/citadel" element={<Navigate to="/codex" replace />} />
         <Route
           path="*"
-          element={<DesktopShell onOpenProfile={openProfile} onJackOut={jackOut} />}
+          element={
+            <DesktopShell
+              onOpenProfile={openProfile}
+              onJackOut={jackOut}
+              musicEnabled={!startupArmed || startupDone}
+            />
+          }
         />
       </Routes>
 

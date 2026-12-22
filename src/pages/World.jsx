@@ -14,8 +14,8 @@ import {
   bark,
   iconBlip,
   uiClick,
-  ambience,
 } from "../audio/sound.js";
+import { setPlaceMusicPaused } from "../audio/placeMusic.js";
 import "./World.css";
 
 // ============================================================
@@ -475,17 +475,20 @@ export default function World({ onOpenProfile }) {
   );
 
   const [verdictIndex, setVerdictIndex] = useState(0);
-  const [ambienceOn, setAmbienceOn] = useState(false);
+  // Place music (Dec 22, 2026): the World's starfield theme
+  // is conducted in App.jsx and plays on entry like every
+  // other place; this toggle pauses/resumes it in place
+  // instead of stacking a second hum on top.
+  const [ambienceOn, setAmbienceOn] = useState(true);
 
   const toggleAmbience = useCallback(() => {
     setAmbienceOn((on) => {
-      if (on) ambience.stop();
-      else ambience.start();
+      setPlaceMusicPaused(on);
       return !on;
     });
   }, []);
 
-  useEffect(() => () => ambience.stop(), []);
+  useEffect(() => () => setPlaceMusicPaused(false), []);
 
   // Luna judges the Glitch — by name, when she knows it.
   // She can sense lies; the badge is real.
@@ -679,7 +682,7 @@ export default function World({ onOpenProfile }) {
             className="world-hud-btn is-optional"
             onClick={toggleAmbience}
             aria-pressed={ambienceOn}
-            title="Toggle the soft starfield hum"
+            title="Toggle the World's starfield music"
           >
             {ambienceOn ? "♪ hum: on" : "♪ hum: off"}
           </button>
