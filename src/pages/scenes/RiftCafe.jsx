@@ -3,6 +3,7 @@ import LocationScene from "../../components/LocationScene.jsx";
 import { RiftCafeArt } from "../../components/scenes/SceneArt.jsx";
 import NoxEncounter from "../../components/cafe/NoxEncounter.jsx";
 import CoffeeTarot from "../../components/cafe/CoffeeTarot.jsx";
+import CafeOrder from "../../components/cafe/CafeOrder.jsx";
 import { SCENES } from "../../data/scenes.js";
 import { CAFE_MENU, loadCafeSave, writeCafeSave } from "../../data/riftCafe.js";
 import { noxEntryGreeting, noxGreetingNode } from "../../data/noxCafe.js";
@@ -39,6 +40,7 @@ export default function RiftCafe() {
   const [talkOpen, setTalkOpen] = useState(false);
   const [greeting, setGreeting] = useState("first-0");
   const [tarotOpen, setTarotOpen] = useState(false);
+  const [orderOpen, setOrderOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const { save, updateRapport, recordRapportVisit } = useSave();
@@ -187,6 +189,9 @@ export default function RiftCafe() {
         <button type="button" className="cafe-btn is-gold" onClick={() => { uiClick(); openTalk("openmic-0"); }}>
           🎤 open mic sign-up
         </button>
+        <button type="button" className="cafe-btn" onClick={() => { uiClick(); setOrderOpen(true); }}>
+          🧁 order at the counter
+        </button>
         <button type="button" className="cafe-btn" onClick={() => { uiClick(); setTarotOpen(true); }}>
           ☕ coffee tarot (Nox reads)
         </button>
@@ -199,11 +204,25 @@ export default function RiftCafe() {
         open={talkOpen}
         startAt={greeting}
         level={level}
+        used={rapport?.used || []}
         glitchName={glitchName}
         onClose={() => setTalkOpen(false)}
         onAffinity={gainAffinity}
+        onTopicSeen={(id) =>
+          updateRapport("nox", (entry) => ({
+            used: (entry.used || []).includes(id)
+              ? entry.used
+              : [...(entry.used || []), id],
+          }))
+        }
         onOpenTarot={() => setTarotOpen(true)}
         onPerformed={recordPerformance}
+      />
+
+      <CafeOrder
+        open={orderOpen}
+        onClose={() => setOrderOpen(false)}
+        onTriedNew={() => gainAffinity(1)}
       />
 
       <CoffeeTarot

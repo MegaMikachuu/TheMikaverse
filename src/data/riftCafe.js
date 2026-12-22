@@ -397,9 +397,14 @@ export function loadCafeSave() {
           ? parsed.collection
           : {},
       pulls: Number.isFinite(parsed.pulls) ? parsed.pulls : 0,
+      // Ordering collection (Dec 22, 2026, cafeOrders.js):
+      // tried = { itemId: count }, orders = lifetime orders.
+      tried:
+        parsed.tried && typeof parsed.tried === "object" ? parsed.tried : {},
+      orders: Number.isFinite(parsed.orders) ? parsed.orders : 0,
     };
   } catch {
-    return { daily: null, collection: {}, pulls: 0, openMic: { performances: 0, lastVibe: null } };
+    return { daily: null, collection: {}, pulls: 0, openMic: { performances: 0, lastVibe: null }, tried: {}, orders: 0 };
   }
 }
 

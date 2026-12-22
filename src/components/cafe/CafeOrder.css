@@ -1,0 +1,230 @@
+/* Rift Café ordering (Dec 22, 2026): order at Nox's counter,
+   brewing, served art, collection grid. Mirrors the tarot /
+   menu frame so the café stays one cozy room. */
+
+.cafe-order {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: var(--dock-h, 56px);
+  z-index: 120;
+  display: flex;
+  align-items: stretch;
+}
+
+.cafe-order-frame {
+  position: relative;
+  width: min(820px, 100%);
+  height: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 18px 16px 28px;
+  background: linear-gradient(180deg, rgba(36, 16, 51, 0.98), rgba(18, 8, 32, 0.98));
+  border-left: 3px solid #ff8fb5;
+  border-right: 3px solid #ff8fb5;
+  color: #fff6e3;
+  font-family: "VT323", monospace;
+}
+
+.cafe-order-title {
+  margin: 4px 48px 4px 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: 1rem;
+  color: #ffd94d;
+  line-height: 1.5;
+}
+
+.cafe-order-sub {
+  margin: 0 0 6px;
+  font-size: 19px;
+  line-height: 1.4;
+  color: #f3d9ec;
+}
+
+.cafe-order-head {
+  margin: 18px 0 10px;
+  font-size: 23px;
+  color: #ff8fb5;
+  letter-spacing: 0.5px;
+}
+
+.cafe-order-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.cafe-order-item {
+  min-height: 44px;
+  text-align: center;
+  padding: 12px 12px 14px;
+  font-family: "VT323", monospace;
+  color: #fff3d6;
+  background: #1c1030;
+  border: 2px solid;
+  border-color: #ff8fb5 #2b0f22 #2b0f22 #ff8fb5;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.cafe-order-item:hover,
+.cafe-order-item:focus-visible {
+  background: #2e1850;
+  outline: 2px solid #ffd94d;
+  outline-offset: 1px;
+}
+
+.cafe-order-item.is-tried {
+  border-color: #2ee6a8 #0b241c #0b241c #2ee6a8;
+}
+
+.cafe-order-item-name { font-size: 21px; color: #ffd94d; line-height: 1.15; }
+.cafe-order-item-price { font-size: 16px; color: #2ee6a8; }
+.cafe-order-item-blurb { font-size: 17px; line-height: 1.35; color: #f7e8f3; }
+
+.cafe-order-badge {
+  font-style: normal;
+  font-size: 15px;
+  color: #1c1030;
+  background: #ffd94d;
+  padding: 1px 7px;
+  border-radius: 8px;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+.cafe-order-tried {
+  font-style: normal;
+  font-size: 15px;
+  color: #2ee6a8;
+  white-space: nowrap;
+}
+
+.cafe-order-art {
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.cafe-order-brewing,
+.cafe-order-served {
+  text-align: center;
+  padding: 22px 10px 8px;
+}
+
+.cafe-order-brew-art {
+  animation: cafe-order-bob 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes cafe-order-bob {
+  from { transform: translateY(0) rotate(-1deg); }
+  to { transform: translateY(-7px) rotate(1deg); }
+}
+
+.cafe-order-brew-line {
+  font-size: 22px;
+  color: #f3d9ec;
+  margin: 10px 0 2px;
+}
+
+.cafe-order-served-art {
+  animation: cafe-order-serve 0.55s ease-out;
+}
+
+@keyframes cafe-order-serve {
+  from { transform: translateY(26px) scale(0.92); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.cafe-order-new {
+  margin: 6px 0 0;
+  font-size: 20px;
+  color: #2ee6a8;
+  letter-spacing: 1px;
+}
+
+.cafe-order-served-name {
+  margin: 6px 0 4px;
+  font-size: 30px;
+  color: #ffd94d;
+}
+
+.cafe-order-taste {
+  margin: 0 auto 10px;
+  max-width: 560px;
+  font-size: 21px;
+  line-height: 1.45;
+  color: #fff6e3;
+}
+
+.cafe-order-count {
+  margin: 0 0 16px;
+  font-size: 18px;
+  color: #ff8fb5;
+}
+
+.cafe-order-collection {
+  margin-top: 24px;
+  border-top: 2px dashed rgba(255, 143, 181, 0.45);
+  padding-top: 12px;
+}
+
+.cafe-order-collection h3 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  color: #ffd94d;
+}
+
+.cafe-order-coll-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.cafe-order-slot {
+  position: relative;
+  min-height: 104px;
+  padding: 8px 4px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px solid rgba(255, 143, 181, 0.25);
+  color: #8f7bb5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.cafe-order-slot.is-found {
+  border-color: #2ee6a8;
+  color: #fff6e3;
+  background: rgba(46, 230, 168, 0.07);
+}
+
+.cafe-order-slot-q { font-size: 34px; line-height: 1.2; }
+.cafe-order-slot-name { font-size: 15px; line-height: 1.15; }
+
+.cafe-order-slot-count {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 15px;
+  color: #ffd94d;
+}
+
+@media (max-width: 520px) {
+  .cafe-order-grid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); }
+  .cafe-order-item-blurb { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cafe-order-brew-art,
+  .cafe-order-served-art { animation: none; }
+}

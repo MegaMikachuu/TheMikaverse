@@ -394,3 +394,98 @@ export function tarotReveal() {
   });
   cupClink(ctx.currentTime + 0.05);
 }
+
+// ---------- café ordering sounds (Dec 22, 2026) ----------
+// Mikachu: "a cute little sound of like coffee shit."
+// Steam wand hiss, cup set down on the counter, a happy
+// sip, the pastry-case ding, and a served sparkle. All
+// synth, mute wins, gentle volumes under the jazz.
+
+function noiseBurst({ dur, type = "bandpass", freqFrom, freqTo, q = 1, vol = 0.04, delay = 0 }) {
+  const t0 = ctx.currentTime + delay;
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = type;
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(freqFrom, t0);
+  if (freqTo) filter.frequency.exponentialRampToValueAtTime(freqTo, t0 + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + dur * 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(filter).connect(g).connect(master);
+  src.start(t0);
+}
+
+// Steam wand: shhhh-tss, milk getting silky.
+export function steamWand() {
+  if (isMuted() || !ready()) return;
+  noiseBurst({ dur: 0.9, type: "highpass", freqFrom: 3500, vol: 0.028 });
+  noiseBurst({ dur: 0.5, freqFrom: 900, freqTo: 500, q: 2.5, vol: 0.02, delay: 0.15 });
+}
+
+// Cup meets counter: soft ceramic thunk + clink.
+export function cupSetDown() {
+  if (isMuted() || !ready()) return;
+  const t0 = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(320, t0);
+  osc.frequency.exponentialRampToValueAtTime(180, t0 + 0.09);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+  osc.connect(g).connect(master);
+  osc.start(t0);
+  osc.stop(t0 + 0.2);
+  cupClink(t0 + 0.03);
+}
+
+// A happy little sip: tiny upward slurp.
+export function sipSound() {
+  if (isMuted() || !ready()) return;
+  noiseBurst({ dur: 0.28, freqFrom: 600, freqTo: 1800, q: 3, vol: 0.03 });
+  noiseBurst({ dur: 0.18, freqFrom: 900, freqTo: 2200, q: 3, vol: 0.02, delay: 0.34 });
+}
+
+// Pastry case / oven ding: bright service bell.
+export function pastryDing() {
+  if (isMuted() || !ready()) return;
+  const t0 = ctx.currentTime;
+  [[1567.98, 0.05], [2093, 0.028], [2637, 0.014]].forEach(([f, v]) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+    osc.connect(g).connect(master);
+    osc.start(t0);
+    osc.stop(t0 + 1.2);
+  });
+}
+
+// Served! A little sparkle arpeggio, Nox humming along.
+export function servedSparkle() {
+  if (isMuted() || !ready()) return;
+  [659.25, 880, 1108.73].forEach((f, i) => {
+    const t0 = ctx.currentTime + i * 0.08;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.04, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
+    osc.connect(g).connect(master);
+    osc.start(t0);
+    osc.stop(t0 + 1);
+  });
+}
