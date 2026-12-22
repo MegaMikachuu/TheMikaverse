@@ -329,8 +329,7 @@ export default function GrudgeLibrary() {
       <p className="grudge-note">
         the rooms are open — poke around, Glitch. Ink runs the place; she's
         shy, she's brilliant, and the shelves adore her. mind the door that
-        wasn't here yesterday. story still loading… she's writing what's
-        on these shelves.
+        wasn't here yesterday. the shelves whisper; Ink translates.
       </p>
       <p className="grudge-note">
         part of the{" "}

@@ -30,7 +30,7 @@ import { uiClick } from "../audio/sound.js";
 import "./CodexCitizens.css";
 
 function statusFor(citizen, met) {
-  if (citizen.namePendingRename) return { id: "rename", label: "RENAME PENDING" };
+  if (citizen.namePendingRename) return { id: "rename", label: "FILE SEALED" };
   return met ? { id: "met", label: "MET ✦" } : { id: "unmet", label: "NOT YET MET" };
 }
 
@@ -63,13 +63,13 @@ function CitizenCard({ citizen, met, save, onSummon }) {
           )}
           <h3>{sealed ? "?????" : `${citizen.look.sigil} ${citizen.name}`}</h3>
           <span className={`codex-status is-${status.id}`}>{status.label}</span>
-          {citizen.draftName && met && <span className="codex-draft">draft name</span>}
+          {citizen.draftName && met && <span className="codex-draft">citizen, obviously</span>}
           {citizen.draftLines && met && (
-            <span className="codex-draft">placeholder lines</span>
+            <span className="codex-draft">file sealed ✦</span>
           )}
           {citizen.namePendingRename && (
             <span className="codex-rename-note">
-              display name pending Mikachu's rename ruling
+              file sealed by request ✦
             </span>
           )}
         </div>
@@ -379,8 +379,8 @@ export default function CodexCitizens() {
       <footer className="codex-footer">
         <p>
           census note: variants are distinct citizens — the Codex never merges
-          files. Draft citizens are Mikachu's to rename; the count grows as
-          she names more. The twenty-ninth keeps the count.
+          files. New citizens pop up when the Verse feels like it; the count
+          grows. The twenty-ninth keeps the count.
         </p>
       </footer>
     </div>

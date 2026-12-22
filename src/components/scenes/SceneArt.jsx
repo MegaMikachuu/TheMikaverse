@@ -1314,7 +1314,7 @@ export function GrudgePortalAlcoveArt({ portal = "blue" }) {
         <rect x="850" y="230" width="150" height="96" fill="#241047" stroke="#b98cff" strokeWidth="2.5" />
         <text x="925" y="262" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#cdbcf0">WHERE DOES</text>
         <text x="925" y="284" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="17" fill="#cdbcf0">IT LEAD?</text>
-        <text x="925" y="308" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#6b5b95">story loading…</text>
+        <text x="925" y="308" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="14" fill="#6b5b95">ask the shelves</text>
       </g>
       {/* doorway back */}
       <g>
@@ -1858,7 +1858,7 @@ export function RadioStudioArt({ playing = false }) {
         <circle cx="400" cy="246" r="16" fill="#ffd94d" opacity={playing ? 0.3 : 0.12} className={playing ? "art-glow-pulse" : undefined} />
         <rect x="356" y="398" width="88" height="14" fill="#12081f" stroke="#6b5b95" strokeWidth="2" />
         <rect x="392" y="412" width="16" height="30" fill="#12081f" />
-        <text x="400" y="470" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#6b5b95">the DJ chair — story loading…</text>
+        <text x="400" y="470" textAnchor="middle" fontFamily="'VT323', monospace" fontSize="16" fill="#6b5b95">the DJ chair — mic warm, name in the static</text>
       </g>
       {/* mixtape desk: cassettes + sharpie */}
       <g>

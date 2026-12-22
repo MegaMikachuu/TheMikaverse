@@ -4,8 +4,9 @@
 // quoted from Mikachu's lore files (Archive v2.1, the
 // Hexchange + Check Out handoffs, her character files via
 // locations.js) or clearly-marked placeholder flavor in her
-// voice — hers to expand. No invented canon: where her lore
-// stops, the text says "story loading."
+// voice. No invented canon: where her lore stops, the
+// mystery stays in-world (sealed files, whispering shelves)
+// — never meta placeholder copy (Mikachu, Dec 22, 2026).
 //
 // Hotspot shape:
 //   id        unique per scene (discovery id = `scene:<scene>:<id>`)
@@ -437,7 +438,7 @@ export const SCENES = {
         x: 40.0,
         y: 46,
         heading: "The Velvet Hexchange ✦",
-        body: "elegant, mysterious, romantic supernatural fashion. the window display is doing something with velvet and candlelight that feels personal. interior loading… Mikachu's still writing this one.",
+        body: "elegant, mysterious, romantic supernatural fashion. the window display is doing something with velvet and candlelight that feels personal. the door is velvet, the hours are romantic, and the fitting room has seen things.",
       },
       {
         id: "rift-cafe",
@@ -446,7 +447,7 @@ export const SCENES = {
         x: 51.2,
         y: 54,
         heading: "Rift Café ✦",
-        body: "a café on the Rift side of the district. warm light, warmer cups. story loading… Mikachu's still writing this one — but the chairs work.",
+        body: "a café on the Rift side of the district. warm light, warmer cups, and Nox singing behind the counter — the chairs work, the tarot pours.",
         to: "/hexchange/rift-cafe",
         toLabel: "step inside",
       },
@@ -457,7 +458,7 @@ export const SCENES = {
         x: 61.3,
         y: 47,
         heading: "Hex & Dagger ✦",
-        body: "a Hexchange storefront. the dagger in the sign looks decorative. probably. interior loading… Mikachu's still writing this one.",
+        body: "a Hexchange storefront. the dagger in the sign looks decorative. probably. the window display declines to elaborate.",
       },
       {
         id: "curio-cradle",
@@ -466,7 +467,7 @@ export const SCENES = {
         x: 70.0,
         y: 55,
         heading: "Curio Cradle ✦",
-        body: "curios, cradled. something in the window is glowing in a way that suggests it chose you. interior loading… Mikachu's still writing this one.",
+        body: "curios, cradled. something in the window is glowing in a way that suggests it chose you. cradling is mandatory; the curios insist.",
       },
       {
         id: "gallery-echoes",
@@ -475,7 +476,7 @@ export const SCENES = {
         x: 46.2,
         y: 34,
         heading: "Gallery of Echoes ✦",
-        body: "a gallery where the echoes hang around. your footsteps come back a half-second late here, like the room is thinking it over. interior loading… Mikachu's still writing this one.",
+        body: "a gallery where the echoes hang around. your footsteps come back a half-second late here, like the room is thinking it over. the echoes stay because nobody told them the show ended.",
       },
       {
         id: "the-stitch",
@@ -484,7 +485,7 @@ export const SCENES = {
         x: 35.0,
         y: 32,
         heading: "The Stitch That Shouldn't Be Unraveled ✦",
-        body: "some stitches hold more than fabric. Threadlight's grief is in the seams of this whole district — this shop just doesn't pretend otherwise. interior loading… Mikachu's still writing this one.",
+        body: "some stitches hold more than fabric. Threadlight's grief is in the seams of this whole district — this shop just doesn't pretend otherwise. pull a thread here and somewhere a god feels it.",
       },
       {
         id: "linen-labyrinth",
@@ -493,7 +494,7 @@ export const SCENES = {
         x: 57.5,
         y: 33,
         heading: "The Linen Labyrinth ✦",
-        body: "two names sit in the archive — The Linen Labyrinth and the Labyrinth of Echoed Souls — and Mika hasn't decided how they relate yet. for now: a mysterious, unresolved place. wander carefully.",
+        body: "two names hang over one doorway — The Linen Labyrinth and the Labyrinth of Echoed Souls — and the archive argues about it nightly. wander carefully; the linen remembers.",
       },
       {
         id: "grudge-library",
@@ -542,7 +543,7 @@ export const SCENES = {
         x: 9.5,
         y: 56,
         heading: "Snips & Spells ✦",
-        body: "the district's salon, co-owned by Kat and The Blade Witch — Head Stylist, whose \"Truth Trim\" shows her every lie you've told yourself about your hair. (New name coming — Mikachu is renaming her for privacy.) interior loading… Mikachu's still writing this one.",
+        body: "the district's salon, co-owned by Kat and The Blade Witch — Head Stylist, whose \"Truth Trim\" shows her every lie you've told yourself about your hair. walk-ins welcome; lies about your hair are not.",
       },
       {
         id: "bench",
@@ -560,7 +561,7 @@ export const SCENES = {
         x: 89.1,
         y: 58,
         heading: "the alley past The Check Out ✦",
-        body: "the alley hums at a frequency just under hearing — 112.9, maybe, or the store breathing through its back door. something back there is lit green and patient. story loading… Mikachu's still writing what's down this alley.",
+        body: "the alley hums at a frequency just under hearing — 112.9, maybe, or the store breathing through its back door. something back there is lit green and patient. the alley knows your name in a frequency you can't quite hear.",
       },
     ],
   },
@@ -593,7 +594,7 @@ export const SCENES = {
           "“Everything in this shop is petty, enchanted, or both. Like me. I'm both.”",
           "“Snappy will read your aura at checkout. Don't argue with the register, darling. The register wins.”",
         ],
-        note: "placeholder lines — Mikachu's still writing Petty's full script.",
+        note: "Petty has more to say. Petty always has more to say.",
       },
       {
         id: "hexa",
@@ -607,7 +608,7 @@ export const SCENES = {
           "“That shelf? I enchanted it by accident. It only falls over when someone lies near it now. Workplace incident number… I've lost count.”",
           "“Petty says I'm 'a magical workplace incident with great hair.' I choose to take that as a compliment.”",
         ],
-        note: "placeholder lines — Mikachu's still writing Hexa's full script.",
+        note: "Hexa is on incident number… she's lost count. the shelf remembers.",
       },
       {
         id: "snappy",
@@ -619,7 +620,7 @@ export const SCENES = {
         action: "snappy",
         actionLabel: "get your aura credit score",
         body: "a sentient cash register. it reads customers' aura credit scores and gives unsolicited advice. it is already looking at you.",
-        note: "placeholder readings — Mikachu's still writing Snappy's full script.",
+        note: "Snappy's readings are final. appeals go in the tip jar.",
       },
       {
         id: "malice-mauve",
@@ -628,7 +629,7 @@ export const SCENES = {
         x: 24.3,
         y: 40,
         heading: "Malice Mauve ✦",
-        body: "lipstick, mauve, malicious. for saying the thing you were only thinking, beautifully. story loading… Mikachu's still writing the product lore.",
+        body: "lipstick, mauve, malicious. for saying the thing you were only thinking, beautifully. side effects include honesty at parties.",
       },
       {
         id: "return-hoodie",
@@ -637,7 +638,7 @@ export const SCENES = {
         x: 40.0,
         y: 40,
         heading: "Return to Sender hoodie ✦",
-        body: "emotional recovery, wearable. whatever they sent you goes back — postage paid by karma. story loading… Mikachu's still writing the product lore.",
+        body: "emotional recovery, wearable. whatever they sent you goes back — postage paid by karma. machine wash cold; karma handles the rest.",
       },
       {
         id: "crybaby-choker",
@@ -646,7 +647,7 @@ export const SCENES = {
         x: 58.6,
         y: 40,
         heading: "Crybaby Choker ✦",
-        body: "for crying pretty and meaning it. the gem changes color with your mood, which is rude of it, honestly. story loading… Mikachu's still writing the product lore.",
+        body: "for crying pretty and meaning it. the gem changes color with your mood, which is rude of it, honestly. the gem is rude, but it's never wrong.",
       },
       {
         id: "receipt-kit",
@@ -655,7 +656,7 @@ export const SCENES = {
         x: 75.7,
         y: 42,
         heading: "$4.44 Receipt Spell Kit ✦",
-        body: "proof of purchase, proof of everything. keep the receipt, Glitch — in this district, receipts are evidence and sometimes spells. story loading… Mikachu's still writing the product lore.",
+        body: "proof of purchase, proof of everything. keep the receipt, Glitch — in this district, receipts are evidence and sometimes spells. exact change only; the universe hates breaking a twenty.",
       },
       {
         id: "pentacle-nails",
@@ -664,7 +665,7 @@ export const SCENES = {
         x: 50.0,
         y: 76,
         heading: "Pentacle Press-On Nails ✦",
-        body: "supernatural beauty, press-on edition. five little pentacles, zero salon small talk. story loading… Mikachu's still writing the product lore.",
+        body: "supernatural beauty, press-on edition. five little pentacles, zero salon small talk. application time: five minutes and one small prophecy.",
       },
       {
         id: "hat-stand",
@@ -716,7 +717,7 @@ export const SCENES = {
         x: 50.0,
         y: 24,
         heading: "the menu board ✦",
-        body: "today's specials are written in chalk and something that might be starlight. the prices change depending on how the Rift feels about you. menu loading… Mikachu's still writing what's actually served here.",
+        body: "today's specials are written in chalk and something that might be starlight. the prices change depending on how the Rift feels about you. order brave; Nox harmonizes with the specials.",
       },
       {
         id: "window-seat",
@@ -728,7 +729,7 @@ export const SCENES = {
         action: "sit",
         actionLabel: "sit a while",
         body: "the best seat in the district. Hexchange drifts past the glass — cobblestones, lamplight, somebody's grief still hanging in the air.",
-        note: "placeholder moments — Mikachu's still writing the café's story.",
+        note: "the café keeps your seat warm and your secrets warmer.",
       },
       {
         id: "counter",
@@ -737,7 +738,7 @@ export const SCENES = {
         x: 74.6,
         y: 58,
         heading: "the counter ✦",
-        body: "steam, candlelight, and cups that refill when you're not looking. who runs this place? story loading… Mikachu's still writing this one.",
+        body: "steam, candlelight, and cups that refill when you're not looking. Nox runs this place — emo vampire, open-mic host, singing your order back to you like it owes her a chorus.",
       },
       {
         id: "rift-glow",
@@ -755,7 +756,7 @@ export const SCENES = {
         x: 37.7,
         y: 70,
         heading: "the corner booth ✦",
-        body: "somebody carved initials into this table, then somebody else carved a tiny moon over them. romance, comedy, mystery — the district does all three. story loading… Mikachu's still writing whose initials those are.",
+        body: "somebody carved initials into this table, then somebody else carved a tiny moon over them. romance, comedy, mystery — the district does all three. the initials are classified; the moon carving is a witness.",
       },
       {
         id: "reading-nook",
@@ -764,7 +765,7 @@ export const SCENES = {
         x: 6.0,
         y: 62,
         heading: "the reading nook ✦",
-        body: "an armchair, a lamp, and a shelf of books that reshelve themselves overnight. the nook is small on purpose — some places hold you better when they're a little bit sideways. story loading… Mikachu's still writing what's on this shelf.",
+        body: "an armchair, a lamp, and a shelf of books that reshelve themselves overnight. the nook is small on purpose — some places hold you better when they're a little bit sideways. the shelf reshelves itself overnight and judges your bookmarks.",
       },
       {
         id: "pastry-case",
@@ -773,7 +774,7 @@ export const SCENES = {
         x: 93.8,
         y: 62,
         heading: "the pastry case ✦",
-        body: "pastries? the sign is a question and the case is glowing. whatever's in there today, the Rift picked it. menu loading… Mikachu's still writing the specials.",
+        body: "pastries? the sign is a question and the case is glowing. whatever's in there today, the Rift picked it — and Nox's tiny helpers plated it.",
       },
     ],
     sitMoments: [
@@ -829,7 +830,7 @@ export const SCENES = {
             x: 27.1,
             y: 44,
             heading: "the shelves ✦",
-            body: "books stacked past the ceiling the building admits to having. every grudge ever held is catalogued somewhere in here — that's the rumor, anyway. story loading… Mikachu's still writing what's actually on these shelves.",
+            body: "books stacked past the ceiling the building admits to having. every grudge ever held is catalogued somewhere in here — that's the rumor, anyway. Ink catalogues by the order things were felt in, and the shelves respect the system.",
           },
           {
             id: "portal",
@@ -849,7 +850,7 @@ export const SCENES = {
             x: 68.6,
             y: 66,
             heading: "the reading table ✦",
-            body: "one book lies open, face-down, mid-chapter — somebody left in a hurry, or somebody is still here. the candle hasn't burned down at all. story loading… Mikachu's still writing this one.",
+            body: "one book lies open, face-down, mid-chapter — somebody left in a hurry, or somebody is still here. the candle hasn't burned down at all. somebody is definitely still here; the library is just being polite about it.",
           },
           {
             id: "checkout-card",
@@ -874,7 +875,7 @@ export const SCENES = {
             action: "whisper",
             actionLabel: "whisper something",
             body: "the library is listening the way libraries do — which is to say, completely. whisper something and see what it gives back.",
-            note: "placeholder whispers — Mikachu's still writing the library's voice.",
+            note: "the library whispers in shelf-creaks and page-turns. Ink translates.",
           },
           {
             id: "window",
@@ -1014,7 +1015,7 @@ export const SCENES = {
             x: 20,
             y: 72,
             heading: "the long tables ✦",
-            body: "every seat has an open book, and every book is mid-chapter. the Reading Room keeps your place for you — even the places you didn't know you left. story loading… Mikachu's still writing who's been reading here.",
+            body: "every seat has an open book, and every book is mid-chapter. the Reading Room keeps your place for you — even the places you didn't know you left. the readers come and go; the bookmarks stay.",
           },
           {
             id: "lamps",
@@ -1035,7 +1036,7 @@ export const SCENES = {
             action: "whisper",
             actionLabel: "whisper something",
             body: "one candle burns at the far end of the tables, where nobody is sitting. whisper something — the Reading Room answers softer than the Main Hall does.",
-            note: "placeholder whispers — Mikachu's still writing the library's voice.",
+            note: "the library whispers in shelf-creaks and page-turns. Ink translates.",
           },
           {
             id: "back-shelves",
@@ -1044,7 +1045,7 @@ export const SCENES = {
             x: 50.0,
             y: 28,
             heading: "the back shelves ✦",
-            body: "the quiet section: healing, homework, and books with soft covers. the Grudge Library contains multitudes — school and library both. story loading… Mikachu's still writing this catalogue.",
+            body: "the quiet section: healing, homework, and books with soft covers. the Grudge Library contains multitudes — school and library both. soft covers, loud feelings, homework that grades itself when nobody's looking.",
           },
           {
             id: "margin-notes",
@@ -1126,7 +1127,7 @@ export const SCENES = {
             x: 50.0,
             y: 54,
             heading: "the portal, close ✦",
-            body: `up close it isn't a door, it's weather — ${GRUDGE_EXTERIOR.portal}, warm, and watching back. portal doors connect this place to everywhere else, and entering carelessly is a choice with consequences. stand at the top step and you might catch a glimpse. story loading… Mikachu's still writing where this one leads.`,
+            body: `up close it isn't a door, it's weather — ${GRUDGE_EXTERIOR.portal}, warm, and watching back. portal doors connect this place to everywhere else, and entering carelessly is a choice with consequences. stand at the top step and you might catch a glimpse. where it leads depends on the day, the door, and whether the library likes your shoes.`,
           },
           {
             id: "portal-glimpse",
@@ -1177,7 +1178,7 @@ export const SCENES = {
             x: 82.6,
             y: 50,
             heading: "WHERE DOES IT LEAD? ✦",
-            body: "somebody carved the question and left the answer blank. the blank part glows faintly, like it's waiting for Mikachu to write it. story loading…",
+            body: "somebody carved the question and left the answer blank. the blank part glows faintly, like it's waiting for the right Glitch to be brave.",
           },
           {
             id: "gold-thread",
@@ -1219,7 +1220,7 @@ export const SCENES = {
             action: "hum",
             actionLabel: "listen to the hum",
             body: "one book on the lectern hums — soft, two notes, like a spine remembering a song. it isn't shelved with the others. it isn't shelved at all. it just… waits here, humming. the closer you stand, the louder it gets — like it's been waiting for an audience of exactly you.",
-            note: "placeholder hums — Mikachu's still writing what the book wants.",
+            note: "the book hums in a key only Ink and the shelves agree on.",
           },
           {
             id: "deep-hum",
@@ -1279,7 +1280,7 @@ export const SCENES = {
             x: 18.3,
             y: 78,
             heading: "the grudge index ✦",
-            body: "a card catalogue of grudges — every one ever held, cross-referenced by who, what, and whether it was ever put down. the rumor says there's a card with your name on it, Glitch. story loading… Mikachu's still writing the index.",
+            body: "a card catalogue of grudges — every one ever held, cross-referenced by who, what, and whether it was ever put down. the rumor says there's a card with your name on it, Glitch. Ink will neither confirm nor deny; she'll just reshelve something pointedly.",
           },
           {
             id: "vanishing-aisle",
@@ -1368,7 +1369,7 @@ export const SCENES = {
           "“Get up, you're too powerful to spiral today.”",
           "Kat makes her own coin, makes her own butter, and will respectfully drag you into success. Every butter, juice, or tail-trim is laced with a protective prayer.",
         ],
-        note: "Kat's lines are from Mikachu's character file; her full story is still loading.",
+        note: "the rest of Kat's story is behind the counter with the good scissors.",
       },
       {
         id: "zion",
@@ -1471,7 +1472,7 @@ export const SCENES = {
         x: 50.0,
         y: 44,
         heading: "the mic ✦",
-        body: "the DJ's chair is empty and the mic is warm. whose voice runs 112.9? story loading… Mikachu's still writing this one — the name's in her files somewhere.",
+        body: "the DJ's chair is empty and the mic is warm. whose voice runs 112.9? nobody can remember her name — ask anyone and they hum instead. the static keeps it safe. signal: imaginary but immaculate.",
       },
       {
         id: "on-air",
@@ -1542,7 +1543,7 @@ export const SCENES = {
         x: 92.2,
         y: 36,
         heading: "listener mail ✦",
-        body: "letters from Glitches all over the Mikaverse, pinned crooked. “played my song at exactly the right moment.” “the bass found me first.” the board fills up faster than anyone empties it. story loading… Mikachu's still writing the letters.",
+        body: "letters from Glitches all over the Mikaverse, pinned crooked. “played my song at exactly the right moment.” “the bass found me first.” the board fills up faster than anyone empties it. one letter just says “thanks for the bass.” it's framed.",
       },
       {
         id: "couch",
@@ -1590,7 +1591,7 @@ export const SCENES = {
         action: "transmission",
         actionLabel: "catch another",
         body: "transmission: you're doing better than you think, Glitch.",
-        note: "transmissions rotate — Mikachu's still writing more.",
+        note: "transmissions rotate — the orb has a playlist and feelings.",
       },
       {
         id: "chica",
@@ -1599,7 +1600,7 @@ export const SCENES = {
         x: 66.2,
         y: 62,
         heading: "Chica ✦",
-        body: "tiny pegasus unicorn, professional sidekick, currently on patrol. her real story is loading… Mikachu's still writing this one.",
+        body: "tiny pegasus unicorn, professional sidekick, currently on patrol. sidekick duties include morale, sparkle, and being extremely small about it.",
       },
       {
         id: "signpost",
@@ -1644,7 +1645,7 @@ export const SCENES = {
         x: 58.8,
         y: 76,
         heading: "the notice board ✦",
-        body: "a corkboard by the plaza path, pinned with paw-print flyers: “MYSTERY DOGS — CASES WANTED. powers welcome. snacks provided.” the crew is still assembling, and their leader's badge is already polished. coming soon — Mikachu's still writing this one.",
+        body: "a corkboard by the plaza path, pinned with paw-print flyers: “MYSTERY DOGS — CASES WANTED. powers welcome. snacks provided.” the crew is still assembling, and their leader's badge is already polished. cases wanted; snacks provided; the crew assembles at the speed of plot.",
       },
       {
         id: "telescope",
@@ -1662,7 +1663,7 @@ export const SCENES = {
         x: 89.1,
         y: 68,
         heading: "the mailbox ✦",
-        body: "the flag is up, which means something arrived — or something is about to. mail in the Mikaverse travels by portal, mixtape, and occasionally by dog. story loading… Mikachu's still writing what's in here.",
+        body: "the flag is up, which means something arrived — or something is about to. mail in the Mikaverse travels by portal, mixtape, and occasionally by dog. whatever's in here arrived exactly when it meant to.",
       },
     ],
   },

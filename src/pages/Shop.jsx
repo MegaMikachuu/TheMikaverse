@@ -36,7 +36,7 @@ export default function Shop() {
 
         <h1>Mikachu's Cosmic Chaos Shop of Wonders</h1>
         <p className="shop-tagline">
-          cosmic chaos, wonders included. the shelves are still loading —
+          cosmic chaos, wonders included. the shelves rearrange themselves when you're not looking —
           new wonders drop soon, Glitch.
         </p>
 
@@ -61,8 +61,7 @@ export default function Shop() {
         )}
 
         <p className="shop-note">
-          story loading… Mikachu's still writing this one. the storm cloud
-          is real though. mind the lightning.
+          the storm cloud is real though. mind the lightning.
         </p>
       </div>
 

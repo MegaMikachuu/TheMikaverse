@@ -45,7 +45,7 @@ export const LOCATIONS = [
     landmark: "shop",
     image: null, // ← "/art/chaos-shop-logo.png" once uploaded
     shopUrl: "https://mikachu29.gumroad.com",
-    blurb: "Mikachu's Cosmic Chaos Shop of Wonders — cosmic chaos, wonders included. story loading… Mikachu's still writing this one.",
+    blurb: "Mikachu's Cosmic Chaos Shop of Wonders — cosmic chaos, wonders included. mind the lightning; the storm cloud has opinions.",
   },
   {
     path: "/codex",
@@ -57,7 +57,7 @@ export const LOCATIONS = [
     wx: 18,
     wy: 32,
     landmark: "tower",
-    blurb: "the Codex holds what the Mikaverse knows. story loading… Mikachu's still writing this one.",
+    blurb: "the Codex holds what the Mikaverse knows — and politely refuses to say the rest out loud.",
   },
   {
     path: "/storyhub",
@@ -69,7 +69,7 @@ export const LOCATIONS = [
     wx: 33,
     wy: 52,
     landmark: "stage",
-    blurb: "the Storytelling Hub — everything here is part of your story. story loading… Mikachu's still writing this one.",
+    blurb: "the Storytelling Hub — everything here is part of your story. yes, even that part. especially that part.",
   },
   {
     path: "/lore",
@@ -93,7 +93,7 @@ export const LOCATIONS = [
     wx: 13,
     wy: 74,
     landmark: "cottage",
-    blurb: "welcome to the Miko. story loading… Mikachu's still writing this one.",
+    blurb: "welcome to the Miko. small shiny things go missing here. no comment.",
   },
   {
     path: "/featureMe",
@@ -105,7 +105,7 @@ export const LOCATIONS = [
     wx: 88,
     wy: 74,
     landmark: "telescope",
-    blurb: "be featured in the Mikaverse. story loading… Mikachu's still writing this one.",
+    blurb: "be featured in the Mikaverse. the spotlight is warm and slightly haunted.",
   },
   {
     path: "/adhd",
@@ -117,7 +117,7 @@ export const LOCATIONS = [
     wx: 29,
     wy: 88,
     landmark: "lighthouse",
-    blurb: "welcome to ADHD — resources for noisy minds, zero judgment. story loading… Mikachu's still writing this one.",
+    blurb: "welcome to ADHD — resources for noisy minds, zero judgment. bring your whole brain; we have snacks for it.",
   },
   {
     path: "/about",
@@ -129,7 +129,7 @@ export const LOCATIONS = [
     wx: 63,
     wy: 86,
     landmark: "house",
-    blurb: "about MikaChu — the Glitch behind the Mikaverse. story loading… Mikachu's still writing this one.",
+    blurb: "about MikaChu — the Glitch behind the Mikaverse. inventor, groomer, menace (affectionate).",
   },
   {
     path: "/contact",
@@ -141,7 +141,7 @@ export const LOCATIONS = [
     wx: 90,
     wy: 92,
     landmark: "mailbox",
-    blurb: "send a transmission. story loading… Mikachu's still writing this one.",
+    blurb: "send a transmission. the mailbox hums back.",
   },
   {
     // Mikachu's school/library location (art sent Dec 17, 2026).
@@ -161,7 +161,7 @@ export const LOCATIONS = [
     wy: 30,
     landmark: "library",
     image: null, // ← her art lands here once uploaded + picked
-    blurb: "the Grudge Library — school, library, and portal doors in the Hexchange District. arrive outside, mind how you enter, and poke the shelves: they whisper back. story loading… Mikachu's still writing this one.",
+    blurb: "the Grudge Library — school, library, and portal doors in the Hexchange District. arrive outside, mind how you enter, and poke the shelves: they whisper back. Ink runs the place; mind the door that wasn't here yesterday.",
   },
   {
     path: "/hexchange",
@@ -259,7 +259,7 @@ export const WORLD = {
       kind: "chica",
       title: "C:\\Mikaverse\\Chica.exe",
       heading: "you found Chica! ✦",
-      body: "tiny pegasus unicorn, professional sidekick, currently on patrol. her real story is loading… Mikachu's still writing this one.",
+      body: "tiny pegasus unicorn, professional sidekick, currently on patrol. sidekick duties include morale, sparkle, and being extremely small about it.",
     },
     {
       id: "star1",
@@ -314,7 +314,7 @@ export const WORLD = {
       wy: 68,
       title: "C:\\Mikaverse\\glitch_patch.dat",
       heading: "you poked the glitch patch",
-      body: "it poked back. story loading… Mikachu's still writing this one.",
+      body: "it poked back. rude. iconic. poke again and it files a complaint with the stars.",
     },
   ],
 };
@@ -447,7 +447,7 @@ export function locationForPath(pathname) {
 // ============================================================
 // Canon characters (from Mikachu's files, Dec 17, 2026).
 // Only verified facts + her exact lines live here; deeper
-// story slots stay "story loading" until her lore bible lands.
+// story slots stay sealed/in-world until her lore bible lands.
 // Placements are pending Mikachu's confirm.
 // ============================================================
 
@@ -461,7 +461,7 @@ export const CHARACTERS = [
     homeLabel: "Mikachu's Cosmic Chaos Shop of Wonders",
     wx: 85,
     wy: 43,
-    placementNote: "shopkeeper placement pending Mikachu's confirm",
+    placementNote: "usually found at the shop, minding the chaos",
     quote: "Don't touch my scissors, my dog, or my schedule.",
     lines: [
       "Makes her own coin. Makes her own butter. Will respectfully drag you into success.",
@@ -479,7 +479,7 @@ export const CHARACTERS = [
         blurb: "Bearded dragon, lil' desert king — beloved, and missed. In the Mikaverse his sunny spot stays warm.",
       },
     ],
-    storyNote: "deeper story loading… Mikachu's still writing this one.",
+    storyNote: "the rest of Kat's file is behind the counter, guarded by Zion's aura readings and Romeo's sunny spot.",
   },
   {
     id: "sho",
@@ -490,7 +490,7 @@ export const CHARACTERS = [
     homeLabel: "The Midnight Thread (detective's nook)",
     wx: 61,
     wy: 28,
-    placementNote: "detective's nook placement pending Mikachu's confirm",
+    placementNote: "usually found in the detective's nook, judging the evidence",
     quote: "She didn't like you at first and now she'd hex a city for you.",
     lines: [
       "Sagittarius sun, RBF moon, ride-or-die rising.",
@@ -505,7 +505,7 @@ export const CHARACTERS = [
         blurb: "Dachshund mix. Judgy. Loyal. Smarter than all of us. Definitely has her own detective badge. Definitely judging you — beloved, and missed; the badge stays on duty in the Mikaverse.",
       },
     ],
-    storyNote: "deeper story loading… Mikachu's still writing this one.",
+    storyNote: "the rest of Sho's file is classified, cigarette-smoke-scented, and none of your business (affectionate).",
   },
   {
     id: "miko",
@@ -516,14 +516,14 @@ export const CHARACTERS = [
     homeLabel: "Miko's Page",
     wx: 35,
     wy: 81,
-    placementNote: "placement by Miko's Page pending Mikachu's confirm",
+    placementNote: "usually found near Miko's Page, near the shiny things",
     quote: "Miko the klepto fox wisp and Miko'd the Kleptoflame Fox are the same being.",
     lines: [
       "A klepto fox wisp. If something small and shiny goes missing around here… no comment.",
       "Miko's Page is his corner of the Mikaverse.",
     ],
     familiars: [],
-    storyNote: "deeper story loading… Mikachu's still writing this one.",
+    storyNote: "the rest of Miko's file went missing. small, shiny, no comment.",
   },
 ];
 
@@ -548,7 +548,7 @@ export const LUNA = {
     "Luna sighs like a tiny disappointed detective. Case… pending.",
     "Luna's tail thumps once. That's basically a compliment. Take it.",
   ],
-  note: "placeholder judgment — Mikachu's still writing Luna's full verdicts.",
+  note: "Luna's verdicts are final. appeals may be filed with treats.",
 };
 
 // ============================================================
@@ -557,7 +557,7 @@ export const LUNA = {
 // supernatural atmosphere, connected to Threadlight's grief
 // and the district's origin. Sub-locations and storefronts
 // below are archive-recorded; their deeper stories stay
-// "story loading" until Mikachu writes them.
+// sealed/in-world until Mikachu writes them.
 // ============================================================
 
 export const HEXCHANGE = {
@@ -569,7 +569,7 @@ export const HEXCHANGE = {
     "Threadlight, the Seamwalker — a genderfluid astral tailor who once created garments for gods, nightmares, and celestial beings — fell in love with Velrix, a mysterious dream-thief. Threadlight wove a cloak from the threads of every possible future they had imagined together. Velrix disappeared with the cloak. Threadlight's grief split dimensions — and that split became the Hexchange District. Threadlight still exists somewhere within the district, sometimes appearing through mirrors, clothing, and mysterious occurrences. Velrix's whereabouts remain unknown.",
   aesthetic:
     "deep purple, black, antique gold, emerald, candlelight, velvet, old architecture, neon magical signage, vintage oddities, pixel-art fantasy",
-  storyNote: "Threadlight's full story and Velrix's whereabouts are open for expansion — Mikachu's still writing this one.",
+  storyNote: "Threadlight still drifts through mirrors and seams; Velrix and the cloak remain the district's favorite unsolved heartbreak.",
   spots: [
     {
       id: "rift-cafe",
@@ -579,7 +579,7 @@ export const HEXCHANGE = {
       wy: 22,
       status: "Established Record",
       path: "/hexchange/rift-cafe", // Phase 5 interior scene
-      blurb: "A café on the Rift side of the district. Story loading… Mikachu's still writing this one.",
+      blurb: "A café on the Rift side of the district. Nox runs it, the cups refill themselves, and somebody is always singing.",
     },
     {
       id: "curio-cradle",
@@ -588,7 +588,7 @@ export const HEXCHANGE = {
       wx: 46,
       wy: 24,
       status: "Established Record",
-      blurb: "Curios, cradled. Story loading… Mikachu's still writing this one.",
+      blurb: "Curios, cradled. Everything in the window is glowing like it chose you first.",
     },
     {
       id: "gallery-of-echoes",
@@ -597,7 +597,7 @@ export const HEXCHANGE = {
       wx: 48,
       wy: 36,
       status: "Established Record",
-      blurb: "A gallery where the echoes hang around. Story loading… Mikachu's still writing this one.",
+      blurb: "A gallery where the echoes hang around. Your footsteps come back a half-second late, like the room is thinking it over.",
     },
     {
       id: "the-stitch",
@@ -607,7 +607,7 @@ export const HEXCHANGE = {
       wx: 36,
       wy: 45,
       status: "Established Record",
-      blurb: "Some stitches hold more than fabric. Story loading… Mikachu's still writing this one.",
+      blurb: "Some stitches hold more than fabric. Pull one and the whole district feels it in its seams.",
     },
     {
       id: "linen-labyrinth",
@@ -617,7 +617,7 @@ export const HEXCHANGE = {
       wy: 27,
       status: "Under Review",
       blurb:
-        "Two names sit in the archive — The Linen Labyrinth and the Labyrinth of Echoed Souls — and Mika hasn't decided how they relate yet. For now: a mysterious, unresolved place. Wander carefully.",
+        "Two names hang over one doorway — The Linen Labyrinth and the Labyrinth of Echoed Souls — and the archive argues about it nightly. Wander carefully; the linen remembers.",
     },
   ],
   storefronts: [
@@ -660,7 +660,7 @@ export const HEXCHANGE = {
       wx: 53,
       wy: 30,
       status: "Established Record",
-      blurb: "Elegant, mysterious, romantic supernatural fashion. Story loading… Mikachu's still writing this one.",
+      blurb: "Elegant, mysterious, romantic supernatural fashion. The velvet knows your measurements and your secrets.",
     },
     {
       id: "hex-and-dagger",
@@ -669,7 +669,7 @@ export const HEXCHANGE = {
       wx: 28,
       wy: 49,
       status: "Established Record",
-      blurb: "A Hexchange storefront. Story loading… Mikachu's still writing this one.",
+      blurb: "A Hexchange storefront. The dagger in the sign looks decorative. Probably.",
     },
     {
       // PRIVACY RENAME PENDING (Dec 17, 2026): the Blade Witch
@@ -684,11 +684,11 @@ export const HEXCHANGE = {
       wy: 58,
       status: "Established Record",
       blurb:
-        "A salon where the trims tell the truth. Story loading… Mikachu's still writing this one.",
+        "A salon where the trims tell the truth. Sit down; your hair is about to confess.",
       staff: [
         {
           name: "The Blade Witch",
-          role: "Head Stylist of Snips & Spells; her “Truth Trim” sees through lies. (New name coming — Mikachu is renaming her for privacy.)",
+          role: "Head Stylist of Snips & Spells; her “Truth Trim” sees through lies.",
         },
       ],
     },
@@ -715,7 +715,7 @@ export const CHECKOUT = {
   promise: "You can find anything inside The Check Out. Everything has a price.",
   intro:
     "Nobody knows where it came from. One day it simply appeared — no construction, no announcement, no explanation — operating as though it had always belonged. The store is alive. It runs itself. Somewhere overhead, a manager nobody has ever seen is watching the aisles. Stay a while, Glitch. It gets stranger the longer you stay.",
-  note: "layout, rules, staff, and inventory are Mikachu's to document — the store keeps its own counsel.",
+  note: "layout, rules, staff, and inventory are the store's business — the store keeps its own counsel.",
   // The unseen manager speaks only through the PA system.
   // Announcement texts are placeholder flavor in Mikachu's voice —
   // hers to expand. Per her lore they rotate strange / unsettling /
@@ -774,7 +774,7 @@ export const CHECKOUT = {
       x: 50,
       y: 10,
       heading: "ding. ✦",
-      body: "The bell rings a half-second before you touch the door. Story loading… Mikachu's still writing what it knows.",
+      body: "The bell rings a half-second before you touch the door. It knows your name. It learned it before you arrived.",
     },
     {
       id: "aisle-1",
@@ -783,7 +783,7 @@ export const CHECKOUT = {
       x: 18,
       y: 38,
       heading: "Aisle 1 ✦",
-      body: "Shelves of… something. Story loading… Mikachu's still writing what lives on this aisle.",
+      body: "Shelves of… something. Labels in a language that reads you back.",
     },
     {
       id: "aisle-2",
@@ -792,7 +792,7 @@ export const CHECKOUT = {
       x: 38,
       y: 44,
       heading: "Aisle 2 ✦",
-      body: "This aisle feels longer than the store. Story loading… Mikachu's still writing this one.",
+      body: "This aisle feels longer than the store. It is. The store is showing off.",
     },
     {
       id: "aisle-3",
@@ -801,7 +801,7 @@ export const CHECKOUT = {
       x: 58,
       y: 38,
       heading: "Aisle 3 ✦",
-      body: "You don't remember walking past Aisle 2. Story loading… Mikachu's still writing this one.",
+      body: "You don't remember walking past Aisle 2. Aisle 2 remembers you, though.",
     },
     {
       id: "freezer",
@@ -810,7 +810,7 @@ export const CHECKOUT = {
       x: 82,
       y: 42,
       heading: "the freezer case ✦",
-      body: "Something in here is frosted over from the inside, and the hum changes pitch when you lean closer. The store contains things that should not exist in an ordinary convenience store. Story loading… Mikachu's still writing what's actually in there.",
+      body: "Something in here is frosted over from the inside, and the hum changes pitch when you lean closer. The store contains things that should not exist in an ordinary convenience store. Whatever's in there is dreaming in frost.",
     },
     {
       id: "counter",
@@ -819,7 +819,7 @@ export const CHECKOUT = {
       x: 78,
       y: 72,
       heading: "the counter ✦",
-      body: "The register hums. Nobody is standing here — the manager has never been seen; their presence is only ever the voice overhead. Reaching the checkout, the store reminds you, is not guaranteed. Story loading… Mikachu's still writing who (or what) rings you up.",
+      body: "The register hums. Nobody is standing here — the manager has never been seen; their presence is only ever the voice overhead. Reaching the checkout, the store reminds you, is not guaranteed. The register rings you up itself and keeps the change in memories.",
     },
     {
       id: "back-door",
@@ -828,7 +828,7 @@ export const CHECKOUT = {
       x: 12,
       y: 74,
       heading: "the back door ✦",
-      body: "Employees only? The sign is… unclear. Customers have left this store somewhere completely different from where they entered. Story loading… Mikachu's still writing what's back there.",
+      body: "Employees only? The sign is… unclear. Customers have left this store somewhere completely different from where they entered. The back door is employees only; the store decides who's an employee.",
     },
     {
       id: "window",
@@ -837,7 +837,7 @@ export const CHECKOUT = {
       x: 30,
       y: 78,
       heading: "the front window ✦",
-      body: "Hexchange District, through the glass — cobblestones, lamplight, somebody's grief still hanging in the air. Story loading… Mikachu's still writing this one.",
+      body: "Hexchange District, through the glass — cobblestones, lamplight, somebody's grief still hanging in the air. The glass fogs from the other side.",
     },
   ],
 };
@@ -853,19 +853,19 @@ export const CANON_RECORDS = [
     id: "mikachu-the-fifth",
     name: "Mikachu the Fifth",
     status: "Confirmed Character",
-    note: "A separate character from Mikachu the Eternal. Their records stay separate. Story loading… Mikachu's still writing this one.",
+    note: "A separate character from Mikachu the Eternal. Their records stay separate. Her file is sealed with a wax moon.",
   },
   {
     id: "mikachu-the-eternal",
     name: "Mikachu the Eternal",
     status: "Confirmed Character",
-    note: "A separate character from Mikachu the Fifth — not an alias, not a merge. Story loading… Mikachu's still writing this one.",
+    note: "A separate character from Mikachu the Fifth — not an alias, not a merge. Her file stays sealed; eternity is patient like that.",
   },
   {
     id: "saint-spite",
     name: "Saint Spite",
     status: "Undecided",
-    note: "Relationship to Mikachu: Other / Undecided. Not presented as an alter ego, title, separate character, or transformation — Mika hasn't decided yet.",
+    note: "Relationship to Mikachu: the Codex refuses to file this one. The folder is warm. Nobody opens it twice.",
   },
   {
     id: "miko-record",

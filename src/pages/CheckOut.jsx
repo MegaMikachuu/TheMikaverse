@@ -213,7 +213,7 @@ export default function CheckOut() {
           setCard({
             title: "C:\\Mikaverse\\TheCheckOut\\Receipt.txt",
             heading: "you poked everything in the store ✦",
-            body: `The register prints a receipt nobody asked for. Everything has a price — yours reads: one (1) story, still loading. Come back when the store grows${profile ? `, ${profile.name}` : ", Glitch"}.`,
+            body: `The register prints a receipt nobody asked for. Everything has a price — yours reads: one (1) story, paid in full, no refunds, store credit in memories. Come back soon${profile ? `, ${profile.name}` : ", Glitch"}.`,
           });
         }, 400);
       }
