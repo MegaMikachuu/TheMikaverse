@@ -1,0 +1,159 @@
+/* ADHD RESOURCE HUB — black / purple / gold, pixel, big readable text.
+   Resources are serious; the frame is Mikaverse. */
+
+.adhd-page {
+  --adhd-bg: #12081f;
+  --adhd-panel: #1e0f38;
+  --adhd-panel-2: #26124a;
+  --adhd-gold: #ffd75e;
+  --adhd-purple: #b98cff;
+  --adhd-pink: #ff8fd8;
+  --adhd-ink: #f3ecff;
+  --adhd-dim: #d8c8f5;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(123, 47, 247, 0.4), transparent 60%),
+    radial-gradient(ellipse at 90% 30%, rgba(255, 215, 94, 0.08), transparent 50%),
+    var(--adhd-bg);
+  color: var(--adhd-ink);
+  padding: 24px 18px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.adhd-hero { text-align: center; padding: 8px 4px 0; }
+
+.adhd-kicker {
+  font-family: var(--font-term, monospace);
+  font-size: 19px;
+  letter-spacing: 2px;
+  color: var(--adhd-purple);
+  margin: 0 0 6px;
+}
+
+.adhd-title {
+  font-family: var(--font-pixel, monospace);
+  font-size: clamp(24px, 5.5vw, 40px);
+  color: var(--adhd-gold);
+  margin: 0 0 14px;
+  text-shadow: 3px 3px 0 #2a0a4a, 6px 6px 0 rgba(185, 140, 255, 0.4);
+  line-height: 1.25;
+}
+
+.adhd-lede {
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--adhd-ink);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.adhd-section {
+  background: var(--adhd-panel);
+  border: 2px solid rgba(185, 140, 255, 0.45);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+  padding: 20px 20px 22px;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.adhd-h2 {
+  font-family: var(--font-pixel, monospace);
+  font-size: clamp(15px, 3.4vw, 20px);
+  color: var(--adhd-gold);
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.adhd-intro {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--adhd-dim);
+  margin: 0 0 16px;
+}
+
+.adhd-bullets {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--adhd-ink);
+  margin: 0 0 16px;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adhd-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.adhd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--adhd-panel-2);
+  border: 2px solid rgba(255, 215, 94, 0.35);
+  padding: 16px;
+  text-decoration: none;
+  min-height: 44px;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.adhd-card:hover, .adhd-card:focus-visible {
+  border-color: var(--adhd-gold);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.adhd-card-name {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--adhd-gold);
+}
+
+.adhd-card-note {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--adhd-dim);
+}
+
+.adhd-crisis {
+  border-color: var(--adhd-pink);
+  background: #2a0f33;
+}
+
+.adhd-crisis .adhd-h2 { color: var(--adhd-pink); }
+
+.adhd-crisis-list {
+  font-size: 19px;
+  line-height: 1.6;
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adhd-footer {
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--adhd-dim);
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .adhd-page { padding: 18px 12px 28px; }
+  .adhd-section { padding: 16px 14px 18px; }
+  .adhd-lede { font-size: 18px; }
+  .adhd-intro, .adhd-crisis-list { font-size: 17px; }
+}
