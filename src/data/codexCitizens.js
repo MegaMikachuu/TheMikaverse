@@ -63,7 +63,7 @@ export const CODEX_VARIANTS = [
       { id: "founded", label: "wait, you FOUNDED it?", reaction: "founded, coded, currently haunting the break room. multitasking is my love language." },
       { id: "teach", label: "teach me your ways", reaction: "step one: drink water. step two: everything has a price, so read the price tags twice." },
     ],
-    citizenFile: "Founder of The Check Out across multiple timelines; simultaneously coding the store from the real world. Serves as shift partner to Glitches on the night shift. How she relates to Mikachu the Fifth and Mikachu the Eternal is Mikachu's to say — the file stays open.",
+    citizenFile: "Founder of The Check Out across multiple timelines; simultaneously coding the store from the real world. Serves as shift partner to Glitches on the night shift. How she relates to Mikachu the Fifth and Mikachu the Eternal is a sealed page — the file stays open, the page stays shut.",
     behavior: { trigger: "in-game", note: "shift partner inside The Check Out game — met on shift" },
   },
   {
@@ -75,20 +75,20 @@ export const CODEX_VARIANTS = [
     draftName: false,
     draftLines: true, // placeholder lines until Mikachu writes her scenes
     home: { placeId: "desktop", label: "Citadel records", path: "/codex", sceneId: null },
-    dimension: "story loading…",
-    look: { sigil: "☾", hair: "#241433", skin: "#8a5a3b", outfit: "#9b4dff", accent: "#ffd94d", accessory: "none", outfitNote: "story loading…", silhouetteOnly: true },
-    personality: "story loading… Mikachu's still writing this one.",
+    dimension: "a dimension that keeps its own calendar — address withheld, politely.",
+    look: { sigil: "☾", hair: "#241433", skin: "#8a5a3b", outfit: "#9b4dff", accent: "#ffd94d", accessory: "none", outfitNote: "silhouette only — the Fifth dresses off-camera", silhouetteOnly: true },
+    personality: "keeps her own calendar, arrives exactly when she means to, and answers questions like doors closing softly.",
     hint: "the Fifth keeps her own calendar. she appears when the desktop is quiet…",
     lines: [
       "…you're early. or late. the Fifth keeps her own calendar, Glitch.",
-      "my story is still loading. even the Citadel waits on Mikachu for that one.",
+      "my story? sealed, Glitch. even the Citadel knocks first.",
       "five is a good number. remember that. you'll see why.",
     ],
     replies: [
-      { id: "who", label: "who are you, really?", reaction: "a separate citizen with a separate file. that's all the Codex gets to say until Mikachu writes more." },
+      { id: "who", label: "who are you, really?", reaction: "a separate citizen with a separate file. that's all the Codex gets to say — and honestly? that's plenty." },
       { id: "calendar", label: "what calendar?", reaction: "the kind where meetings happen exactly when they should. like this one. probably." },
     ],
-    citizenFile: "A confirmed citizen of the Mikaverse — a separate character from Mikachu the Eternal. Their records stay separate. Story loading… Mikachu's still writing this one. (Placeholder lines above are Muse's draft flavor, hers to replace.)",
+    citizenFile: "A confirmed citizen of the Mikaverse — a separate character from Mikachu the Eternal. Their records stay separate. The rest of her file is sealed with a wax moon and zero apologies.",
     behavior: { trigger: "desktopRare", delayMs: 90000, note: "rare desktop cameo — the Fifth keeps her own calendar" },
   },
   {
@@ -100,20 +100,20 @@ export const CODEX_VARIANTS = [
     draftName: false,
     draftLines: true,
     home: { placeId: "world", label: "Citadel records", path: "/codex", sceneId: null },
-    dimension: "story loading…",
-    look: { sigil: "✦", hair: "#12081f", skin: "#8a5a3b", outfit: "#171221", accent: "#ffd94d", accessory: "none", outfitNote: "story loading…", silhouetteOnly: true },
-    personality: "story loading… Mikachu's still writing this one.",
+    dimension: "the long way around every timeline. she has time. she's had time.",
+    look: { sigil: "✦", hair: "#12081f", skin: "#8a5a3b", outfit: "#171221", accent: "#ffd94d", accessory: "none", outfitNote: "silhouette only — eternity has a dress code and she's not sharing", silhouetteOnly: true },
+    personality: "patient across timelines, separate file, separate story, and in absolutely no rush to explain either.",
     hint: "she shows herself to Glitches who have met enough of us…",
     lines: [
       "eternal is a long time, Glitch. i've had practice. you've met enough of us to be worth the introduction.",
       "my file stays separate. always. that's not distance, that's respect.",
-      "story loading, even for me. some doors open when Mikachu says so.",
+      "some doors open when they're ready, Glitch. mine has a waiting list and a velvet rope.",
     ],
     replies: [
-      { id: "eternal", label: "eternal how?", reaction: "that's Mikachu's chapter to write. i just keep the seat warm across timelines." },
+      { id: "eternal", label: "eternal how?", reaction: "that's a sealed chapter, darling. i just keep the seat warm across timelines." },
       { id: "separate", label: "separate from the Fifth?", reaction: "separate citizen, separate file, separate story. the Codex never merges us. good Codex." },
     ],
-    citizenFile: "A confirmed citizen of the Mikaverse — a separate character from Mikachu the Fifth, not an alias, not a merge. Story loading… Mikachu's still writing this one. (Placeholder lines above are Muse's draft flavor, hers to replace.)",
+    citizenFile: "A confirmed citizen of the Mikaverse — a separate character from Mikachu the Fifth, not an alias, not a merge. Her file stays sealed; eternity is patient like that.",
     behavior: { trigger: "afterMetCount", count: 10, delayMs: 5000, note: "appears once you've met 10 citizens" },
   },
 
@@ -137,7 +137,7 @@ export const CODEX_VARIANTS = [
       { id: "book", label: "400 years overdue??", reaction: "time is a suggestion and OG's late fees are emotional. i'm returning it before she patches my timeline about it." },
       { id: "recommend", label: "any book recommendations?", reaction: "ask Ink. she runs the place. i just haunt the stacks with a library card and audacity." },
     ],
-    citizenFile: "A visiting Mika variant whose home dimension runs a library that judges people. She pops into the Grudge Library to return impossible books and gossip with the shelves. Ink runs the Grudge — Librarian Mika is a guest, and she knows it. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A visiting Mika variant whose home dimension runs a library that judges people. She pops into the Grudge Library to return impossible books and gossip with the shelves. Ink runs the Grudge — Librarian Mika is a guest, and she knows it. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterDiscoveries", count: 12, delayMs: 4000, note: "visits the Grudge once you've found 12 discoveries there" },
   }),
   V({
@@ -159,7 +159,7 @@ export const CODEX_VARIANTS = [
       { id: "order", label: "how do you know my order?", reaction: "dimensional muscle memory, babe. every Mika knows. we have a group chat. it's just screaming." },
       { id: "good", label: "what's good here?", reaction: "the Velvet Rift roast. tastes like a song you almost remember. 112.9 on the dial, obviously." },
     ],
-    citizenFile: "A Mika variant who is a permanent regular at the Rift Café — a customer, never staff; the booth is hers by seniority across timelines. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant who is a permanent regular at the Rift Café — a customer, never staff; the booth is hers by seniority across timelines. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "onEnter", delayMs: 6000, note: "pops up shortly after you settle into the café" },
   }),
   V({
@@ -179,9 +179,9 @@ export const CODEX_VARIANTS = [
     ],
     replies: [
       { id: "song", label: "play my song?", reaction: "already did. check your memories, track three. you're welcome." },
-      { id: "djname", label: "what's your DJ name?", reaction: "…the Codex file says 'pending.' ask the boss. she knows. she just has to remember she knows." },
+      { id: "djname", label: "what's your DJ name?", reaction: "…the static ate it, darling. ask anyone my name and they just hum. it's safer that way. it's prettier that way." },
     ],
-    citizenFile: "A Mika variant on air at Velvet Rift Radio. Her DJ name is Mikachu's to confirm — the census leaves it blank with respect. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant on air at Velvet Rift Radio. Her DJ name is lost to the static — nobody can remember it, everybody can hum it. The census leaves the line blank, with respect and a little bass.",
     behavior: { trigger: "radioOnAir", delayMs: 2000, note: "pops up when the station is ON AIR" },
   }),
   V({
@@ -203,7 +203,7 @@ export const CODEX_VARIANTS = [
       { id: "weirdest", label: "what's the weirdest thing here?", reaction: "me. next question. okay fine — the load-bearing chaos by the counter. don't touch it, the store needs it." },
       { id: "broke", label: "i'm broke, sis", reaction: "browsing is free and the wonders respect a window shopper. take a sparkle for the road. on me." },
     ],
-    citizenFile: "A Mika variant who pops into the Cosmic Chaos Shop to browse and gently rearrange the chaos. She does not run the shop — she's a customer with main-character lighting. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant who pops into the Cosmic Chaos Shop to browse and gently rearrange the chaos. She does not run the shop — she's a customer with main-character lighting. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "onEnter", delayMs: 8000, note: "pops up once you've had a second to browse" },
   }),
   V({
@@ -225,7 +225,7 @@ export const CODEX_VARIANTS = [
       { id: "ex", label: "can this place hex my ex?", reaction: "parking spot, wifi, or left shoe always squeaks? the staff handles it. all sales final, all hexes petty." },
       { id: "aura", label: "what's my aura score?", reaction: "Snappy says 'recovering.' which, honestly? growth. buy the choker, celebrate." },
     ],
-    citizenFile: "A Mika variant who pops into Witch Better Have My Hex for petty errands and aura readings. A customer, not staff — the shop's crew is Mikachu's cast. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant who pops into Witch Better Have My Hex for petty errands and aura readings. A customer, not staff — the shop's crew is Mikachu's cast. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterDiscoveries", count: 3, delayMs: 3000, note: "appears once Snappy has had a chance to read you" },
   }),
   V({
@@ -247,7 +247,7 @@ export const CODEX_VARIANTS = [
       { id: "first", label: "where should i go first?", reaction: "Hexchange if you're brave, the Grudge if you're curious, the radio if you're tired. all correct answers." },
       { id: "me", label: "are you… me?", reaction: "i'm A Mika. you're A Glitch. somewhere out there we're the same person at a different save point. don't spiral, go explore." },
     ],
-    citizenFile: "A Mika variant who greets Glitches at the Spawn Point; first face most visitors see. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant who greets Glitches at the Spawn Point; first face most visitors see. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "onEnter", delayMs: 5000, note: "pops up to welcome you at the Spawn Point" },
   }),
   V({
@@ -269,7 +269,7 @@ export const CODEX_VARIANTS = [
       { id: "goodstuff", label: "where's the good stuff?", reaction: "Witch Better Have My Hex for petty, Rift Café for soft, the Grudge for secrets. tip your guide in compliments." },
       { id: "move", label: "why do the streets move?", reaction: "the district is alive and a little dramatic. same, honestly. same." },
     ],
-    citizenFile: "A Mika variant who guides Glitches through the Hexchange streets; her shortcuts include ones that only exist on Tuesdays. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant who guides Glitches through the Hexchange streets; her shortcuts include ones that only exist on Tuesdays. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "timer", delayMs: 18000, note: "wanders up after you've been on the street a bit" },
   }),
   V({
@@ -291,7 +291,7 @@ export const CODEX_VARIANTS = [
       { id: "where", label: "where am i?", reaction: "exactly where the story needs you. also: coordinates are fake, vibes are real." },
       { id: "draw", label: "draw me on the map?", reaction: "done. little star, big energy. cartography is just compliments with coordinates." },
     ],
-    citizenFile: "A Mika variant cartographing the explorable world; her maps are alive and mostly accurate. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant cartographing the explorable world; her maps are alive and mostly accurate. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "worldOnly", delayMs: 12000, note: "only pops up out in the explorable world" },
   }),
   V({
@@ -313,7 +313,7 @@ export const CODEX_VARIANTS = [
       { id: "live", label: "you live in my computer?", reaction: "in THE computer, Glitch. shared custody. i keep it cute in here." },
       { id: "secrets", label: "any secrets?", reaction: "jack out and watch the startup. 1-1-2-9. that's all i'm saying. that's all i ever say." },
     ],
-    citizenFile: "A Mika variant resident in the Mikaverse OS desktop; appears rarely and rearranges nothing important. Probably. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant resident in the Mikaverse OS desktop; appears rarely and rearranges nothing important. Probably. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "desktopRare", delayMs: 45000, note: "rare desktop pop-up — she wanders by when she's bored" },
   }),
   V({
@@ -335,7 +335,7 @@ export const CODEX_VARIANTS = [
       { id: "twice", label: "you saw me twice??", reaction: "store does that. don't panic, just wave at yourself politely. OG's rule three. she wrote it for a reason." },
       { id: "live", label: "you LIVE on the cameras?", reaction: "rent is free and the lighting is honest. night vision green is my color." },
     ],
-    citizenFile: "A Mika variant resident on The Check Out's security feeds; appears between frames and waves first. Met via the monitors on shift (or portal call). Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant resident on The Check Out's security feeds; appears between frames and waves first. Met via the monitors on shift (or portal call). Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "cctv", note: "CCTV cameo — check the monitors on shift" },
   }),
   V({
@@ -356,7 +356,7 @@ export const CODEX_VARIANTS = [
       { id: "who", label: "who dedicated it?", reaction: "a Mika who believes in you. that's all of us, technically. the bag is heavy, Glitch." },
       { id: "mine", label: "can i dedicate one?", reaction: "already queued. your heart submitted it before your mouth did. that's how the Rift works." },
     ],
-    citizenFile: "A Mika variant who delivers cross-dimensional song dedications at Velvet Rift Radio, in person, with feeling. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant who delivers cross-dimensional song dedications at Velvet Rift Radio, in person, with feeling. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "radioOnAir", delayMs: 45000, note: "arrives with a dedication after the station's been ON AIR a while" },
   }),
   V({
@@ -377,7 +377,7 @@ export const CODEX_VARIANTS = [
       { id: "schedule", label: "when do you open?", reaction: "when the light gets weird. you'll know. the whole Mikaverse smells like cinnamon for exactly nine minutes." },
       { id: "bun", label: "one moon bun please", reaction: "on the house. eclipse pricing. which is free. which is also the whole business model. don't tell OG." },
     ],
-    citizenFile: "A Mika variant whose bakery only opens during eclipses; sells out in minutes and refuses to explain the schedule. Rare desktop cameo. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant whose bakery only opens during eclipses; sells out in minutes and refuses to explain the schedule. Rare desktop cameo. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "desktopRare", delayMs: 120000, note: "very rare desktop cameo — eclipses don't keep office hours" },
   }),
   V({
@@ -398,7 +398,7 @@ export const CODEX_VARIANTS = [
       { id: "mop", label: "where IS the mop?", reaction: "exactly where it needs to be, which is wherever the next spill is. the mop has a schedule. i just follow it." },
       { id: "lost", label: "i lost something", reaction: "everybody here lost something. yours is in Aisle 2. Aisle 2 is longer than it was this morning. walk with purpose." },
     ],
-    citizenFile: "A Mika variant haunting The Check Out's back aisles with the mop of finding; mops spills before they happen. Met via the aisles/monitors on shift (or portal call). Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant haunting The Check Out's back aisles with the mop of finding; mops spills before they happen. Met via the aisles/monitors on shift (or portal call). Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "cctv", note: "aisle cameo — met on shift or via the monitors" },
   }),
   V({
@@ -419,7 +419,7 @@ export const CODEX_VARIANTS = [
       { id: "fortune", label: "read my receipt fortune", reaction: "it says: 'the Glitch will drink water and be believed in.' itemized. taxed. final sale." },
       { id: "total", label: "what do i owe?", reaction: "one deep breath. exact change only. the register of fate does not break big bills." },
     ],
-    citizenFile: "A Mika variant printing prophecy receipts across the Hexchange; totals include $∞.44 and change due yesterday. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant printing prophecy receipts across the Hexchange; totals include $∞.44 and change due yesterday. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterDiscoveries", count: 6, delayMs: 4000, note: "appears after 6 Hexchange discoveries" },
   }),
   V({
@@ -440,7 +440,7 @@ export const CODEX_VARIANTS = [
       { id: "static", label: "you live in static?", reaction: "rent-free and echoey. the PA at the Check Out does the zrsctch thing too — we're basically neighbors." },
       { id: "song", label: "sing something?", reaction: "—half a lyric you almost remember— that's the whole performance. the Rift provides." },
     ],
-    citizenFile: "A Mika variant resident in the radio static at Velvet Rift Radio; appears when the station is quiet and speaks in half-heard lyrics. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant resident in the radio static at Velvet Rift Radio; appears when the station is quiet and speaks in half-heard lyrics. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "radioOff", delayMs: 30000, note: "appears in the quiet when the radio is OFF" },
   }),
   V({
@@ -461,7 +461,7 @@ export const CODEX_VARIANTS = [
       { id: "door", label: "which door should i take?", reaction: "the one that hums when you look at it. doors choose back, Glitch. trust the hum." },
       { id: "twice", label: "have we met?", reaction: "in a doorway, probably. i meet everyone twice: once arriving, once becoming. you're on your second." },
     ],
-    citizenFile: "A Mika variant holding doorways at the Spawn Point; appears to Glitches who have traveled enough to be gossiped about by portals. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant holding doorways at the Spawn Point; appears to Glitches who have traveled enough to be gossiped about by portals. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterVisits", count: 5, delayMs: 4000, note: "appears after you've visited 5 locations" },
   }),
   V({
@@ -482,7 +482,7 @@ export const CODEX_VARIANTS = [
       { id: "notes", label: "what do your notes say?", reaction: "mostly 'THIS' with arrows, and one very long rebuttal to a reader from 1987. E. Marrow started it. i finish it." },
       { id: "live", label: "you live in the margins?", reaction: "rent is free and the gossip is marginalia. Ink pretends not to read my notes. she reads my notes." },
     ],
-    citizenFile: "A Mika variant living in the margins of the Grudge Library's books; annotates, argues with previous readers, wins. Deep-library cameo. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant living in the margins of the Grudge Library's books; annotates, argues with previous readers, wins. Deep-library cameo. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterDiscoveries", count: 20, delayMs: 4000, note: "deep in the Grudge — appears after 20 library discoveries" },
   }),
   V({
@@ -503,7 +503,7 @@ export const CODEX_VARIANTS = [
       { id: "trade", label: "trade you a secret", reaction: "sold. your secret is safe with me and also immediately converted into two pudding cups. economics." },
       { id: "edible", label: "which wonders are edible?", reaction: "the sparkly ones, mostly. avoid anything that hums in a minor key. learned that the fun way." },
     ],
-    citizenFile: "A Mika variant trading snacks and secrets at the Cosmic Chaos Shop; knows which wonders are edible. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant trading snacks and secrets at the Cosmic Chaos Shop; knows which wonders are edible. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterDiscoveries", count: 8, delayMs: 4000, note: "appears after 8 shop discoveries" },
   }),
   V({
@@ -524,7 +524,7 @@ export const CODEX_VARIANTS = [
       { id: "prophecy", label: "kazoo me a prophecy", reaction: "—kazoo, but make it destiny— translation: drink water, trust the tide, the starscape believes in you." },
       { id: "tip", label: "how do i tip you?", reaction: "compliments and exact change from 1987. i accept both. the kazoo accepts only compliments. she's picky." },
     ],
-    citizenFile: "A Mika variant busking the Hexchange streets with a kazoo of prophecy that has never been wrong. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant busking the Hexchange streets with a kazoo of prophecy that has never been wrong. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "timer", delayMs: 40000, note: "busks up after you've been on the street a while" },
   }),
   V({
@@ -545,7 +545,7 @@ export const CODEX_VARIANTS = [
       { id: "tide", label: "trust the tide?", reaction: "not everything has to make sense tonight. the moon said so. i just work here. at night. forever." },
       { id: "late", label: "i can't sleep", reaction: "then we keep each other company. rest is productive too, and so is this. sit. the stars are doing their thing." },
     ],
-    citizenFile: "A Mika variant keeping the Spawn Point's night shift under Moon XVIII; appears only after dark. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant keeping the Spawn Point's night shift under Moon XVIII; appears only after dark. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "nightOnly", delayMs: 6000, note: "night only — appears after dark (8pm–6am)" },
   }),
   V({
@@ -566,7 +566,7 @@ export const CODEX_VARIANTS = [
       { id: "patch", label: "you're the glitch patch?", reaction: "i'm A glitch patch. there are patches everywhere. mine has the best gossip. the transmissions, Glitch. the transmissions." },
       { id: "file", label: "file a transmission for me", reaction: "filed under 'doing better than you think.' the starscape believes in you. it's in the records now. official." },
     ],
-    citizenFile: "A Mika variant living in the explorable world's glitch patch; pokes back and files the stars' transmissions. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant living in the explorable world's glitch patch; pokes back and files the stars' transmissions. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterWorldDiscoveries", count: 8, delayMs: 4000, note: "appears after 8 world discoveries" },
   }),
   V({
@@ -587,7 +587,7 @@ export const CODEX_VARIANTS = [
       { id: "tape", label: "make me a tape?", reaction: "already sequenced. side A: you're doing great. side B: drink water. the Rift's greatest hits, personalized." },
       { id: "sharpie", label: "why sharpie?", reaction: "because feelings should be handwritten and slightly smudged. that's not a flaw, that's the format." },
     ],
-    citizenFile: "A Mika variant making cross-dimensional mixtapes at Velvet Rift Radio; appears to Glitches who draft tapes of their own. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant making cross-dimensional mixtapes at Velvet Rift Radio; appears to Glitches who draft tapes of their own. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterMixtape", count: 1, delayMs: 4000, note: "appears after you save a mixtape draft" },
   }),
   V({
@@ -608,7 +608,7 @@ export const CODEX_VARIANTS = [
       { id: "handoff", label: "you and Moon Mika trade shifts?", reaction: "every day at the seam. she leaves the stars tidy, i leave the coffee warm. the Citadel runs on handoffs." },
       { id: "fresh", label: "i need a fresh start", reaction: "you're at the Spawn Point at dawn talking to Dawn Mika. Glitch. the fresh start is already loading." },
     ],
-    citizenFile: "A Mika variant working the dawn seam at the Spawn Point, handing the starscape from night to day. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant working the dawn seam at the Spawn Point, handing the starscape from night to day. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "dawnOnly", delayMs: 6000, note: "dawn only — appears 5–7am" },
   }),
   V({
@@ -629,7 +629,7 @@ export const CODEX_VARIANTS = [
       { id: "logbook", label: "you read my logbook?", reaction: "every shift. your handwriting gets braver around 3am. the store notices. i notice. keep going." },
       { id: "after", label: "what happens after my shift?", reaction: "the store exhales. the aisles unclench. i mop the impossible spills and reset the prices to lies. clock out proud, Glitch." },
     ],
-    citizenFile: "A Mika variant working the shift after yours at The Check Out; leaves logbook notes and resets the store at dawn. Met on shift or via the monitors (or portal call). Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant working the shift after yours at The Check Out; leaves logbook notes and resets the store at dawn. Met on shift or via the monitors (or portal call). Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "cctv", note: "after-hours cameo — met on shift or via the monitors" },
   }),
   V({
@@ -650,7 +650,7 @@ export const CODEX_VARIANTS = [
       { id: "lost", label: "i lost something", reaction: "describe it. not what it looks like — what it felt like. …yep. shelf four. it's been waiting patiently. they all wait patiently here." },
       { id: "found", label: "i found something", reaction: "tag it and shelve it, Glitch. somebody's looking for that. somebody's always looking. that's the district's whole deal." },
     ],
-    citizenFile: "A Mika variant keeping the Hexchange lost & found — umbrellas, feelings, and one formerly double-parked silver moon. Draft citizen — Mikachu's to rename.",
+    citizenFile: "A Mika variant keeping the Hexchange lost & found — umbrellas, feelings, and one formerly double-parked silver moon. Census status: citizen, full stop — the Codex does not do take-backs.",
     behavior: { trigger: "afterDiscoveries", count: 10, delayMs: 4000, note: "appears after 10 Hexchange discoveries" },
   }),
   V({
@@ -672,7 +672,7 @@ export const CODEX_VARIANTS = [
       { id: "count", label: "you keep the count?", reaction: "every citizen, every meeting, every ????? that turned into a name. your file's in here too now, Glitch. met: you." },
       { id: "lucky", label: "why 29?", reaction: "ask Mikachu. it's her number — birthday, handle, lucky. i just make sure the census honors it. twenty-nine Mikas deep and counting." },
     ],
-    citizenFile: "The twenty-ninth Mika — keeper of the Citadel's count, appearing only to Glitches who have met the other twenty-eight. 29 is Mikachu's lucky number; this citizen carries it. Draft citizen — Mikachu's to rename, though the number is hers.",
+    citizenFile: "The twenty-ninth Mika — keeper of the Citadel's count, appearing only to Glitches who have met the other twenty-eight. 29 is Mikachu's lucky number; this citizen carries it. The number is hers. The count is sacred. Do not lick the census.",
     behavior: { trigger: "afterMetCount", count: 28, delayMs: 2000, note: "the rarest meet — appears once you've met the other 28" },
   }),
 ];
@@ -747,6 +747,29 @@ export const PEOPLE_OF_THE_VERSE = [
     },
   },
   {
+    id: "nox",
+    name: "Nox",
+    section: "people",
+    kind: "citizen",
+    draftLines: true,
+    home: { placeId: "riftCafe", label: "Rift Café", path: "/hexchange/rift-cafe", sceneId: "rift-cafe" },
+    dimension: "the almost-closing-time dimension, behind the counter, floating slightly.",
+    look: { sigil: "♪", hair: "#17101f", skin: "#cdb8d9", outfit: "#241a30", accent: "#e23a5e", accessory: "none", outfitNote: "emo vampire café owner, bass guitar, cute fang grin, black/purple/red" },
+    personality: "emo vampire, always singing, sleepy-cool and warm underneath. royalty in her realm who dreamed of a cozy café, heard about the Mikaverse, and called it home. a good friend.",
+    hint: "last heard singing behind the Rift Café counter, bass in hand…",
+    lines: [
+      "♪ welcome to the Rift, little Glitch ♪ — oh. hi. sorry. i sing the greetings here. house rules. my house, my rules.",
+      "i'm Nox. i run this café. yes, the emo vampire runs the cozy café. i've had centuries to pick a vibe and i picked candlelight and refills.",
+      "open mic sign-up is with me, darling. pick a vibe, i harmonize. nobody performs alone in my café.",
+    ],
+    replies: [
+      { id: "run", label: "you RUN this place?", reaction: "counter's mine, open mic's mine, candles are mine. i drink the red out of strawberries and the Rift keeps the cups full. it's perfect. i'm perfect." },
+      { id: "sing", label: "sing me something", reaction: "♪ the Rift hums low and the candles lean in, and the night pours coffee for the ones who stay in ♪ — café song. slow-century original." },
+    ],
+    citizenFile: "Runs the Rift Café and hosts its open mic. An emo vampire — Marceline-inspired, original design — who was royalty in her realm and always dreamed of owning a cozy café. She heard about the Mikaverse, a universe made out of love and acceptance where everyone has a place to be themselves and follow their dreams, and has called it home ever since. Always singing: greetings, orders, specials, all of it. Floats behind the counter with her bass guitar, harmonizes with every open-mic performer, and reads the coffee tarot in a dramatic voice. Her tiny helpers from her realm bus the tiny tables and run the world's smallest spotlight. Cute fang grin; drinks the red out of strawberries. A good friend. Census note: if you hear singing, she's already harmonizing with you.",
+    behavior: { trigger: "onEnter", delayMs: 4000, note: "greets from the counter; VN at the café is her main appearance (pop-up suppressed there)" },
+  },
+  {
     id: "reese",
     // PRIVACY: display name PENDING MIKACHU'S RENAME RULING.
     name: "Reese",
@@ -754,14 +777,14 @@ export const PEOPLE_OF_THE_VERSE = [
     section: "people",
     kind: "citizen",
     home: { placeId: "debugBar", label: "The Debug Bar", path: "/codex", sceneId: null },
-    dimension: "story loading — Mikachu's cast notes coming.",
-    look: { sigil: "⚡", hair: "#241433", skin: "#8a5a3b", outfit: "#171221", accent: "#2ee6a8", accessory: "none", outfitNote: "story loading — Mikachu's cast notes coming", silhouetteOnly: true },
-    personality: "story loading — Mikachu's cast notes coming. (runs the Debug Bar: body mods and upgrades; helps Mikachu build stuff sometimes.)",
+    dimension: "the Debug Bar, after hours, where the upgrades hum.",
+    look: { sigil: "⚡", hair: "#241433", skin: "#8a5a3b", outfit: "#171221", accent: "#2ee6a8", accessory: "none", outfitNote: "silhouette only — mods in progress, obviously", silhouetteOnly: true },
+    personality: "runs the Debug Bar: body mods and upgrades, and helps Mikachu build stuff sometimes, alongside Ink. if it's broken, weird, or missing a limb it didn't start with, the Debug Bar has seen worse.",
     hint: "last seen at the Debug Bar, upgrading somebody…",
     lines: [],
     replies: [],
-    citizenFile: "Runs the Debug Bar — body mods and upgrades — and helps Mikachu build stuff sometimes, alongside Ink. Display name pending Mikachu's rename ruling (privacy: friends' names change before anything public). Full file loading — Mikachu's cast notes coming.",
-    behavior: { trigger: "pendingPlace", note: "pop-ups wait on the Debug Bar being built + the rename ruling" },
+    citizenFile: "Runs the Debug Bar — body mods and upgrades — and helps Mikachu build stuff sometimes, alongside Ink. The rest of the file is behind the counter, next to the good tools. Nobody touches the good tools.",
+    behavior: { trigger: "pendingPlace", note: "pop-ups wait on the Debug Bar opening its doors" },
   },
 ];
 
@@ -771,14 +794,14 @@ export const VARIANT_SLOTS = [
   { placeId: "spawnPoint", placeLabel: "Spawn Point", path: "/", variantId: "greeter-mika", note: "a greeter welcomes here; others visit by portal, moon, and dawn" },
   { placeId: "hexchange", placeLabel: "Hexchange District", path: "/hexchange", variantId: "cobblestone-mika", note: "a guide works the street; receipts, kazoos & lost things follow" },
   { placeId: "witchHex", placeLabel: "Witch Better Have My Hex", path: "/hexchange/witch-better-have-my-hex", variantId: "aura-mika", note: "a customer variant shops here — staff is Mikachu's cast" },
-  { placeId: "riftCafe", placeLabel: "Rift Café", path: "/hexchange/rift-cafe", variantId: "regular-mika", note: "a variant pops up in her booth" },
-  { placeId: "radioStudio", placeLabel: "Velvet Rift Radio 112.9 FM", path: "/radio", variantId: "dj-mika", note: "a DJ is on air (name Mikachu's to confirm); dedications, static & mixtapes share the frequency" },
+  { placeId: "riftCafe", placeLabel: "Rift Café", path: "/hexchange/rift-cafe", variantId: "regular-mika", note: "Nox runs the café (People); Regular Mika not cast in yet — Mikachu Dec 22" },
+  { placeId: "radioStudio", placeLabel: "Velvet Rift Radio 112.9 FM", path: "/radio", variantId: "dj-mika", note: "a DJ is on air — name withheld by the static itself; dedications, static & mixtapes share the frequency" },
   { placeId: "chaosShop", placeLabel: "Cosmic Chaos Shop", path: "/shop", variantId: "chaos-mika", note: "browsing variants drift through — the shop is Mikachu's cast's" },
   { placeId: "grudgeLibrary", placeLabel: "The Grudge Library", path: "/grudge-library", variantId: "librarian-mika", note: "Ink runs the library; visiting variants haunt the stacks and margins" },
   { placeId: "check-out-game", placeLabel: "The Check Out — Night Shift", path: "/apps/the-check-out", variantId: "og-mikachu", note: "the founder is on shift; camera cameos reported" },
   { placeId: "world", placeLabel: "The World (Mikaverse.exe)", path: "/world", variantId: "cartographer-mika", note: "a cartographer roams; the Eternal watches" },
   { placeId: "desktop", placeLabel: "Mikaverse OS Desktop", path: "/", variantId: "desktop-mika", note: "a resident lives here; rare visitors pass through" },
-  { placeId: "debugBar", placeLabel: "The Debug Bar", path: null, variantId: null, note: "place not built yet — Reese filed under People" },
+  { placeId: "debugBar", placeLabel: "The Debug Bar", path: null, variantId: null, note: "the Debug Bar hums behind a door that hasn't introduced itself yet — Reese filed under People" },
   { placeId: "codex", placeLabel: "The Codex", path: "/codex", variantId: "mika-no-29", note: "the twenty-ninth keeps the count here" },
 ];
 
