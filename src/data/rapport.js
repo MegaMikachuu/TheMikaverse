@@ -12,6 +12,23 @@
 // Mikachu supplies their lines/places, wire them the same
 // way Ink is wired: recordRapportVisit on entry, greetings
 // picked by rapportTier(level).
+//
+// DIALOGUE DOORWAYS (Mikachu, Dec 22, 2026 04:05 EST):
+// "when you click a response that response should go away
+// and a continuance response should open up... doorways to
+// move the conversation ahead." So a picked topic is
+// CONSUMED (its id lands in entry.used / ink.topicsSeen,
+// persisted) and its followUp topic takes its slot in the
+// menu — deeper, never a repeat loop. Topic shape:
+//   { id, label, goto, affinity?, requires?(state),
+//     repeatable?, followUp? }
+// followUp is another topic object (chains as deep as you
+// write). A topic with no followUp simply leaves the menu
+// once used, unless repeatable (goodbye, open mic…).
+// doorwayMenu(topics, usedIds, state) builds the live menu
+// for any character — Ink + Nox now, Reese/Underwriter next.
+// Flirt paths are just doorway chains gated by rapport:
+// compliment → tease → date ask (playful, no canon lock-in).
 // ============================================================
 
 export const RAPPORT_MAX = 10;
@@ -22,6 +39,12 @@ export const RAPPORT_CHARACTERS = {
     name: "Ink",
     place: "The Grudge Library",
     status: "wired", // desk intro + tier greetings live
+  },
+  nox: {
+    id: "nox",
+    name: "Nox",
+    place: "Rift Café",
+    status: "wired", // runs the café; doorways + flirt live
   },
   reese: {
     id: "reese",
@@ -44,7 +67,7 @@ export const RAPPORT_CHARACTERS = {
 };
 
 export function defaultRapportEntry() {
-  return { met: false, level: 0, visits: 0, firstMetAt: null, lastVisitAt: null };
+  return { met: false, level: 0, visits: 0, firstMetAt: null, lastVisitAt: null, used: [] };
 }
 
 // Defensive load: keep only known-shape entries, clamp level.
@@ -64,6 +87,10 @@ export function sanitizeRapport(raw) {
           : 0,
       firstMetAt: typeof entry.firstMetAt === "string" ? entry.firstMetAt : null,
       lastVisitAt: typeof entry.lastVisitAt === "string" ? entry.lastVisitAt : null,
+      // Consumed dialogue doorways (topic ids already picked).
+      used: Array.isArray(entry.used)
+        ? [...new Set(entry.used.filter((v) => typeof v === "string"))].slice(0, 200)
+        : [],
     };
   }
   return out;
@@ -89,4 +116,27 @@ export function inkGreetingNode(ink) {
   if (tier <= 1) return "desk-hello-new";
   if (tier === 2) return ink.libraryCard ? "desk-hello-friend-card" : "desk-hello-friend";
   return "desk-hello-close";
+}
+
+// ---------- dialogue doorways ----------
+// Build a character's live topic menu: walk each topic chain
+// past the doorways already used, land on the first unused
+// one whose requires(state) passes. A used topic with no
+// followUp (and not repeatable) leaves the menu for good —
+// conversation moves ahead, never loops. If the next doorway
+// is rapport-gated and not yet open, the slot stays empty
+// until it unlocks (it appears later, deeper).
+export function doorwayMenu(topics, usedIds, state) {
+  const used = new Set(usedIds || []);
+  const menu = [];
+  for (const topic of topics || []) {
+    let current = topic;
+    while (current && used.has(current.id) && !current.repeatable) {
+      current = current.followUp || null;
+    }
+    if (!current) continue;
+    if (current.requires && !current.requires(state)) continue;
+    menu.push({ ...current, topicId: current.id });
+  }
+  return menu;
 }

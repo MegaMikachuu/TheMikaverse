@@ -193,7 +193,10 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 14px;
-  flex: none;
+  /* Doorways menu can hold ~10 topics: shrink + scroll
+     inside the box so the container never crosses the dock. */
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -307,7 +310,8 @@
   }
 
   .ink-vn.has-choices .ink-vn-choices {
-    flex: none;
+    flex: 0 1 auto;
+    min-height: 0;
   }
 
   /* The name plate tucks inside the box on phones: the

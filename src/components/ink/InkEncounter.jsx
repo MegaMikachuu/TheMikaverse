@@ -15,6 +15,7 @@ import {
   INK_NODES,
   INK_TOPICS,
 } from "../../data/inkDialogue.js";
+import { doorwayMenu } from "../../data/rapport.js";
 import { uiClick, voiceBlip } from "../../audio/sound.js";
 import "./InkEncounter.css";
 
@@ -152,11 +153,9 @@ export default function InkEncounter({
   const choices = useMemo(() => {
     if (glyph) return null;
     if (nodeId === "menu") {
-      return INK_TOPICS.filter((t) => {
-        if (t.requires && !t.requires(ink)) return false;
-        if (t.once && ink.topicsSeen?.includes(t.id)) return false;
-        return true;
-      }).map((t) => ({ ...t, topicId: t.id }));
+      // Doorways: picked topics are consumed (topicsSeen,
+      // persisted) and their followUp opens in the slot.
+      return doorwayMenu(INK_TOPICS, ink.topicsSeen, ink);
     }
     return node.choices || null;
   }, [glyph, nodeId, node, ink]);

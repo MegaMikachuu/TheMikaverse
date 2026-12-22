@@ -14,7 +14,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import NoxSprite from "./NoxSprite.jsx";
-import { NOX_NODES, NOX_MAX } from "../../data/noxCafe.js";
+import { NOX_NODES, NOX_MAX, NOX_TOPICS } from "../../data/noxCafe.js";
+import { doorwayMenu } from "../../data/rapport.js";
 import { noxBlip, openMicHarmony } from "../../audio/cafeMusic.js";
 import { uiClick } from "../../audio/sound.js";
 import "./Cafe.css";
@@ -27,9 +28,11 @@ export default function NoxEncounter({
   open,
   startAt,
   level,
+  used,
   glitchName,
   onClose,
   onAffinity,
+  onTopicSeen,
   onOpenTarot,
   onPerformed,
 }) {
@@ -37,6 +40,7 @@ export default function NoxEncounter({
   const [lineIdx, setLineIdx] = useState(0);
   const [typed, setTyped] = useState(0);
   const [flash, setFlash] = useState(false);
+  const [localUsed, setLocalUsed] = useState([]);
   const reducedRef = useRef(false);
   const typeTimerRef = useRef(null);
   const performedRef = useRef(new Set());
@@ -50,6 +54,7 @@ export default function NoxEncounter({
       setNodeId(startAt || "first-0");
       setLineIdx(0);
       setTyped(0);
+      setLocalUsed([]);
       performedRef.current = new Set();
     }
   }, [open, startAt]);
@@ -60,7 +65,12 @@ export default function NoxEncounter({
   const fullLine = fillName(line, glitchName);
   const lineDone = typed >= fullLine.length;
   const lastLine = lineIdx >= lines.length - 1;
-  const choices = node.choices || null;
+  // Doorways: menu topics are consumed when picked and their
+  // follow-up opens in the slot (persisted via rapport.used).
+  const choices =
+    nodeId === "menu"
+      ? doorwayMenu(NOX_TOPICS, [...(used || []), ...localUsed], { level: level || 0 })
+      : node.choices || null;
   const showChoices = lineDone && lastLine && choices;
 
   useEffect(() => {
@@ -138,9 +148,13 @@ export default function NoxEncounter({
     (choice) => {
       uiClick();
       if (choice.affinity) gain(choice.affinity);
+      if (choice.topicId) {
+        setLocalUsed((u) => (u.includes(choice.topicId) ? u : [...u, choice.topicId]));
+        onTopicSeen?.(choice.topicId);
+      }
       goTo(choice.goto);
     },
-    [gain, goTo]
+    [gain, goTo, onTopicSeen]
   );
 
   useEffect(() => {

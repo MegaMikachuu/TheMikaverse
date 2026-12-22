@@ -410,6 +410,145 @@ export const INK_NODES = {
     ],
   },
 
+  // ---------- doorways: continuances (Dec 22, 2026) ----------
+  // Picked topics are consumed; these deeper doorways open
+  // in their place. No repeat loops (Mikachu 04:05 EST).
+  "topic-library-2": {
+    expr: "thinking",
+    lines: [
+      "the sabbatical rooms. okay. softly: when a room vanishes, I don't just write the card, I leave a chair where the door was. for when it comes back. rooms come back embarrassed, {name}. they need a minute and a chair. I've catalogued eleven returns and every single one of them — sorry. the chair works. that's the data.",
+      "the Cartography Nook came back last month with a coastline it didn't have before. I didn't ask. you don't ask a room about its coastline. you shelve the maps and you let it be a little mysterious. that's librarianship. that's also just… friendship, honestly. with rooms. and people. sorry. that got deep for a Tuesday. there are no Tuesdays. it got deep anyway.",
+    ],
+    next: "menu",
+  },
+  "topic-books-2": {
+    expr: "excited",
+    lines: [
+      "my favorite seeker? okay. softly, because the Stacks gossip: a being made entirely of bookmarks — forty pockets, no book. you might have met it. it waited so long for its book that the waiting became its whole — sorry. it has the book now. pocket forty-one. I think about that at night. the pocket was ready before the book was found. hope, with a filing system.",
+      "that's the job, really. somebody lost a whole world, and the Grudge kept it safe, and I match the glyphs and hand it back. and then they fold around it like a hug with too many elbows, and I log it in the good logbook, and the library hums in a major key for an hour. I've measured the hum. it's a real measurement. it's also just joy, with a frequency. sorry. both things.",
+    ],
+    next: "menu",
+  },
+  "topic-building-2": {
+    expr: "thinking",
+    lines: [
+      "the exploding vetoes. okay. one: a portal door that only opened into last Thursday. two: a snack that refilled itself, which sounds perfect, and was, until it achieved opinions. three: classified. Mikachu knows. Reese knows. the Debug Bar has a scorch mark shaped like a heart and nobody will explain it to me, which is — sorry. I explained it to myself. I have a diagram. it's mostly heart.",
+      "…I wouldn't trade it. the vetoes, the snacks, the 3am ideas. she dreams it, I blueprint it, Reese makes it glow. somewhere in there is the whole Verse, getting built by three people who love each other and a snack budget. that's the lab report. I keep writing that lab report. it's a good lab report.",
+    ],
+    next: "menu",
+  },
+  "topic-joke-2": {
+    expr: "excited",
+    lines: [
+      "a joke. for me. okay. I'm ready. there's no delay this time, I've been practicing, I did drills with the reading lamp, the lamp is very — sorry. go. tell me the joke. softly. the shelves are listening and they have no chill about punchlines, one of them laughs in B-flat, it's a whole — go. I'm ready. I'm so ready.",
+      "…I laughed before the punchline, didn't I. that's the delay running backwards. new record. log it. the homework is still one book, by the way. your choice. due whenever. the fine is still the grudge. some things are forever, {name}. the fine, the lamp, me laughing early. forever.",
+    ],
+    next: "menu",
+  },
+  "topic-compliment-2": {
+    expr: "shy",
+    lines: [
+      "smart AND cute. dangerous combo. that's — that's a whole sentence, about me, in that order. I need to sit down. I am sitting down. I need to sit down more. sorry. the delay. you know about the delay. it's working overtime right now.",
+      "…for the record, and the record is very thorough: you're the dangerous one. you walk in, the shelves hum in a major key, and I forget which drawer opens from underneath. it's the left one. I know it's the left one. I forgot anyway. that's your fault. I'm logging it. under your name. with sparkle. sorry. thank you. both. somehow both.",
+    ],
+    next: "menu",
+  },
+  "topic-rumor-2": {
+    expr: "shy",
+    lines: [
+      "golden hour, again? you remember the chair thing. the good chair. not my chair. the other good chair. you've been — okay. softly: the light does the thing at the same time every day, and I save the chair, and lately I save it… pointedly. in your direction. the chair has noticed. the chair is smug about it. chairs get smug, it's a known issue, I have a chart.",
+      "stay for it. that's all. stay for the light and the dust spelling nothing and the lamps at reading volume. I'll be there. I'm always — I'll be there on purpose this time. there's a difference. I'm learning the difference. sorry. stay.",
+    ],
+    next: "menu",
+  },
+
+  // ---------- flirt path (Dec 22, 2026) ----------
+  // Mikachu: "a little side flirt with everybody." Playful,
+  // escalating by rapport; Ink's love arc stays later and
+  // earned — this is shy blush energy, no canon lock-in.
+  "flirt-ink-1": {
+    expr: "startled",
+    lines: [
+      "flirt. with me. a little. okay. okay okay okay. softly. I need to — the glasses are fogging. that's not a metaphor, the glasses are literally fogging, there's a temperature differential and it's me, I'm the differential. sorry. yes. flirt. a little. proceed. gently. I'm new at being proceeded at.",
+      "…for the record, nobody flirts with the librarian. they flirt with the concept of the library, which is different, and honestly a little insulting to both of us. you asked first. you asked permission. I'm putting that on the good shelf. with the bookmarks. that's the highest honor. you already knew that. sorry. flirt. go. I'm — yeah. go.",
+    ],
+    choices: [
+      { label: "“Has anyone told you the glasses do it for them?”", goto: "flirt-ink-1b", affinity: 1 },
+      { label: "“I'll go easy. This time.”", goto: "flirt-ink-1c" },
+    ],
+  },
+  "flirt-ink-1b": {
+    expr: "shy",
+    lines: [
+      "the glasses. THE GLASSES. okay. they're gold, they're round, they slide down when I'm thinking, which is always, so they live halfway down my nose like they're considering leaving, and you — sorry. you noticed the glasses. specifically. out loud. in the library. in front of the shelves.",
+      "the shelves are humming. I can hear them. major key. B-flat laugh shelf is losing it. I'm going to be normal about this. I'm going to shelve something. everything is shelved. I'm going to shelve it again. that's maintenance. it's also joy. we covered this. sorry. thank you. the glasses say thank you. they're fogging again. it's a whole system.",
+    ],
+    next: "menu",
+  },
+  "flirt-ink-1c": {
+    expr: "shy",
+    lines: [
+      "easy. this time. THIS TIME. so there's a next time, and a difficulty curve, and I'm — sorry. I blueprint things. I just blueprinted a flirt escalation chart in my head. it has axes. the axes are feelings. the feelings have footnotes. this is your fault. I'm logging it under your name, with sparkle, next to the other thing.",
+      "…come back and not go easy. softly. whenever. I'll have the glasses cleaned. for visibility. and courage. mostly courage. sorry. go. explore. I'll be here. being normal. (I will not be normal.)",
+    ],
+    next: "menu",
+  },
+  "flirt-ink-2": {
+    expr: "shy",
+    lines: [
+      "you're doing the voice. the soft one. you only do the soft one at the desk, and at the nook, and — I've logged the locations, {name}, I log everything, it's a problem, it's catalogued — the soft voice has a radius and I'm inside it and the glasses are fogging on schedule. sorry. hi. continue. please. softly. continue.",
+      "I practiced being teased. with the lamp. the lamp was very supportive and also, somehow, better at this than me. the lamp doesn't have a heart doing — this. whatever this tempo is. it's not reading volume. it's faster than reading volume. I have charts for reading volume. I have no chart for this. I'm making one. you're the data. sorry. you're very good data.",
+    ],
+    choices: [
+      { label: "“You're cute when you're flustered.”", goto: "flirt-ink-2b", affinity: 1 },
+      { label: "“Should I stop?”", goto: "flirt-ink-2c" },
+    ],
+  },
+  "flirt-ink-2b": {
+    expr: "excited",
+    lines: [
+      "cute when flustered. CUTE. WHEN. FLUSTERED. okay. so the fogging glasses, the rambling, the — the whole system failure is the appeal. that's… that's actually very on brand for this universe. love and acceptance, even the glitchy parts. especially the glitchy parts. sorry. that was almost profound. I'm flustered, profound happens.",
+      "for the record: you're cute when you're teasing. there. I said it. out loud. in the library. the shelves heard. the B-flat shelf is harmonizing. I'm not taking it back, it's logged, it's in the good logbook, it's — sorry. it's true. that's the whole entry. it's true.",
+    ],
+    next: "menu",
+  },
+  "flirt-ink-2c": {
+    expr: "neutral",
+    lines: [
+      "stop? no. softly: no. if I wanted you to stop I'd shelve you. that's a librarian threat, it means I'd put you somewhere quiet and visit you with snacks, which — sorry, that's not a threat, that's a date with extra steps. I hear it now. I hear how that sounded.",
+      "keep going. at your pace. I'll keep up, or I'll ramble, and the rambling is — you said it's cute. it's logged. you can't unlog it. the logbook has a ribbon and everything. sorry. keep going, {name}.",
+    ],
+    next: "menu",
+  },
+  "flirt-ink-date": {
+    expr: "startled",
+    lines: [
+      "a date. a DATE date. with me. Ink. the librarian. who lives in the library. who — sorry. sorry. the glasses. the fog. the whole system. give me a second. I'm having a feeling at full volume and the lamps are at reading volume and there's a mismatch and it's — okay. okay. softly. yes.",
+      "yes. but — terms. librarian terms. golden hour. Reading Room. the good chair is yours, not my chair, the other good chair, and I will finally explain the difference, it takes twenty minutes and a diagram and you have to pretend the diagram is fascinating. it IS fascinating. then the telescope, if the staircase behaves. it behaves for you. it has criteria. I still think it's the shoes.",
+      "and if the library grows a new room that day, we poke it. gently. together. that's the date. that's the whole date. books, light, a possible new room, and me, being normal about it. (I will not be normal about it. but I'll be there. on purpose. there's a difference and I'm learning it.)",
+    ],
+    choices: [
+      { label: "“Golden hour. It's a date.”", goto: "flirt-ink-date-yes", affinity: 1 },
+      { label: "“Twenty minutes on chair lore. Sold.”", goto: "flirt-ink-date-yes", affinity: 1 },
+    ],
+  },
+  "flirt-ink-date-yes": {
+    expr: "shy",
+    lines: [
+      "it's a date. I said yes and you said golden hour and the shelves are — the hum just changed key. I logged the old key. I'm logging the new one. this is the best data set I've ever — sorry. it's a date, {name}.",
+      "don't be late. the light doesn't wait, but I do. I've had practice. waiting is — no. no, that came out sad and it's not sad. I wait for books to come home and rooms to come back and seekers to find their glyphs, and now I get to wait for golden hour with a person. a specific person. you. sorry. go. I'll save the chair. pointedly. in your direction.",
+    ],
+    next: "menu",
+  },
+  "flirt-ink-date-again": {
+    expr: "shy",
+    lines: [
+      "golden hour again? the chair's saved. pointedly. the light's doing the thing, the dust is spelling nothing, beautifully, and I have a new diagram. it's about the telescope this time. it also takes twenty minutes. I have a type, apparently. the type is diagrams and you. sorry. that was — that was the whole sentence. diagrams and you.",
+      "stay. that's the whole ask. stay for the light. I'll be here. on purpose. there's a difference, and I know the difference now, and the difference is you keep coming back. log that. I already did. with sparkle.",
+    ],
+    next: "menu",
+  },
+
   "goodbye": {
     expr: "neutral",
     lines: [
@@ -421,6 +560,9 @@ export const INK_NODES = {
 };
 
 // The topic menu is assembled in the encounter from this list.
+// Doorways (Dec 22, 2026): picked topics are consumed
+// (topicsSeen) and their followUp opens in the same slot —
+// deeper, never a repeat. repeatable topics stay.
 export const INK_TOPICS = [
   {
     id: "library-card",
@@ -433,12 +575,50 @@ export const INK_TOPICS = [
     label: "“Can I see my library card?”",
     goto: "card-view",
     requires: (ink) => Boolean(ink.libraryCard),
+    repeatable: true,
   },
-  { id: "library", label: "“How does the library change?”", goto: "topic-library" },
-  { id: "books", label: "“Tell me about the untranslatable books.”", goto: "topic-books" },
-  { id: "building", label: "“What do you build with Mikachu?”", goto: "topic-building" },
-  { id: "recommend", label: "“Book recommendations?”", goto: "topic-recommend" },
-  { id: "rumor", label: "“Is it true you can't leave?”", goto: "topic-rumor" },
+  {
+    id: "library",
+    label: "“How does the library change?”",
+    goto: "topic-library",
+    followUp: {
+      id: "library-2",
+      label: "“What happens when a room comes back?”",
+      goto: "topic-library-2",
+    },
+  },
+  {
+    id: "books",
+    label: "“Tell me about the untranslatable books.”",
+    goto: "topic-books",
+    followUp: {
+      id: "books-2",
+      label: "“Who's your favorite seeker?”",
+      goto: "topic-books-2",
+    },
+  },
+  {
+    id: "building",
+    label: "“What do you build with Mikachu?”",
+    goto: "topic-building",
+    followUp: {
+      id: "building-2",
+      label: "“Tell me about the exploding vetoes.”",
+      goto: "topic-building-2",
+    },
+  },
+  { id: "recommend", label: "“Book recommendations?”", goto: "topic-recommend", repeatable: true },
+  {
+    id: "rumor",
+    label: "“Is it true you can't leave?”",
+    goto: "topic-rumor",
+    followUp: {
+      id: "rumor-golden-2",
+      label: "“Save me the good chair at golden hour?”",
+      goto: "topic-rumor-2",
+      requires: (ink) => ink.affinity >= 3,
+    },
+  },
   {
     id: "rumor-deep",
     label: "“About the rumor… the real version?”",
@@ -457,9 +637,55 @@ export const INK_TOPICS = [
     goto: "topic-gift",
     requires: (ink) => ink.affinity >= INK_GIFT_AT && !ink.gift,
   },
-  { id: "compliment", label: "“You're really smart, Ink.”", goto: "topic-compliment", affinity: 1, once: true },
-  { id: "joke", label: "(joke) “Oh great, more homework.”", goto: "topic-joke" },
-  { id: "goodbye", label: "“I should get going.”", goto: "goodbye" },
+  {
+    id: "compliment",
+    label: "“You're really smart, Ink.”",
+    goto: "topic-compliment",
+    affinity: 1,
+    followUp: {
+      id: "compliment-2",
+      label: "“Smart AND cute. Dangerous combo.”",
+      goto: "topic-compliment-2",
+      affinity: 1,
+      requires: (ink) => ink.affinity >= 2,
+    },
+  },
+  {
+    id: "joke",
+    label: "(joke) “Oh great, more homework.”",
+    goto: "topic-joke",
+    followUp: {
+      id: "joke-2",
+      label: "“I have another joke. Ready?”",
+      goto: "topic-joke-2",
+    },
+  },
+  {
+    // Flirt path: compliment → tease → date, by rapport.
+    id: "flirt-1",
+    label: "“Can I flirt with you a little?”",
+    goto: "flirt-ink-1",
+    affinity: 1,
+    followUp: {
+      id: "flirt-2",
+      label: "(tease her, softly)",
+      goto: "flirt-ink-2",
+      requires: (ink) => ink.affinity >= 3,
+      followUp: {
+        id: "flirt-date",
+        label: "“Ink. Can I take you on a date?”",
+        goto: "flirt-ink-date",
+        requires: (ink) => ink.affinity >= 6,
+        followUp: {
+          id: "flirt-date-again",
+          label: "“Golden hour again? Same chairs?”",
+          goto: "flirt-ink-date-again",
+          repeatable: true,
+        },
+      },
+    },
+  },
+  { id: "goodbye", label: "“I should get going.”", goto: "goodbye", repeatable: true },
 ];
 
 // ---------- glyph encounters (untranslatable books) ----------

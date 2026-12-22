@@ -253,7 +253,9 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 14px;
-  flex: none;
+  /* Doorways menu holds 8 topics: shrink + scroll inside the
+     box so the leave button never crosses the dock. */
+  flex: 0 1 auto;
   overflow-y: auto;
   min-height: 0;
 }
@@ -539,6 +541,13 @@
   .cafe-vn-choices { gap: 6px; margin-top: 10px; }
   .cafe-vn-choice { min-height: 44px; padding: 7px 12px; font-size: 19px; }
   .cafe-vn-box { padding: 36px 14px 12px; }
+}
+/* short windows + 8 doorway topics: sprite yields more,
+   box takes the room so every choice + leave fit. */
+@media (max-height: 760px) {
+  .cafe-vn.has-choices .cafe-sprite { max-height: min(13dvh, 110px); }
+  .cafe-vn.has-choices .cafe-vn-box { max-height: 92%; }
+  .cafe-vn.has-choices .cafe-vn-text { font-size: 19px; line-height: 1.3; }
 }
 
 /* ---------- Nox (Dec 22, 2026): she runs the café ---------- */
