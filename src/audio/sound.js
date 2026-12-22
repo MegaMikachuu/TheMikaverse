@@ -765,6 +765,252 @@ export function bookHum() {
   tone({ freq: 349.2, type: "triangle", dur: 0.7, vol: 0.04, delay: 0.3, curve: "lin" });
 }
 
+// ---------- Grudge Library music (Dec 22, 2026) ----------
+// Mikachu: "the grudge needs music obviously." Soft, dusty,
+// music-box/piano-ish lo-fi for a shifting library: slow
+// warm chord pads, a sparse music-box melody wandering a
+// pentatonic, dust-mote noise, an occasional page turning
+// itself. Gentle volume; fades in/out.
+// Radio interplay: if Velvet Rift Radio is ON AIR, the
+// library music DUCKS to near-silence (112.9 wins — it's
+// her station) and swells back when the radio goes off.
+// Sound mute is the master gain, as everywhere.
+
+const GRUDGE_CHORDS = [
+  [174.61, 220.0, 261.63, 329.63], // Fmaj7
+  [220.0, 261.63, 329.63, 392.0], // Am7
+  [146.83, 220.0, 261.63, 349.23], // Dm9-ish
+  [196.0, 246.94, 329.63, 392.0], // G6-ish
+];
+const GRUDGE_MELODY = [349.23, 392.0, 440.0, 523.25, 587.33, 698.46];
+const GRUDGE_LEVEL = 0.3;
+const GRUDGE_DUCKED = 0.045;
+
+let grudgeNodes = null;
+let grudgeOut = null;
+let grudgeTimer = null;
+let grudgeChordIdx = 0;
+let grudgeNextChordAt = 0;
+let grudgeNextNoteAt = 0;
+let grudgeNextPageAt = 0;
+let grudgeMelodyIdx = 2;
+let grudgeRadioOff = null;
+
+function grudgeTargetLevel() {
+  return isRadioOnAir() ? GRUDGE_DUCKED : GRUDGE_LEVEL;
+}
+
+function grudgePad(freqs, t0, dur) {
+  freqs.forEach((f, i) => {
+    [0, i % 2 ? 4 : -4].forEach((cents) => {
+      const osc = ctx.createOscillator();
+      osc.type = i === 0 ? "sine" : "triangle";
+      osc.frequency.value = f;
+      osc.detune.value = cents;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(i === 0 ? 0.09 : 0.05, t0 + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(grudgeOut);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.1);
+    });
+  });
+}
+
+function grudgeMusicBox(freq, t0) {
+  // Piano-ish plink: fundamental + soft octave, long decay,
+  // through the dusty lowpass on the bus.
+  [[freq, 0.11], [freq * 2, 0.035]].forEach(([f, vol]) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.6);
+    osc.connect(g).connect(grudgeOut);
+    osc.start(t0);
+    osc.stop(t0 + 2.7);
+  });
+}
+
+function grudgePageTurn(t0) {
+  // A page turning itself somewhere in the Stacks.
+  const dur = 0.55;
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(900, t0);
+  bp.frequency.exponentialRampToValueAtTime(2600, t0 + dur * 0.6);
+  bp.frequency.exponentialRampToValueAtTime(1200, t0 + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.028, t0 + dur * 0.45);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp).connect(g).connect(grudgeOut);
+  src.start(t0);
+}
+
+function grudgeScheduler() {
+  if (!grudgeNodes || !ctx) return;
+  const now = ctx.currentTime;
+  const horizon = now + 0.8;
+  while (grudgeNextChordAt < horizon) {
+    const t = Math.max(grudgeNextChordAt, now + 0.03);
+    const dur = 9.5;
+    grudgePad(GRUDGE_CHORDS[grudgeChordIdx % GRUDGE_CHORDS.length], t, dur + 2.5);
+    grudgeChordIdx += 1;
+    grudgeNextChordAt = t + dur;
+  }
+  while (grudgeNextNoteAt < horizon) {
+    const t = Math.max(grudgeNextNoteAt, now + 0.03);
+    if (Math.random() > 0.3) {
+      const step = [0, 1, 1, -1, -1, 2, -2][Math.floor(Math.random() * 7)];
+      grudgeMelodyIdx = Math.max(
+        0,
+        Math.min(GRUDGE_MELODY.length - 1, grudgeMelodyIdx + step)
+      );
+      grudgeMusicBox(GRUDGE_MELODY[grudgeMelodyIdx], t);
+      // Occasional soft harmony a third below, like the
+      // shelves humming along.
+      if (Math.random() < 0.25 && grudgeMelodyIdx >= 2) {
+        grudgeMusicBox(GRUDGE_MELODY[grudgeMelodyIdx - 2], t + 0.04);
+      }
+    }
+    grudgeNextNoteAt = t + 1.6 + Math.random() * 2.2;
+  }
+  if (now >= grudgeNextPageAt) {
+    grudgePageTurn(now + 0.05);
+    grudgeNextPageAt = now + 14 + Math.random() * 20;
+  }
+  grudgeTimer = setTimeout(grudgeScheduler, 220);
+}
+
+export const grudgeMusic = {
+  start() {
+    if (grudgeNodes || !ready()) return;
+    const dustFilter = ctx.createBiquadFilter();
+    dustFilter.type = "lowpass";
+    dustFilter.frequency.value = 2400;
+    grudgeOut = ctx.createGain();
+    grudgeOut.gain.setValueAtTime(0.0001, ctx.currentTime);
+    grudgeOut.gain.exponentialRampToValueAtTime(
+      grudgeTargetLevel(),
+      ctx.currentTime + 2.4
+    );
+    grudgeOut.connect(dustFilter).connect(master);
+    // Dust-mote room tone: looped soft noise, barely there.
+    const len = ctx.sampleRate * 2;
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02; // brown-ish
+      data[i] = last * 3.2;
+    }
+    const dust = ctx.createBufferSource();
+    dust.buffer = buffer;
+    dust.loop = true;
+    const dustGain = ctx.createGain();
+    dustGain.gain.value = 0.05;
+    dust.connect(dustGain).connect(grudgeOut);
+    dust.start();
+    const now = ctx.currentTime;
+    grudgeNextChordAt = now + 0.1;
+    grudgeNextNoteAt = now + 1.2;
+    grudgeNextPageAt = now + 9 + Math.random() * 8;
+    grudgeNodes = { dust, dustFilter };
+    // Duck under Velvet Rift Radio whenever it flips ON AIR.
+    grudgeRadioOff = onRadioChange(() => {
+      if (!grudgeOut || !ctx) return;
+      grudgeOut.gain.cancelScheduledValues(ctx.currentTime);
+      grudgeOut.gain.setTargetAtTime(grudgeTargetLevel(), ctx.currentTime, 0.6);
+    });
+    grudgeScheduler();
+  },
+  stop() {
+    if (!grudgeNodes) return;
+    clearTimeout(grudgeTimer);
+    grudgeTimer = null;
+    grudgeRadioOff?.();
+    grudgeRadioOff = null;
+    const nodes = grudgeNodes;
+    grudgeNodes = null;
+    const out = grudgeOut;
+    grudgeOut = null;
+    try {
+      out.gain.cancelScheduledValues(ctx.currentTime);
+      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3);
+    } catch {
+      /* already gone */
+    }
+    setTimeout(() => {
+      try { nodes.dust.stop(); } catch { /* done */ }
+      try { out.disconnect(); } catch { /* done */ }
+      try { nodes.dustFilter.disconnect(); } catch { /* done */ }
+    }, 1000);
+  },
+  get playing() {
+    return Boolean(grudgeNodes);
+  },
+};
+
+// ---------- character voice blips (Dec 22, 2026) ----------
+// Animal Crossing-style talking sounds: a soft blip per
+// revealed syllable-ish chunk while typewriter text runs.
+// Per-character pitch/timbre registry — Ink now, framework
+// for OG / Reese / Shoshana / café staff when their dialogue
+// lands. Respects mute (master gain + explicit check);
+// callers stop blipping when text completes or is skipped,
+// and reduced-motion (no typewriter) means no blips.
+
+export const CHARACTER_VOICES = {
+  ink: { base: 920, type: "sine", vol: 0.045, wobble: 0.09 }, // soft, high
+  og: { base: 540, type: "triangle", vol: 0.05, wobble: 0.07 },
+  reese: { base: 660, type: "triangle", vol: 0.045, wobble: 0.08 },
+  shoshana: { base: 780, type: "sine", vol: 0.045, wobble: 0.08 },
+  "rift-cafe-staff": { base: 720, type: "sine", vol: 0.04, wobble: 0.08 },
+  narration: { base: 420, type: "sine", vol: 0.028, wobble: 0.04 },
+  default: { base: 700, type: "sine", vol: 0.04, wobble: 0.08 },
+};
+
+let lastBlipAt = 0;
+
+// Blip for one revealed chunk. `ch` is the newest character:
+// vowels sing a touch higher, punctuation/space stay silent
+// (the little pauses are what make it sound like speech).
+export function voiceBlip(characterId = "default", ch = "") {
+  if (muted || !ready()) return;
+  if (!/[a-z0-9]/i.test(ch)) return;
+  const now = performance.now();
+  if (now - lastBlipAt < 42) return; // throttle: syllables, not machine gun
+  lastBlipAt = now;
+  const voice = CHARACTER_VOICES[characterId] || CHARACTER_VOICES.default;
+  const vowel = /[aeiou]/i.test(ch);
+  const jitter = 1 + (Math.random() * 2 - 1) * voice.wobble;
+  const freq = voice.base * jitter * (vowel ? 1.12 : 0.96);
+  const t0 = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  osc.type = voice.type;
+  osc.frequency.setValueAtTime(freq, t0);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.82, t0 + 0.055);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(voice.vol, t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+  osc.connect(g).connect(master);
+  osc.start(t0);
+  osc.stop(t0 + 0.07);
+}
+
 // ---------- Glitch Serpent ----------
 
 export function serpentEat(pudding = false) {

@@ -4,10 +4,16 @@
 
 .ink-vn {
   position: fixed;
-  inset: 0;
+  /* Always above the OS taskbar/dock (Dec 22 laptop
+     playtest: dialogue was cut off under it). Desktop
+     taskbar reserve is 56px; phones set --dock-h. */
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: var(--dock-h, 56px);
   z-index: 120;
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: center;
 }
 
@@ -20,11 +26,13 @@
 .ink-vn-frame {
   position: relative;
   width: min(880px, 100%);
-  height: min(92dvh, 760px);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 0 12px 12px;
+  padding: 8px 12px 12px;
   box-sizing: border-box;
 }
 
@@ -83,17 +91,28 @@
 .ink-vn-sprite {
   position: relative;
   z-index: 1;
+  /* Ink scales down to whatever height is left — dialogue
+     and choices always win the space fight. */
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   margin-bottom: -26px;
   animation: ink-slide-in 0.45s ease-out;
   pointer-events: none;
 }
 
 .ink-sprite {
-  height: min(52dvh, 430px);
+  height: 100%;
+  max-height: min(52dvh, 430px);
   width: auto;
+  max-width: 92vw;
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+}
+
+.ink-vn.has-choices .ink-sprite {
+  max-height: min(42dvh, 340px);
 }
 
 .ink-vn-sprite.is-talking .ink-sprite {
@@ -113,10 +132,17 @@
 .ink-vn-box {
   position: relative;
   z-index: 2;
+  flex: 0 1 auto;
+  /* Never taller than the space above the taskbar: text
+     scrolls in-box, choices stay pinned visible. */
+  max-height: 62%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: linear-gradient(180deg, rgba(27, 6, 64, 0.97), rgba(18, 8, 31, 0.98));
   border: 3px solid #ffd94d;
   box-shadow: 0 0 0 3px #2a1b4d, 6px 6px 0 rgba(0, 0, 0, 0.5);
-  padding: 26px 18px 16px;
+  padding: 40px 18px 16px;
   cursor: pointer;
   min-height: 168px;
   box-sizing: border-box;
@@ -124,7 +150,7 @@
 
 .ink-vn-name {
   position: absolute;
-  top: -16px;
+  top: 8px;
   left: 14px;
   font-family: "Press Start 2P", monospace;
   font-size: 0.85rem;
@@ -141,6 +167,8 @@
   line-height: 1.45;
   color: #f3ecff;
   min-height: 62px;
+  overflow-y: auto;
+  flex: 0 1 auto;
 }
 
 .ink-vn-text.is-narration {
@@ -165,6 +193,8 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 14px;
+  flex: none;
+  overflow-y: auto;
 }
 
 .ink-vn-choice {
@@ -401,5 +431,40 @@
   /* Reactions stay as static expression swaps. */
   .ink-vn-hearts-burst span {
     opacity: 0.9;
+  }
+}
+
+/* Short laptop heights (700-820px, windowed): compact chrome,
+   Ink smaller, dialogue still fully above the taskbar. */
+@media (max-height: 820px) {
+  .ink-vn-affinity {
+    top: 6px;
+    font-size: 1rem;
+    padding: 2px 10px;
+  }
+
+  .ink-vn-close {
+    top: 6px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .ink-sprite {
+    max-height: min(40dvh, 320px);
+  }
+
+  .ink-vn.has-choices .ink-sprite {
+    max-height: min(34dvh, 260px);
+  }
+
+  .ink-vn-box {
+    min-height: 132px;
+    max-height: 68%;
+    padding: 36px 16px 12px;
+  }
+
+  .ink-vn-text {
+    font-size: 20px;
+    min-height: 48px;
   }
 }

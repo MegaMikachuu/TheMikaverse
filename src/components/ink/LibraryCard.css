@@ -1,0 +1,169 @@
+/* Grudge Library card — cute, sparkly, stamped. */
+.libcard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.libcard-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 2, 16, 0.72);
+}
+
+.libcard-wrap {
+  position: relative;
+  width: min(520px, 94vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.libcard {
+  position: relative;
+  width: 100%;
+  border: 3px solid;
+  border-radius: 22px;
+  padding: 18px 20px 14px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5), 0 0 34px rgba(155, 77, 255, 0.45);
+  font-family: "VT323", monospace;
+  overflow: hidden;
+  animation: libcard-in 0.35s ease-out;
+}
+
+@keyframes libcard-in {
+  from { transform: translateY(14px) rotate(-1.2deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.libcard-sparkles {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  font-size: 1rem;
+  letter-spacing: 4px;
+  opacity: 0.85;
+  color: #ffd94d;
+}
+
+.libcard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.libcard-title {
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.libcard-sub {
+  font-size: 1.05rem;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.libcard-art {
+  width: 104px;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+.libcard-name {
+  font-size: 2.1rem;
+  line-height: 1.05;
+  margin: 2px 0 8px;
+}
+
+.libcard-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+
+.libcard-fields dt {
+  opacity: 0.7;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.libcard-fields dd {
+  margin: 0 0 4px;
+}
+
+.libcard-stamp {
+  position: absolute;
+  right: 16px;
+  bottom: 34px;
+  transform: rotate(-11deg);
+  border: 3px double #ff7ac8;
+  border-radius: 10px;
+  padding: 3px 10px;
+  color: #ff7ac8;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  text-align: center;
+  opacity: 0.92;
+  animation: libcard-stamp-in 0.3s ease-out 0.25s backwards;
+}
+
+.libcard-stamp span {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+}
+
+@keyframes libcard-stamp-in {
+  from { transform: rotate(-11deg) scale(1.7); opacity: 0; }
+  to { transform: rotate(-11deg) scale(1); opacity: 0.92; }
+}
+
+.libcard-foot {
+  margin-top: 10px;
+  font-size: 1rem;
+  opacity: 0.75;
+}
+
+.libcard-close {
+  min-height: 52px;
+  padding: 8px 26px;
+  font-family: "VT323", monospace;
+  font-size: 1.4rem;
+  color: #1b0640;
+  background: #ffd94d;
+  border: 3px solid #1b0640;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .libcard-fields {
+    grid-template-columns: 1fr;
+    font-size: 1.2rem;
+  }
+  .libcard-art {
+    width: 84px;
+  }
+  .libcard-stamp {
+    bottom: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .libcard,
+  .libcard-stamp {
+    animation: none;
+  }
+}

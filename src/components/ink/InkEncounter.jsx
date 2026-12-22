@@ -15,7 +15,7 @@ import {
   INK_NODES,
   INK_TOPICS,
 } from "../../data/inkDialogue.js";
-import { uiClick } from "../../audio/sound.js";
+import { uiClick, voiceBlip } from "../../audio/sound.js";
 import "./InkEncounter.css";
 
 const MENU_NODE = {
@@ -37,6 +37,8 @@ export default function InkEncounter({
   onTopicSeen,
   onUnlockPenthouse,
   onGift,
+  onIssueCard,
+  onViewCard,
   onGlyphSolved,
   onGotoVibeCheck,
 }) {
@@ -45,7 +47,9 @@ export default function InkEncounter({
   const [typed, setTyped] = useState(0);
   const [glyphPhase, setGlyphPhase] = useState(null); // null | "options" | "wrong" | "solved" | "logbook"
   const [affinityFlash, setAffinityFlash] = useState(false);
+  const [cardPicks, setCardPicks] = useState({});
   const reducedRef = useRef(false);
+  const typeTimerRef = useRef(null);
 
   useEffect(() => {
     reducedRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,6 +61,7 @@ export default function InkEncounter({
     setLineIdx(0);
     setTyped(0);
     setGlyphPhase(null);
+    setCardPicks({});
     if (glyph) setNodeId("glyph-intro");
     else setNodeId(startAt || "hello-1");
   }, [glyph, startAt]);
@@ -92,15 +97,21 @@ export default function InkEncounter({
       return;
     }
     setTyped(0);
+    let shown = 0;
     const iv = setInterval(() => {
-      setTyped((t) => {
-        if (t >= fullLine.length) {
-          clearInterval(iv);
-          return t;
-        }
-        return t + 2;
-      });
+      if (shown >= fullLine.length) {
+        clearInterval(iv);
+        return;
+      }
+      shown = Math.min(fullLine.length, shown + 2);
+      setTyped(shown);
+      // Animal Crossing blips: soft per-character voice while
+      // text reveals; stops the moment text completes, and
+      // skipping (advance) clears via effect cleanup/re-run.
+      voiceBlip(isNarration ? "narration" : "ink", fullLine[shown - 1] || "");
+      if (shown >= fullLine.length) clearInterval(iv);
     }, 16);
+    typeTimerRef.current = iv;
     return () => clearInterval(iv);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, nodeId, lineIdx, fullLine]);
@@ -116,13 +127,15 @@ export default function InkEncounter({
   );
 
   const applyNodeAction = useCallback(
-    (n) => {
+    (n, picks) => {
       if (!n?.action) return;
       if (n.action === "unlock-penthouse") onUnlockPenthouse?.();
       if (n.action === "give-gift") onGift?.();
       if (n.action === "goto-vibe-check") onGotoVibeCheck?.();
+      if (n.action === "issue-card") onIssueCard?.(picks || cardPicks);
+      if (n.action === "view-card") onViewCard?.();
     },
-    [onUnlockPenthouse, onGift, onGotoVibeCheck]
+    [onUnlockPenthouse, onGift, onGotoVibeCheck, onIssueCard, onViewCard, cardPicks]
   );
 
   const goTo = useCallback(
@@ -150,6 +163,8 @@ export default function InkEncounter({
 
   const advance = useCallback(() => {
     if (!lineDone) {
+      // Skip: text completes instantly, blips stop instantly.
+      if (typeTimerRef.current) clearInterval(typeTimerRef.current);
       setTyped(fullLine.length);
       return;
     }
@@ -178,9 +193,20 @@ export default function InkEncounter({
       uiClick();
       if (choice.affinity) gainAffinity(choice.affinity);
       if (choice.topicId) onTopicSeen?.(choice.topicId);
+      if (choice.cardPick) {
+        const picks = { ...cardPicks, [choice.cardPick.field]: choice.cardPick.value };
+        setCardPicks(picks);
+        // Stamp node issues the card with the full pick set.
+        setNodeId(choice.goto);
+        setLineIdx(0);
+        setGlyphPhase(null);
+        const target = INK_NODES[choice.goto];
+        if (target) applyNodeAction(target, picks);
+        return;
+      }
       goTo(choice.goto);
     },
-    [gainAffinity, onTopicSeen, goTo]
+    [gainAffinity, onTopicSeen, goTo, cardPicks, applyNodeAction]
   );
 
   const pickGlyph = useCallback(

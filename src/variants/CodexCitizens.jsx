@@ -96,7 +96,25 @@ function CitizenCard({ citizen, met, save, onSummon }) {
           </p>
           <p className="codex-dimension">“{citizen.dimension}”</p>
           <p className="codex-personality">{citizen.personality}</p>
-          <p className="codex-file">{citizen.citizenFile}</p>
+          {/* citizenFile is a string for Mika variants, but a
+              {title, body, notes} dossier for People (Romeo) —
+              rendering the object crashed the Codex to black
+              (Dec 22 playtest). Handle both shapes. */}
+          {typeof citizen.citizenFile === "string" ? (
+            <p className="codex-file">{citizen.citizenFile}</p>
+          ) : citizen.citizenFile ? (
+            <div className="codex-file">
+              {citizen.citizenFile.title && <p><strong>{citizen.citizenFile.title}</strong></p>}
+              {citizen.citizenFile.body && <p>{citizen.citizenFile.body}</p>}
+              {Array.isArray(citizen.citizenFile.notes) && (
+                <ul>
+                  {citizen.citizenFile.notes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : null}
           <p className="codex-look">
             look: {citizen.look.outfitNote} · sigil {citizen.look.sigil}
           </p>

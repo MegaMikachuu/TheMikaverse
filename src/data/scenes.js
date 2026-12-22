@@ -820,7 +820,7 @@ export const SCENES = {
         name: "Main Hall",
         glyph: "castle",
         width: 1120,
-        intro: `the Main Hall — towering shelves, the ${GRUDGE_EXTERIOR.portal} portal, and doorways to the Reading Room, the Portal Alcove, and the Stacks. mind how you enter, Glitch.`,
+        intro: `the Main Hall — towering shelves, the ${GRUDGE_EXTERIOR.portal} portal, Ink's desk, and doorways to the Reading Room, the Portal Alcove, and the Stacks. explore, Glitch — or go say hi to Ink. mind how you enter.`,
         hotspots: [
           {
             id: "shelves",
@@ -961,15 +961,17 @@ export const SCENES = {
             roomLabel: "step outside",
           },
           {
-            // INK (Dec 21, 2026): first-meeting beat + her
-            // regular Main Hall spot. Copy is hers to tweak.
+            // INK'S DESK (Dec 22, 2026): Mikachu couldn't
+            // find her — now Ink pops up from behind her
+            // desk on entry and the desk stays findable.
+            // (Hotspot id kept so discovery progress holds.)
             id: "ink-figure",
-            label: "a figure between the shelves",
+            label: "Ink's desk",
             glyph: "moon",
             x: 60,
             y: 30,
-            heading: "someone between the shelves ✦",
-            body: "glasses glinting, arms full of returns, a returns cart trailing her like a loyal dog — that's Ink. she runs this library. she lives here, too. mind how you say hello, Glitch; she's shy, and the shelves are protective.",
+            heading: "Ink's desk ✦",
+            body: "a big old desk under the lamplight — returns cart parked beside it like a loyal dog, a drawer that only opens from underneath, and Ink behind it all, glasses glinting. she runs this library. she lives here, too. if she's not at the desk, try her nook in the Reading Room.",
             action: "ink-talk",
             actionLabel: "talk to Ink ✦",
           },

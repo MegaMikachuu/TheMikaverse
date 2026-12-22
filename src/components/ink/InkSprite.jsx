@@ -135,20 +135,24 @@ function Brows({ expr }) {
 function Mouth({ expr }) {
   switch (expr) {
     case "talking":
+      // Soft open smile, glossy plum lips, NO teeth
+      // (Dec 22 playtest: toothy mouth read scary).
       return (
         <g>
-          <ellipse cx="150" cy="173" rx="9" ry="11" fill="#4a1f2b" />
-          <path d="M142 166 q8 -4 16 0 q-2 4 -8 4 q-6 0 -8 -4 Z" fill="#fff" />
-          <path d="M147 164 v5 M153 164 v5" stroke="#d9c9c9" strokeWidth="1.2" />
-          <path d="M144 181 q6 3 12 0" fill="none" stroke={LIP} strokeWidth="3" strokeLinecap="round" />
+          <path d="M141 167 q9 6 18 0 q-1.5 10 -9 10 q-7.5 0 -9 -10 Z" fill="#6b2438" stroke={LIP_DARK} strokeWidth="1.8" />
+          <ellipse cx="150" cy="175" rx="4.6" ry="2.4" fill="#d96a8a" opacity="0.9" />
+          <path d="M143 178.5 q7 3.5 14 0" fill="none" stroke={LIP} strokeWidth="2.8" strokeLinecap="round" />
+          <ellipse cx="150" cy="180" rx="2.8" ry="1.1" fill="#ffb9cd" opacity="0.9" />
         </g>
       );
     case "excited":
+      // Cute open smile — rounded, tongue, gloss, no teeth.
       return (
         <g>
-          <path d="M133 166 q17 17 34 0 q-4 15 -17 15 q-13 0 -17 -15 Z" fill="#4a1f2b" stroke={LIP_DARK} strokeWidth="2" />
-          <path d="M136 167 q14 10 28 0 q-3 5 -14 5 q-11 0 -14 -5 Z" fill="#fff" />
-          <path d="M144 171 v4 M150 172 v4 M156 171 v4" stroke="#d9c9c9" strokeWidth="1.2" />
+          <path d="M136 166 q14 9 28 0 q-2.5 14 -14 14 q-11.5 0 -14 -14 Z" fill="#6b2438" stroke={LIP_DARK} strokeWidth="2" />
+          <path d="M142 177 q8 -4.5 16 0 q-2 3.5 -8 3.5 q-6 0 -8 -3.5 Z" fill="#d96a8a" />
+          <path d="M140 180 q10 4.5 20 0" fill="none" stroke={LIP} strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="150" cy="182" rx="3.4" ry="1.3" fill="#ffb9cd" opacity="0.95" />
         </g>
       );
     case "shy":
@@ -162,7 +166,8 @@ function Mouth({ expr }) {
     case "startled":
       return (
         <g>
-          <ellipse cx="150" cy="173" rx="6.5" ry="8.5" fill="#4a1f2b" stroke={LIP_DARK} strokeWidth="1.8" />
+          <ellipse cx="150" cy="173" rx="6" ry="8" fill="#6b2438" stroke={LIP_DARK} strokeWidth="1.8" />
+          <ellipse cx="150" cy="178" rx="3" ry="1.8" fill="#d96a8a" opacity="0.85" />
         </g>
       );
     case "thinking":

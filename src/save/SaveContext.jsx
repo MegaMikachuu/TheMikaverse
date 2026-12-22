@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { sanitizeRapport, defaultRapportEntry } from "../data/rapport.js";
 import {
   isMuted,
   onMuteChange,
@@ -81,7 +82,13 @@ function defaultSave() {
         penthouseUnlocked: false,
         glyphSolved: [],
         topicsSeen: [],
+        // Library card (Dec 22, 2026): issued by Ink.
+        libraryCard: null,
       },
+      // Rapport (Dec 22, 2026): place characters remember
+      // you — per-character met/level/visits, saved with
+      // the profile. Ink wired; others stubbed in rapport.js.
+      rapport: {},
       radio: { tuned: false, onAir: false, track: 0, lastTunedAt: null },
       mixtapeDrafts: [],
     },
@@ -224,7 +231,41 @@ function loadSave() {
         penthouseUnlocked: Boolean(progress.ink?.penthouseUnlocked),
         glyphSolved: asStringArray(progress.ink?.glyphSolved),
         topicsSeen: asStringArray(progress.ink?.topicsSeen),
+        libraryCard: (() => {
+          const c = progress.ink?.libraryCard;
+          if (!c || typeof c !== "object") return null;
+          const str = (v, fallback) =>
+            typeof v === "string" && v ? v.slice(0, 60) : fallback;
+          return {
+            design: ["moon", "portal", "stacks"].includes(c.design) ? c.design : "moon",
+            color: ["purple", "gold", "emerald", "black"].includes(c.color) ? c.color : "purple",
+            vibe: str(c.vibe, "unhinged, surprise me"),
+            grudge: str(c.grudge, "one (1) pocket-sized grudge"),
+            dogEar: str(c.dogEar, "dog-earing: emergencies only (monitored)"),
+            position: str(c.position, "reading position: goblin crouch"),
+            number: str(c.number, "1129 · No. 0029"),
+            issuedAt: typeof c.issuedAt === "string" ? c.issuedAt : nowIso(),
+            name: str(c.name, "Glitch"),
+          };
+        })(),
       },
+      // Rapport load: Ink's entry mirrors her affinity/met
+      // even for saves from before the framework existed.
+      rapport: (() => {
+        const rapport = sanitizeRapport(progress.rapport);
+        const inkEntry = { ...defaultRapportEntry(), ...rapport.ink };
+        rapport.ink = {
+          ...inkEntry,
+          met: inkEntry.met || Boolean(progress.ink?.met),
+          level: Math.max(
+            inkEntry.level,
+            Number.isFinite(progress.ink?.affinity)
+              ? Math.min(10, Math.floor(progress.ink.affinity))
+              : 0
+          ),
+        };
+        return rapport;
+      })(),
       radio: {
         // Phase 8: `onAir` is the site-wide ON AIR switch.
         // Older saves only have `tuned` (the mini radio's
@@ -524,15 +565,74 @@ export function SaveProvider({ children }) {
 
   const updateInk = useCallback(
     (patch) => {
-      updateSave((prev) => ({
-        ...prev,
-        progress: {
-          ...prev.progress,
-          ink: { ...prev.progress.ink, ...(typeof patch === "function" ? patch(prev.progress.ink) : patch) },
-        },
-      }));
+      updateSave((prev) => {
+        const ink = {
+          ...prev.progress.ink,
+          ...(typeof patch === "function" ? patch(prev.progress.ink) : patch),
+        };
+        // Mirror into the rapport framework: Ink's rapport
+        // level IS her affinity, met is met.
+        const entry = { ...defaultRapportEntry(), ...prev.progress.rapport?.ink };
+        const now = nowIso();
+        return {
+          ...prev,
+          progress: {
+            ...prev.progress,
+            ink,
+            rapport: {
+              ...prev.progress.rapport,
+              ink: {
+                ...entry,
+                met: ink.met,
+                level: ink.affinity,
+                firstMetAt: entry.firstMetAt || (ink.met ? now : null),
+              },
+            },
+          },
+        };
+      });
     },
     [updateSave]
+  );
+
+  // Rapport framework (Dec 22, 2026): generic per-character
+  // relationship state. Ink is wired now; Reese / Shoshana /
+  // Rift Café staff use this same shape when Mikachu gives
+  // them lines and places (see src/data/rapport.js).
+  const updateRapport = useCallback(
+    (id, patch) => {
+      updateSave((prev) => {
+        const entry = { ...defaultRapportEntry(), ...prev.progress.rapport?.[id] };
+        const next = {
+          ...entry,
+          ...(typeof patch === "function" ? patch(entry) : patch),
+        };
+        return {
+          ...prev,
+          progress: {
+            ...prev.progress,
+            rapport: { ...prev.progress.rapport, [id]: next },
+          },
+        };
+      });
+    },
+    [updateSave]
+  );
+
+  // Stamp a visit: bumps visits + lastVisitAt, sets met +
+  // firstMetAt the first time. Call when a character greets
+  // the Glitch (Ink's desk intro does this).
+  const recordRapportVisit = useCallback(
+    (id) => {
+      const now = nowIso();
+      updateRapport(id, (entry) => ({
+        met: true,
+        visits: entry.visits + 1,
+        firstMetAt: entry.firstMetAt || now,
+        lastVisitAt: now,
+      }));
+    },
+    [updateRapport]
   );
 
   const recordVisit = useCallback(
@@ -663,6 +763,8 @@ export function SaveProvider({ children }) {
       recordCheckoutDiscovery,
       recordVisit,
       updateInk,
+      updateRapport,
+      recordRapportVisit,
       recordCheckoutVisit,
       recordCheckoutStage,
       setRadioState,
@@ -682,6 +784,8 @@ export function SaveProvider({ children }) {
       recordCheckoutDiscovery,
       recordVisit,
       updateInk,
+      updateRapport,
+      recordRapportVisit,
       recordCheckoutVisit,
       recordCheckoutStage,
       setRadioState,

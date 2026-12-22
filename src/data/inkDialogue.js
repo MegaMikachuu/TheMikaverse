@@ -74,6 +74,75 @@ export const INK_NODES = {
     next: "menu",
   },
 
+  // ---------- desk introduction (Dec 22, 2026) ----------
+  // Mikachu: Ink pops up from behind her desk when you first
+  // come in — "oh hey, new face" — and orients the player:
+  // what the Grudge is, explore rooms, talk to her, find
+  // things. Returning greetings change with rapport tier.
+  "desk-first-1": {
+    expr: "startled",
+    lines: [
+      "oh — hey. new face. sorry, I was under the desk, there's a drawer that only opens from underneath, which is either a design flaw or a security feature, I've gone back and forth — sorry. hi. I'm Ink. I run the Grudge. and live here. both. the commute is zero minutes, I measured.",
+      "you're {name}, right? the shelves whispered it. they do that. quietly. welcome to the Grudge Library — part school, part library, part portal doors, part… the building hasn't decided, and I've stopped asking it to, it just grows a staircase when it's embarrassed. mind how you enter, though. choices matter here. that's not a threat, it's just — the floor plan. emotionally.",
+    ],
+    next: "desk-first-2",
+  },
+  "desk-first-2": {
+    expr: "neutral",
+    lines: [
+      "so, how this works, softly: poke around. Main Hall here, Reading Room through that arch, Portal Alcove if you're feeling brave, the Stacks up the ladder — mind the book that hums, it's friendly, it's just loud, for a book, it has main-character energy and no off switch. rooms appear and disappear. there's a door today that wasn't here yesterday. that's normal. for here. normal is load-bearing in this building, and the load is mostly grudges.",
+      "and talk to me. I'm at this desk, or my nook in the Reading Room — green lamps, steaming drink, can't miss me, I am very findable, I have made myself findable on purpose. ask me things. help the visitors who look lost. find what's hiding. that's the whole… thing. explore, or come find me. both are correct. I checked.",
+    ],
+    choices: [
+      { label: "“Your library is beautiful.”", goto: "first-compliment", affinity: 1 },
+      { label: "“The shelves whisper about me?”", goto: "first-whisper" },
+      { label: "“Nice to meet you, Ink. I'll explore.”", goto: "desk-explore" },
+      { label: "“Wait — can I get a library card?”", goto: "card-start" },
+    ],
+  },
+  "desk-explore": {
+    expr: "neutral",
+    lines: [
+      "good. gently, though — some of the shelves are shy, one of the staircases has opinions, and the returns cart has been in a mood since Tuesday, which is odd because the library doesn't strictly have Tuesdays. I'll be at my desk, or the nook. the library will keep your place. it keeps everyone's place. yours it'll keep with sparkle. I can tell. sorry. go. explore. I'll be here. I'm always — I'm here.",
+    ],
+    end: true,
+  },
+
+  // Returning greetings, by rapport tier (affinity).
+  "desk-hello-new": {
+    expr: "neutral",
+    lines: [
+      "oh, hey. {name}. you came back. the shelves said you would, and I pretended not to believe them, for professionalism. the desk drawer still only opens from underneath. some things are forever. sorry. hi.",
+      "explore, or talk? both are on the menu. the menu is mostly books. and questions. I have answers for some of the questions. the rest I have… notes. very thorough notes.",
+    ],
+    choices: [
+      { label: "“Let's talk a while.”", goto: "menu" },
+      { label: "“Just exploring today.”", goto: "desk-explore" },
+    ],
+  },
+  "desk-hello-friend": {
+    expr: "excited",
+    lines: [
+      "{name}. hi. hi. okay, softly, because the Stacks are listening and they gossip: I saved you the good chair. not my chair. the other good chair. there's a difference and I will not be explaining it, last time took twenty minutes and a diagram. sorry. you're here. that's the headline.",
+      "what are we doing today? books? the shifting door? standing near the portal looking brave? I have notes for all three. the portal notes are mostly about posture. the door notes are mostly question marks. the book notes are — extensive. sorry. pick.",
+    ],
+    choices: [
+      { label: "“Let's talk a while.”", goto: "menu" },
+      { label: "“Just exploring today.”", goto: "desk-explore" },
+    ],
+  },
+  "desk-hello-close": {
+    expr: "shy",
+    lines: [
+      "…{name}. sorry, I heard the door and I — the shelves do a thing now, when it's you. a little hum, in a major key. I've logged it. twice. for science. it's not science, it's just… you come back, and the building notices, and I notice the building noticing, and then I have to sit with that. hi. I'm glad you're here. that's the whole report.",
+      "desk or nook today? or the penthouse, if the staircase is behaving — it behaves for you, it has criteria, I still haven't cracked it, I think it might be about shoes. sorry. whatever you pick. I'm — yeah. pick.",
+    ],
+    choices: [
+      { label: "“Let's talk a while.”", goto: "menu" },
+      { label: "“Just exploring today.”", goto: "desk-explore" },
+    ],
+  },
+
   // ---------- returning greeting ----------
   "hello-1": {
     expr: "neutral",
@@ -225,6 +294,122 @@ export const INK_NODES = {
     ],
     next: "menu",
   },
+  // ---------- library card mini-game (Dec 22, 2026) ----------
+  // "obvs we need a lil mini game for making a library card"
+  // Ink issues it herself: design, color, three questions,
+  // a stamping ceremony. Choices carry cardPick values the
+  // encounter collects; "issue-card" saves it to the profile.
+  "card-start": {
+    expr: "excited",
+    lines: [
+      "a library card. you want — okay. okay, softly, because I take this very seriously and the shelves can tell: every reader of the Grudge gets a card. I make them myself. I have a stamp. I have several stamps. the ceremony is small but it is a ceremony, {name}, I will not be rushed through the ceremony.",
+      "first: the design. three options, all cute, all sparkly, choose with your heart. the Moon card — sleepy crescent, tiny stars, very XVIII, she has eyelashes, I gave the moon eyelashes and I stand by it. the Portal card — a little purple door with a glow and a doormat that says mind how you enter. and the Stacks card — endless shelves, one book humming, a ladder going nowhere in particular. I drew all three. I redrew the Stacks one eleven times. the shelves kept moving. sorry. pick.",
+    ],
+    choices: [
+      { label: "☾ The Moon card", goto: "card-color", cardPick: { field: "design", value: "moon" } },
+      { label: "✦ The Portal card", goto: "card-color", cardPick: { field: "design", value: "portal" } },
+      { label: "▦ The Stacks card", goto: "card-color", cardPick: { field: "design", value: "stacks" } },
+    ],
+  },
+  "card-color": {
+    expr: "neutral",
+    lines: [
+      "good. good choice. they're all good choices, I designed them, but yours is — yes. now the color. the card gets your color, the way your sigil does. purple, gold, emerald, or midnight black. choose carefully. or don't. the library respects both. I respect both. the stamp respects neither, the stamp is impartial, that's its whole — sorry. color.",
+    ],
+    choices: [
+      { label: "Glitch Purple", goto: "card-q1", cardPick: { field: "color", value: "purple" } },
+      { label: "Portal Gold", goto: "card-q1", cardPick: { field: "color", value: "gold" } },
+      { label: "Emerald Moon", goto: "card-q1", cardPick: { field: "color", value: "emerald" } },
+      { label: "Midnight Black", goto: "card-q1", cardPick: { field: "color", value: "black" } },
+    ],
+  },
+  "card-q1": {
+    expr: "thinking",
+    lines: [
+      "now the questions. they're for the card, and also for me, and also for the shelves, who are absolutely listening, the shelves have no boundaries, it's a whole thing. question one: your book vibe. if I handed you a book right now — no title, just a feeling and a suspicious amount of glitter — what feeling do you want?",
+    ],
+    choices: [
+      { label: "“Spooky and sapphic.”", goto: "card-q2", cardPick: { field: "vibe", value: "spooky & sapphic" } },
+      { label: "“Cozy, with tea.”", goto: "card-q2", cardPick: { field: "vibe", value: "cozy, with tea" } },
+      { label: "“Unhinged. Surprise me. Ruin my sleep schedule.”", goto: "card-q2", cardPick: { field: "vibe", value: "unhinged, sleep schedule: ruined" } },
+      { label: "“Make me cry in a good way.”", goto: "card-q2", cardPick: { field: "vibe", value: "cry in a good way" } },
+    ],
+  },
+  "card-q2": {
+    expr: "thinking",
+    lines: [
+      "noted. catalogued. question two, and I need you to answer carefully, because this is a library and the shelves are right there: for emergencies — do you dog-ear pages?",
+      "there's no wrong answer. there is a monitored answer. the bookmarks are listening and they have feelings and one of them is a pressed flower, so. carefully. softly. the truth, {name}.",
+    ],
+    choices: [
+      { label: "“Never. I have bookmarks. Plural.”", goto: "card-q3", cardPick: { field: "dogEar", value: "dog-earing: never (bookmarks: plural)" } },
+      { label: "“Only in emergencies. Real ones.”", goto: "card-q3", cardPick: { field: "dogEar", value: "dog-earing: emergencies only (monitored)" } },
+      { label: "“I dog-ear with my whole chest.”", goto: "card-q3", cardPick: { field: "dogEar", value: "dog-earing: with whole chest (shelves notified)" } },
+      { label: "“I use a receipt like a goblin.”", goto: "card-q3", cardPick: { field: "dogEar", value: "bookmark: one (1) receipt, goblin-style" } },
+    ],
+  },
+  "card-q3": {
+    expr: "neutral",
+    lines: [
+      "…okay. the shelves have accepted your answer. one of them sighed, but it was a fond sigh. probably. question three: your reading position. be honest, the card can tell. goblin crouch? upside down? or normal — and I will know if you're lying about normal, nobody reads normal, normal is a rumor the chairs started.",
+    ],
+    choices: [
+      { label: "“Goblin crouch. Obviously.”", goto: "card-q4", cardPick: { field: "position", value: "reading position: goblin crouch" } },
+      { label: "“Upside down, legs on the wall.”", goto: "card-q4", cardPick: { field: "position", value: "reading position: upside down" } },
+      { label: "“Normal. (Lying.)”", goto: "card-q4", cardPick: { field: "position", value: "reading position: 'normal' (unverified)" } },
+      { label: "“In bed, book on my face.”", goto: "card-q4", cardPick: { field: "position", value: "reading position: book-on-face" } },
+    ],
+  },
+  "card-q4": {
+    expr: "shy",
+    lines: [
+      "last one, and it's the Grudge's own question, so, softly: what's a grudge you're carrying? small ones count. the library shelves them all — that's the whole… that's the name. that's why it's called that. probably. the records disagree, but the shelves don't.",
+    ],
+    choices: [
+      { label: "“A tiny one. Pocket-sized.”", goto: "card-stamp", cardPick: { field: "grudge", value: "one (1) pocket-sized grudge" } },
+      { label: "“A big one. Load-bearing.”", goto: "card-stamp", cardPick: { field: "grudge", value: "one (1) load-bearing grudge" } },
+      { label: "“I'm putting mine down.”", goto: "card-stamp", cardPick: { field: "grudge", value: "grudge: being put down, gently" } },
+    ],
+  },
+  "card-stamp": {
+    expr: "excited",
+    lines: [
+      "perfect. perfect answers. all of them. now — the ceremony. stand there. no, there. the light's better. I stamp it three times: once for the library, once for the shelves, and once for… me. so I remember. I would remember anyway. the stamp is for the record. the record is for the — sorry. stamping now. softly. with feeling.",
+      "…there. member of the Grudge Library. number and everything. your place is kept, {name}. in the catalogue, on the shelf, at the desk. look at it. I made the corners round. round corners are kinder. that's not data, that's just — I like them. look.",
+    ],
+    action: "issue-card",
+    choices: [
+      { label: "“It's beautiful, Ink.”", goto: "card-done", affinity: 1 },
+      { label: "“I'm official now.”", goto: "card-done" },
+    ],
+  },
+  "card-done": {
+    expr: "shy",
+    lines: [
+      "you were official before. now it's documented. there's a difference and the difference is a stamp. keep it safe — and if you ever want to look at it, ask me at the desk. I'll pretend I don't have it memorized. I have it memorized. sorry. welcome to the Grudge, properly.",
+    ],
+    next: "menu",
+  },
+  "card-view": {
+    expr: "neutral",
+    lines: [
+      "your card? of course. I keep a copy in the ledger, and the ledger keeps a copy of me, we're even. here — member in good standing. the shelves approve. I can tell by the hum. it's in a major key today.",
+    ],
+    action: "view-card",
+    next: "menu",
+  },
+  "desk-hello-friend-card": {
+    expr: "excited",
+    lines: [
+      "{name}. hi. hi. card-carrying member of the Grudge, look at you. I saw the shelves do the little hum. they do that for members. and for you specifically, which is — the data is confounded, I can't separate the variables, I've stopped trying. sorry. you're here. that's the headline.",
+      "what are we doing today? books? the shifting door? standing near the portal looking brave? your card gets you into all of it. it got you in before, too, but now there's documentation. and a stamp. I did the stamp. softly. with feeling.",
+    ],
+    choices: [
+      { label: "“Let's talk a while.”", goto: "menu" },
+      { label: "“Just exploring today.”", goto: "desk-explore" },
+    ],
+  },
+
   "goodbye": {
     expr: "neutral",
     lines: [
@@ -237,6 +422,18 @@ export const INK_NODES = {
 
 // The topic menu is assembled in the encounter from this list.
 export const INK_TOPICS = [
+  {
+    id: "library-card",
+    label: "“Can I get a library card?”",
+    goto: "card-start",
+    requires: (ink) => !ink.libraryCard,
+  },
+  {
+    id: "library-card-view",
+    label: "“Can I see my library card?”",
+    goto: "card-view",
+    requires: (ink) => Boolean(ink.libraryCard),
+  },
   { id: "library", label: "“How does the library change?”", goto: "topic-library" },
   { id: "books", label: "“Tell me about the untranslatable books.”", goto: "topic-books" },
   { id: "building", label: "“What do you build with Mikachu?”", goto: "topic-building" },

@@ -47,3 +47,40 @@
 .grudge-district-link {
   color: var(--os-gold);
 }
+
+/* Objective hint after Ink's desk intro (Dec 22, 2026) —
+   "hard to understand what you're supposed to be doing" fix. */
+.grudge-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 680px;
+  margin: 0 auto 10px;
+  padding: 10px 14px;
+  font-family: "VT323", monospace;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: #f3ecff;
+  text-align: left;
+  background: rgba(43, 16, 92, 0.85);
+  border: 2px solid var(--os-gold, #ffd94d);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.grudge-hint-close {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 6px 14px;
+  font-family: "VT323", monospace;
+  font-size: 1.2rem;
+  color: #1b0640;
+  background: var(--os-gold, #ffd94d);
+  border: 2px solid #1b0640;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grudge-hint {
+    animation: none;
+  }
+}

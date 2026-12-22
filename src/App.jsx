@@ -236,9 +236,9 @@ function DesktopShell({ onOpenProfile, onJackOut }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [radioOpen, closed, zOrder]);
 
-  const windowOpen = (!closed && !minimized) || radioOpen;
+  const hasOpenWindow = (!closed && !minimized) || radioOpen;
   return (
-    <div className={`os${windowOpen ? " has-open-window" : ""}`}>
+    <div className={`os${hasOpenWindow ? " has-open-window" : ""}`}>
       <Stars />
       <Desktop onOpenWindow={openWindow} onOpenProfile={onOpenProfile} />
 

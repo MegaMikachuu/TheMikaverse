@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LOCATIONS } from "../data/locations.js";
 import LocationScene from "../components/LocationScene.jsx";
@@ -16,9 +16,11 @@ import {
   SCENES,
   shiftingVariantForDate,
 } from "../data/scenes.js";
-import { bookHum } from "../audio/sound.js";
+import { bookHum, grudgeMusic, onUnlock } from "../audio/sound.js";
+import { inkGreetingNode } from "../data/rapport.js";
 import { useSave } from "../save/SaveContext.jsx";
 import InkEncounter from "../components/ink/InkEncounter.jsx";
+import LibraryCard from "../components/ink/LibraryCard.jsx";
 import "./GrudgeLibrary.css";
 
 // The Grudge Library — Mikachu's school/library location.
@@ -56,11 +58,32 @@ export default function GrudgeLibrary() {
   const whisperRef = useRef(0);
   const humRef = useRef(0);
   const glimpseRef = useRef(0);
-  const { save, updateInk, profile } = useSave();
+  const { save, updateInk, recordRapportVisit, profile } = useSave();
   const ink = save.progress.ink;
   const navigate = useNavigate();
   const [vn, setVn] = useState({ open: false, startAt: "hello-1" });
   const [roomId, setRoomId] = useState(baseScene.startRoom || "exterior");
+  const [musicOn, setMusicOn] = useState(false);
+  const [hintVisible, setHintVisible] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
+  const greetedRef = useRef(false);
+
+  // Grudge music (Dec 22, 2026): dusty music-box lo-fi on
+  // entry, fades out on leave. Ducks under Velvet Rift
+  // Radio ON AIR (see sound.js). If audio is still locked
+  // (deep link, no gesture yet), start on unlock.
+  useEffect(() => {
+    const tryStart = () => {
+      grudgeMusic.start();
+      setMusicOn(grudgeMusic.playing);
+    };
+    tryStart();
+    const off = onUnlock(tryStart);
+    return () => {
+      off();
+      grudgeMusic.stop();
+    };
+  }, []);
 
   const shifting = useMemo(() => shiftingVariantForDate(), []);
   const inkHome = inkAtNookToday(ink);
@@ -150,7 +173,7 @@ export default function GrudgeLibrary() {
         return { hotspotId: hotspot.id, title: "a glimpse ✦", body };
       }
       if (action === "ink-talk") {
-        openVn(ink.met ? "hello-1" : "first-1");
+        openVn(inkGreetingNode(ink));
         return null;
       }
       if (action === "glyph-tall" || action === "glyph-small") {
@@ -159,7 +182,7 @@ export default function GrudgeLibrary() {
       }
       return null;
     },
-    [ink.met, openVn]
+    [ink, openVn]
   );
 
   // The VN wins over the ambient Ink pop-up: suppress the
@@ -176,16 +199,50 @@ export default function GrudgeLibrary() {
   const handleRoomChange = useCallback(
     (id) => {
       setRoomId(id);
+      // Ink desk intro (Dec 22, 2026): first time you come
+      // inside this visit, Ink pops up from behind her desk
+      // — full introduction for a new face, a rapport-tier
+      // greeting if she knows you. Once per visit.
+      if (id === "main-hall" && !greetedRef.current) {
+        greetedRef.current = true;
+        recordRapportVisit("ink");
+        if (!ink.met) updateInk({ met: true });
+        setVn({ open: true, startAt: inkGreetingNode(ink) });
+        if (!ink.topicsSeen.includes("grudge-hint-dismissed")) {
+          setHintVisible(true);
+        }
+      }
       if (id === "penthouse" && !ink.topicsSeen.includes("penthouse-hello")) {
         updateInk((prev) => ({ topicsSeen: [...prev.topicsSeen, "penthouse-hello"] }));
         setVn({ open: true, startAt: "penthouse-hello" });
       }
     },
-    [ink.topicsSeen, updateInk]
+    [ink, recordRapportVisit, updateInk]
   );
 
+  const dismissHint = useCallback(() => {
+    setHintVisible(false);
+    updateInk((prev) => ({
+      topicsSeen: prev.topicsSeen.includes("grudge-hint-dismissed")
+        ? prev.topicsSeen
+        : [...prev.topicsSeen, "grudge-hint-dismissed"],
+    }));
+  }, [updateInk]);
+
   return (
-    <div className="grudge-page">
+    <div className="grudge-page" data-grudge-music={musicOn ? "on" : "off"}>
+      {hintVisible && !vn.open && (
+        <div className="grudge-hint" role="note">
+          <span>
+            ✦ explore the rooms, poke what glows — or find Ink at her desk
+            here, or her nook in the Reading Room. talk to her; she
+            remembers you.
+          </span>
+          <button type="button" className="grudge-hint-close" onClick={dismissHint} aria-label="Dismiss hint">
+            got it ✕
+          </button>
+        </div>
+      )}
       <LocationScene
         scene={scene}
         onAction={onAction}
@@ -212,6 +269,30 @@ export default function GrudgeLibrary() {
         }
         onUnlockPenthouse={() => updateInk({ penthouseUnlocked: true })}
         onGift={() => updateInk({ gift: true })}
+        onIssueCard={(picks) => {
+          // Card number with 1129/29 flavor, stable-ish per
+          // Glitch: 1129 · No. 0029-XXXX from name + date.
+          const name = profile?.name || "Glitch";
+          const seed = `${name}-${new Date().toDateString()}`;
+          let h = 0;
+          for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+          const suffix = String(h % 10000).padStart(4, "0");
+          updateInk({
+            libraryCard: {
+              design: picks.design || "moon",
+              color: picks.color || "purple",
+              vibe: picks.vibe || "unhinged, sleep schedule: ruined",
+              dogEar: picks.dogEar || "dog-earing: emergencies only (monitored)",
+              position: picks.position || "reading position: goblin crouch",
+              grudge: picks.grudge || "one (1) pocket-sized grudge",
+              number: `1129 · No. 0029-${suffix}`,
+              issuedAt: new Date().toISOString(),
+              name,
+            },
+          });
+          setCardOpen(true);
+        }}
+        onViewCard={() => setCardOpen(true)}
         onGlyphSolved={(id) =>
           updateInk((prev) => ({
             glyphSolved: prev.glyphSolved.includes(id) ? prev.glyphSolved : [...prev.glyphSolved, id],
@@ -219,6 +300,14 @@ export default function GrudgeLibrary() {
         }
         onGotoVibeCheck={() => navigate("/apps/book-vibe-check")}
       />
+
+      {cardOpen && ink.libraryCard && (
+        <LibraryCard
+          card={ink.libraryCard}
+          affinity={ink.affinity}
+          onClose={() => setCardOpen(false)}
+        />
+      )}
 
       {grudge.image ? (
         <img
