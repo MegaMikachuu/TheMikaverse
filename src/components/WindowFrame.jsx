@@ -74,6 +74,18 @@ export default function WindowFrame({
       // mobile.css styles the chrome for thumbs.
       return { x: 0, y: 0, w: stage.w, h: stage.h };
     }
+    if (stage.w >= 641 && stage.w <= 1180) {
+      // Tablets (iPad): the desktop compacts to a slim strip
+      // while a window is open (mobile.css), so the window
+      // starts right under it and gets the height.
+      const y = 76;
+      return {
+        x: 10,
+        y,
+        w: stage.w - 20,
+        h: Math.round(stage.h - y - 10),
+      };
+    }
     const w = Math.min(880, stage.w - 24);
     const y = Math.min(Math.max(stage.h * 0.2, 16), 180);
     return {

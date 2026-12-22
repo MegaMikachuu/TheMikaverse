@@ -1466,7 +1466,7 @@ html {
     position: fixed;
     left: 8px;
     right: 8px;
-    bottom: 8px;
+    bottom: calc(var(--dock-h) + 8px);
     z-index: 40;
     width: auto;
     min-height: 54px;
@@ -1474,7 +1474,29 @@ html {
   }
 
   .cog-play {
-    padding-bottom: 76px;
+    /* Room for the pinned Continue + the dock below it. */
+    padding-bottom: calc(var(--dock-h) + 76px);
+    overflow-x: clip;
+  }
+
+  /* Phone tap targets (Dec 21, 2026 audit): every
+     play-screen control is a comfortable thumb target. */
+  .cog-topbar {
+    flex-wrap: wrap;
+  }
+
+  .cog-mini-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .cog-pa-dismiss {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cog-scene-wrap {
+    max-width: 100%;
   }
 
   .cog-sidebar {
@@ -1759,5 +1781,87 @@ html {
     font-size: 15px;
     padding: 0 10px;
     text-align: center;
+  }
+}
+
+/* ============================================================
+   TABLETS — 641–1180px (iPad portrait + landscape)
+   Dec 22, 2026, Mikachu's iPad playtest: "This top bar thing
+   can be way smaller when I'm playing and in other places."
+   While any window is open, the desktop compacts to a slim
+   icon strip so the window gets the height (WindowFrame
+   starts tablet windows at y=76 to match). Desktop at rest
+   (no window open) keeps the full glow-up panels. Phone
+   (≤640) and desktop (>1180) are untouched.
+   ============================================================ */
+
+@media (min-width: 641px) and (max-width: 1180px) {
+  .os.has-open-window .desktop {
+    padding: 8px 10px 4px;
+  }
+
+  .os.has-open-window .desktop-main {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .os.has-open-window .desktop-groups {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .os.has-open-window .desktop-groups::-webkit-scrollbar {
+    display: none;
+  }
+
+  .os.has-open-window .desktop-group {
+    display: flex;
+    align-items: center;
+    padding: 3px 5px;
+    flex: none;
+  }
+
+  .os.has-open-window .desktop-group-title,
+  .os.has-open-window .desktop-icon-label,
+  .os.has-open-window .desktop-icon-sub,
+  .os.has-open-window .welcome-widget,
+  .os.has-open-window .moon-clock,
+  .os.has-open-window .desktop-hint {
+    display: none;
+  }
+
+  .os.has-open-window .desktop-icons {
+    display: flex;
+    gap: 2px;
+  }
+
+  .os.has-open-window .desktop-icon {
+    padding: 3px;
+    gap: 0;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .os.has-open-window .desktop-icon-tile,
+  .os.has-open-window .desktop-icon-tile.is-exe {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* The Check Out game window normally sits at top:6–10px
+     near-full-height; on tablets it tucks under the slim
+     strip instead so the icons stay reachable while playing. */
+  .os.has-open-window .window:has(.cog):not(.is-maximized):not(.is-small):not(.is-static) {
+    top: 76px !important;
+    height: calc(100% - 86px) !important;
   }
 }

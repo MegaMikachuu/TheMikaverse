@@ -231,7 +231,7 @@ export default function InkEncounter({
   const showLogbook = glyph && glyphPhase === "logbook";
 
   return (
-    <div className="ink-vn" role="dialog" aria-modal="true" aria-label="Talking to Ink">
+    <div className={`ink-vn${showChoices || showGlyphOptions || showLogbook ? " has-choices" : ""}`} role="dialog" aria-modal="true" aria-label="Talking to Ink">
       <div className="ink-vn-backdrop" onClick={onClose} aria-hidden="true" />
       <div className="ink-vn-frame">
         <div className="ink-vn-affinity" aria-label={`Ink affinity ${ink.affinity} of ${INK_AFFINITY_MAX}`}>
@@ -247,7 +247,12 @@ export default function InkEncounter({
         </button>
 
         <div className={`ink-vn-sprite${!lineDone && !isNarration ? " is-talking" : ""}`}>
-          <InkSprite expr={expr} />
+          <InkSprite expr={expr} flustered={affinityFlash} />
+          {affinityFlash && (
+            <div className="ink-vn-hearts-burst" aria-hidden="true">
+              <span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span>
+            </div>
+          )}
         </div>
 
         <div className="ink-vn-box" onClick={advance}>

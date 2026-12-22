@@ -191,6 +191,7 @@ export default function GrudgeLibrary() {
         onAction={onAction}
         onRoomChange={handleRoomChange}
         popupSuppressIds={popupSuppressIds}
+        dialogueHidden={vn.open}
       >
         {(id) => roomArt[id] || roomArt["main-hall"]}
       </LocationScene>

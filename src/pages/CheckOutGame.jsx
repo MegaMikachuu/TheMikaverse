@@ -368,7 +368,10 @@ export default function CheckOutGame() {
   const [paSpeaking, setPaSpeaking] = useState(false);
   const [task, setTask] = useState(null);
   const [toasts, setToasts] = useState([]);
-  const [showLog, setShowLog] = useState(false);
+  // In-game flip phone (Dec 22, 2026, Mikachu): topbar
+  // buttons live in the phone hologram now.
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [phoneApp, setPhoneApp] = useState("home");
   // Dec 21, 2026 CCTV + abundance pass state.
   const [propLine, setPropLine] = useState(null);
   const [partnerLine, setPartnerLine] = useState(null);
@@ -1575,42 +1578,6 @@ export default function CheckOutGame() {
         <span className="cog-topbar-stats">
           Lv.{level} {tier} · {alignLabel(run.align)}
         </span>
-        <button
-          type="button"
-          className="cog-mini-btn cog-og-btn"
-          onClick={askOG}
-          aria-label="Ask OG Mikachu for a hint"
-          title="ask your shift partner"
-        >
-          ✦ OG
-        </button>
-        <button type="button" className="cog-mini-btn" onClick={() => setShowLog((v) => !v)}>
-          logbook ({run.log.length})
-        </button>
-        <button
-          type="button"
-          className="cog-mini-btn"
-          onClick={toggleMusic}
-          aria-pressed={musicOn}
-          aria-label={musicOn ? "Turn the store music off" : "Turn the store music on"}
-          title={musicOn ? "store music: on" : "store music: off"}
-        >
-          {musicOn ? "♪ music" : "♪̸ music"}
-        </button>
-        {textSizeToggle}
-        <button
-          type="button"
-          className="cog-mini-btn"
-          onClick={toggleLayout}
-          aria-pressed={layoutB}
-          aria-label={layoutB ? "Switch to side-panel layout" : "Switch to pop-up speakers layout"}
-          title={layoutB ? "panels: pop-up speakers + powers monitor (tap for side panel)" : "panels: side monitor (tap for pop-up speakers)"}
-        >
-          ⇄ panels
-        </button>
-        <button type="button" className="cog-mini-btn" onClick={() => setScreen("title")}>
-          pause
-        </button>
       </div>
 
       {/* Phone-only glance strip: tier / sanity / XP / mail at a
@@ -1730,7 +1697,7 @@ export default function CheckOutGame() {
 
           {task && (
             <div className="cog-task" role="alertdialog" aria-label="Shift task">
-              <p className="cog-task-tag">⏰ SHIFT TASK</p>
+              <p className="cog-task-tag">📱 SHIFT TASK</p>
               <p className="cog-task-text">{fill(task.text)}</p>
               <div className="cog-task-actions">
                 <button type="button" className="cog-btn is-gold" onClick={() => resolveTask(true)}>
@@ -1898,20 +1865,132 @@ export default function CheckOutGame() {
               {unreadCount > 0 ? `${unreadCount} unread in the break room ✉` : "inbox quiet. for now."}
             </p>
           </div>
-          {showLog && (
-            <div className="cog-logbook">
-              <p className="cog-stat-label">Logbook</p>
-              {run.log.length === 0 && <p className="cog-stat-note">Nothing yet. The night is young and lying about it.</p>}
-              {[...run.log].reverse().map((entry) => (
-                <p key={entry.id} className="cog-log-entry">
-                  <span className="cog-log-at">{entry.at}</span> {fill(entry.text)}
-                </p>
-              ))}
-            </div>
-          )}
         </aside>
       </div>
 
+
+      {/* Flip phone + hologram (Dec 22, 2026): decluttered
+          topbar; tasks/logbook/inbox/shifts/OG/music/text/
+          panels/pause live in the phone. Notifications (task
+          banner above) work without opening it. */}
+      <button
+        type="button"
+        className={`cog-phone-btn${phoneOpen ? " is-open" : ""}`}
+        onClick={() => { setPhoneOpen((v) => !v); setPhoneApp("home"); }}
+        aria-expanded={phoneOpen}
+        aria-label={phoneOpen ? "Close your flip phone" : "Open your flip phone"}
+        title="your phone"
+      >
+        <span className="cog-phone-flip" aria-hidden="true">
+          <span className="cog-phone-lid" />
+          <span className="cog-phone-base" />
+        </span>
+        {(task || unreadCount > 0) && (
+          <span className="cog-phone-badge" aria-label={`${(task ? 1 : 0) + unreadCount} notifications`}>
+            {(task ? 1 : 0) + unreadCount}
+          </span>
+        )}
+      </button>
+
+      {phoneOpen && (
+        <div className="cog-phone-holo" role="dialog" aria-label="Your flip phone">
+          <div className="cog-phone-head">
+            <span aria-hidden="true">📱</span>
+            <span className="cog-phone-title">
+              {phoneApp === "home" ? "flip phone ✦ holo" : phoneApp}
+            </span>
+            <span className="cog-phone-clock">{clockLabel(run.clock, clockGlitchy)}</span>
+            <button type="button" className="cog-phone-close" onClick={() => setPhoneOpen(false)} aria-label="Close phone">
+              ×
+            </button>
+          </div>
+          {phoneApp !== "home" && (
+            <button type="button" className="cog-phone-back" onClick={() => setPhoneApp("home")}>
+              ← apps
+            </button>
+          )}
+          <div className="cog-phone-body">
+            {phoneApp === "home" && (
+              <div className="cog-phone-apps">
+                <button type="button" className="cog-phone-app" onClick={() => setPhoneApp("tasks")}>
+                  <span aria-hidden="true">⏰</span> Shift Tasks{task ? " ●" : ""}
+                </button>
+                <button type="button" className="cog-phone-app" onClick={() => setPhoneApp("shifts")}>
+                  <span aria-hidden="true">🗓</span> Shifts
+                </button>
+                <button type="button" className="cog-phone-app" onClick={() => setPhoneApp("logbook")}>
+                  <span aria-hidden="true">📓</span> Logbook ({run.log.length})
+                </button>
+                <button type="button" className="cog-phone-app" onClick={() => setPhoneApp("inbox")}>
+                  <span aria-hidden="true">✉</span> Inbox{unreadCount > 0 ? ` (${unreadCount})` : ""}
+                </button>
+                <button type="button" className="cog-phone-app" onClick={() => { setPhoneOpen(false); askOG(); }}>
+                  <span aria-hidden="true">✦</span> Ask OG
+                </button>
+                <button type="button" className="cog-phone-app" onClick={toggleMusic} aria-pressed={musicOn}>
+                  <span aria-hidden="true">♪</span> Music {musicOn ? "on" : "off"}
+                </button>
+                <button type="button" className="cog-phone-app" onClick={toggleLayout} aria-pressed={layoutB}>
+                  <span aria-hidden="true">⇄</span> Panels {layoutB ? "B" : "A"}
+                </button>
+                <span className="cog-phone-app is-static">
+                  <span aria-hidden="true">A</span> Text {textSizeToggle}
+                </span>
+                <button type="button" className="cog-phone-app" onClick={() => { setPhoneOpen(false); setScreen("title"); }}>
+                  <span aria-hidden="true">⏸</span> Pause
+                </button>
+              </div>
+            )}
+            {phoneApp === "tasks" && (
+              <div className="cog-phone-panel">
+                {task ? (
+                  <>
+                    <p className="cog-phone-note">⏰ {fill(task.text)}</p>
+                    <div className="cog-task-actions">
+                      <button type="button" className="cog-btn is-gold" onClick={() => resolveTask(true)}>Accept</button>
+                      <button type="button" className="cog-btn" onClick={() => resolveTask(false)}>Ignore</button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="cog-phone-note">No task right now. The store will buzz you. It always buzzes.</p>
+                )}
+                <p className="cog-phone-note">Tasks done this shift: {(run.tasksDone || []).length}</p>
+              </div>
+            )}
+            {phoneApp === "shifts" && (
+              <div className="cog-phone-panel">
+                <p className="cog-phone-note">🗓 Day {run.day || 1} · {CAREER.ranks[run.rankIdx || 0].name}</p>
+                <p className="cog-phone-note">💵 wallet ${(run.wallet || 0).toFixed(2)} · rate ${CAREER.ranks[run.rankIdx || 0].rate}/hr</p>
+                <p className="cog-phone-note">Clock: {clockLabel(run.clock, clockGlitchy)} · dawn at 06:00</p>
+                <p className="cog-phone-note">Next shift: Day {(run.day || 1) + 1} — pick it up from the title screen after this shift ends (locker carry included).</p>
+                <button type="button" className="cog-btn" onClick={() => { setPhoneOpen(false); setScreen("title"); }}>
+                  shift board / pause
+                </button>
+              </div>
+            )}
+            {phoneApp === "logbook" && (
+              <div className="cog-phone-panel cog-phone-log">
+                {run.log.length === 0 && <p className="cog-phone-note">Nothing yet. The night is young and lying about it.</p>}
+                {[...run.log].reverse().map((entry) => (
+                  <p key={entry.id} className="cog-log-entry">
+                    <span className="cog-log-at">{entry.at}</span> {fill(entry.text)}
+                  </p>
+                ))}
+              </div>
+            )}
+            {phoneApp === "inbox" && (
+              <div className="cog-phone-panel">
+                <p className="cog-phone-note">
+                  {unreadCount > 0 ? `${unreadCount} unread in the break room ✉` : "inbox quiet. for now."}
+                </p>
+                <button type="button" className="cog-btn is-gold" onClick={() => { setPhoneOpen(false); setScreen("email"); }}>
+                  open sketchy inbox
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -380,6 +380,10 @@
   min-height: 92px;
 }
 
+.scene-dialogue.is-hidden {
+  display: none;
+}
+
 .scene-dialogue-hint {
   margin: 8px 0;
   font-family: "VT323", monospace;

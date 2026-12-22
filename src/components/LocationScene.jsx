@@ -179,6 +179,12 @@ function layoutChips(hotspots, geom) {
       spots.push({ x: dotCX - btnHalf - 4 - chip.w, y: dotCY + 2, flip: false });
       for (const spot of spots) {
         let { x, y } = spot;
+        // In-view chips clamp into the stage. Chips for dots
+        // just offstage keep their full candidate spread (the
+        // score's out-of-stage penalty + the render hiding
+        // offstage labels handle the half-clipped look;
+        // clamping them here collapsed candidate diversity
+        // and reintroduced a chip overlap — Dec 21, 2026).
         if (inView(it)) {
           x = Math.min(Math.max(x, 4), Math.max(4, stageW - 4 - chip.w));
           y = Math.min(Math.max(y, 4), Math.max(4, stageH - 4 - chip.h));
@@ -224,7 +230,9 @@ function layoutChips(hotspots, geom) {
       const ov = rectsOverlap(grownRect, arrow);
       if (ov > 0) s += 1000000 + ov * 50;
     }
-    if (inView(it)) {
+    const rectIntersectsStage =
+      rect.x < stageW && rect.x + rect.w > 0 && rect.y < stageH && rect.y + rect.h > 0;
+    if (inView(it) || rectIntersectsStage) {
       const over =
         Math.max(0, 2 - rect.x) + Math.max(0, rect.x + rect.w - (stageW - 2)) +
         Math.max(0, 2 - rect.y) + Math.max(0, rect.y + rect.h - (stageH - 2));
@@ -784,6 +792,10 @@ function layoutChips(hotspots, geom) {
         chipY: it.rect.y - (it.dotCY - btnHalf),
         chipW: it.rect.w,
         z: zById.get(it.hotspot.id),
+        // Render hides the label while its dot is offstage:
+        // the dot peeking at the edge is the pan hint, a
+        // half-cut label is just noise.
+        dotInView: inView(it),
       },
     ])
   );
@@ -803,6 +815,7 @@ export default function LocationScene({
   extraNav,
   onRoomChange,
   popupSuppressIds,
+  dialogueHidden = false,
 }) {
   const { save, recordWorldDiscovery } = useSave();
   const found = new Set([
@@ -866,6 +879,16 @@ export default function LocationScene({
     setActive(null);
     setActionResult(null);
   }, [scene.id, roomId]);
+
+  // A full-screen encounter (the Ink VN) replaces the article
+  // card: opening it closes the card so the two layers never
+  // fight (Dec 21, 2026 phone playtest).
+  useEffect(() => {
+    if (dialogueHidden) {
+      setActive(null);
+      setActionResult(null);
+    }
+  }, [dialogueHidden]);
 
   const panBy = useCallback(
     (delta) => setPan((p) => clampPan(p + delta)),
@@ -1249,6 +1272,7 @@ export default function LocationScene({
                           left: `${layout.chipX}px`,
                           top: `${layout.chipY}px`,
                           width: `${layout.chipW}px`,
+                          visibility: layout.dotInView ? undefined : "hidden",
                         }
                       : undefined
                   }
@@ -1305,7 +1329,7 @@ export default function LocationScene({
         )}
       </div>
 
-      <div className="scene-dialogue" ref={cardRef} aria-live="polite">
+      <div className={`scene-dialogue${dialogueHidden ? " is-hidden" : ""}`} ref={cardRef} aria-live="polite">
         {active ? (
           <article className="scene-card">
             <div className="scene-card-top">
