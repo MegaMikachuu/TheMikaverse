@@ -26,7 +26,7 @@ const HOTSPOT_ACTIONS = {
     action: "talk-nox",
     actionLabel: "talk to Nox at the counter 🦇",
     heading: "the counter ✦ Nox's counter",
-    body: "steam, candlelight, and Nox floating behind the counter with her bass, singing the orders back. she runs this place. cups refill when you're not looking — Rift magic, owner-approved.",
+    body: "steam, candlelight, and Nox floating behind the counter with her bass, singing the orders back. she runs this place, drinks the drama, and alchemizes whatever grief you carried in. cups refill when you're not looking — Rift magic, owner-approved.",
   },
   "corner-booth": {
     heading: "the corner booth ✦",
@@ -227,8 +227,9 @@ export default function RiftCafe() {
             <h2 className="cafe-menu-title">RIFT CAFÉ ✦ menu</h2>
             <p className="cafe-menu-sub">
               chalk, starlight, and prices that change depending on how the Rift
-              feels about you. refills are free. Nox sings the specials if you ask
-              nicely. she sings them if you don't, too.
+              feels about you. drinks are made with memories; grief gets
+              alchemized; drama gets drunk by the owner. refills are free. Nox
+              sings the specials if you ask nicely. she sings them if you don't, too.
             </p>
             <ul className="cafe-menu-list">
               {CAFE_MENU.map((d) => (
@@ -242,8 +243,8 @@ export default function RiftCafe() {
               ))}
             </ul>
             <p className="cafe-menu-foot">
-              footnote, page two: “the owner is a vampire. tip her in compliments
-              and red things.” — management (Nox) 🦇
+              footnote, page two: “the owner is a vampire. she drinks drama, not
+              blood. tip her in compliments and good stories.” — management (Nox) 🦇
             </p>
           </div>
         </div>

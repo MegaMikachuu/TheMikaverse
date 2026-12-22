@@ -447,7 +447,7 @@ export const SCENES = {
         x: 51.2,
         y: 54,
         heading: "Rift Café ✦",
-        body: "a café on the Rift side of the district. warm light, warmer cups, and Nox singing behind the counter — the chairs work, the tarot pours.",
+        body: "a café on the Rift side of the district. warm light, warmer cups, and Nox singing behind the counter. bring whatever's heavy — she alchemizes grief here, and people leave lighter.",
         to: "/hexchange/rift-cafe",
         toLabel: "step inside",
       },
@@ -717,7 +717,7 @@ export const SCENES = {
         x: 50.0,
         y: 24,
         heading: "the menu board ✦",
-        body: "today's specials are written in chalk and something that might be starlight. the prices change depending on how the Rift feels about you. order brave; Nox harmonizes with the specials.",
+        body: "today's specials are written in chalk and something that might be starlight: Grief, Alchemized. Steamed Memory Latte. Secondhand Drama Soda. prices change depending on how the Rift feels about you. order brave; Nox harmonizes with the specials.",
       },
       {
         id: "window-seat",
@@ -738,7 +738,7 @@ export const SCENES = {
         x: 74.6,
         y: 58,
         heading: "the counter ✦",
-        body: "steam, candlelight, and cups that refill when you're not looking. Nox runs this place — emo vampire, open-mic host, singing your order back to you like it owes her a chorus.",
+        body: "steam, candlelight, and cups that refill when you're not looking. Nox runs this place — emo vampire, open-mic host, grief alchemist. she drinks drama and sings your order back to you like it owes her a chorus.",
       },
       {
         id: "rift-glow",

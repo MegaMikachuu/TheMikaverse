@@ -579,7 +579,7 @@ export const HEXCHANGE = {
       wy: 22,
       status: "Established Record",
       path: "/hexchange/rift-cafe", // Phase 5 interior scene
-      blurb: "A café on the Rift side of the district. Nox runs it, the cups refill themselves, and somebody is always singing.",
+      blurb: "A café on the Rift side of the district. Nox runs it — she alchemizes grief into warm drinks, the cups refill themselves, and somebody is always singing.",
     },
     {
       id: "curio-cradle",

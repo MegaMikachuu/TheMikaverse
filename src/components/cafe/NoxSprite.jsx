@@ -1,6 +1,6 @@
 // ============================================================
 // NoxSprite — emo vampire who RUNS the Rift Café (Mikachu
-// canon Dec 22, 2026): Marceline-inspired, original design.
+// canon Dec 22, 2026): original design.
 // Long black hair w/ purple + red streaks, pale lavender
 // skin, cute fang grin (CUTE, never scary — house rule),
 // bass guitar, floating pose energy, black/purple/red.

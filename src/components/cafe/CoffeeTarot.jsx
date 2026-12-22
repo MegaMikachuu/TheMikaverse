@@ -134,7 +134,7 @@ export default function CoffeeTarot({ open, glitchName, onClose, onPull }) {
         <p className="cafe-tarot-sub">
           {dailyDone
             ? `today's foam already spoke (${tarotCardById(save.daily.cardId).name}). bonus pulls still collect, Nox allows it.`
-            : "order a drink. the foam does the prophecy. Nox does the voice. she may sing it."}
+            : "order a drink. the foam reads whatever you carried in — grief, hope, that text you shouldn't send. Nox does the voice. she may sing it."}
         </p>
 
         {phase === "pick" && (

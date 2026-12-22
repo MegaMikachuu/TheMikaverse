@@ -63,6 +63,27 @@ export const CAFE_MENU = [
     art: "book",
   },
   {
+    id: "grief-alchemized",
+    name: "Grief, Alchemized",
+    price: "whatever you're carrying",
+    blurb: "Nox brews what you brought in until it's warm enough to hold. you leave lighter. house specialty, obviously.",
+    art: "moon",
+  },
+  {
+    id: "steamed-memory-latte",
+    name: "Steamed Memory Latte",
+    price: "✦✦",
+    blurb: "made with a memory — first laugh, last summer, somebody's kitchen. tastes like a song you almost remember.",
+    art: "heart",
+  },
+  {
+    id: "secondhand-drama-soda",
+    name: "Secondhand Drama Soda",
+    price: "one (1) group-chat screenshot, names scratched out",
+    blurb: "Nox drinks the drama so you don't have to keep swallowing it. fizzy. cathartic. slightly petty.",
+    art: "bolt",
+  },
+  {
     id: "grudge-library-tea",
     name: "Grudge Library Tea",
     price: "one (1) pocket grudge",
