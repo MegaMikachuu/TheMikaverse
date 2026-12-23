@@ -745,39 +745,66 @@ export default function World({ onOpenProfile }) {
               focusable="false"
             >
               <defs>
+                {/* Storybook pass: violet sky, bubblegum ground */}
                 <linearGradient id="worldSky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#1b0640" />
-                  <stop offset="45%" stopColor="#2a0a4a" />
-                  <stop offset="75%" stopColor="#123a4a" />
-                  <stop offset="100%" stopColor="#0b2b3a" />
+                  <stop offset="0%" stopColor="#5b4bc4" />
+                  <stop offset="42%" stopColor="#8a6fe0" />
+                  <stop offset="72%" stopColor="#c99ae8" />
+                  <stop offset="100%" stopColor="#f3c6ff" />
                 </linearGradient>
                 <linearGradient id="worldGround" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#241047" />
-                  <stop offset="100%" stopColor="#12081f" />
+                  <stop offset="0%" stopColor="#f7b8d8" />
+                  <stop offset="45%" stopColor="#e8a3dd" />
+                  <stop offset="100%" stopColor="#b983e0" />
                 </linearGradient>
+                <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#ffe97a" stopOpacity="0.95" />
+                  <stop offset="45%" stopColor="#ffd94d" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#ffd94d" stopOpacity="0" />
+                </radialGradient>
               </defs>
 
               <rect width={SW} height={SH} fill="url(#worldSky)" />
 
-              {/* distant pixel mountains */}
-              <g fill="#3b1470" opacity="0.8">
-                <path d="M0 620 L180 470 L300 560 L470 430 L640 580 L820 450 L1010 600 L1200 460 L1400 590 L1590 440 L1780 580 L1980 460 L2160 570 L2400 480 L2400 1500 L0 1500 Z" />
-              </g>
-              <g fill="#2a0a4a" opacity="0.9">
-                <path d="M0 760 L240 640 L430 730 L660 620 L900 740 L1150 630 L1420 750 L1660 640 L1920 740 L2140 650 L2400 730 L2400 1500 L0 1500 Z" />
+              {/* storybook clouds — chunky cream puffs, navy outline */}
+              <g fill="#fff6e3" stroke="#191233" strokeWidth="5" opacity="0.95">
+                {[[300,150],[1050,110],[1750,190],[2250,300],[620,300]].map(([cx,cy],i)=>(
+                  <g key={i}>
+                    <circle cx={cx} cy={cy} r="34" />
+                    <circle cx={cx+38} cy={cy+6} r="26" />
+                    <circle cx={cx-38} cy={cy+8} r="24" />
+                    <rect x={cx-52} y={cy} width="112" height="26" rx="13" stroke="none" />
+                  </g>
+                ))}
               </g>
 
-              {/* ground */}
+              {/* rounded storybook hills — tiny-planet curved horizon */}
               <path
-                d="M0 900 C 400 840, 800 920, 1200 880 C 1600 840, 2000 920, 2400 880 L2400 1500 L0 1500 Z"
-                fill="url(#worldGround)"
+                d="M-60 700 Q 300 470 640 620 Q 980 450 1330 610 Q 1680 460 2020 600 Q 2280 500 2460 620 L2460 1500 L-60 1500 Z"
+                fill="#9a72d8" stroke="#191233" strokeWidth="6"
               />
+              <path
+                d="M-60 830 Q 360 640 760 770 Q 1180 630 1580 760 Q 1980 650 2460 780 L2460 1500 L-60 1500 Z"
+                fill="#c99ae8" stroke="#191233" strokeWidth="6"
+              />
+
+              {/* ground — one big curved planet shoulder */}
+              <path
+                d="M-80 1010 Q 1200 760 2480 1010 L2480 1560 L-80 1560 Z"
+                fill="url(#worldGround)" stroke="#191233" strokeWidth="7"
+              />
+              {/* soft meadow patches */}
+              <g fill="#a8dcc0" opacity="0.55">
+                <ellipse cx="420" cy="1120" rx="230" ry="52" />
+                <ellipse cx="1980" cy="1080" rx="260" ry="56" />
+                <ellipse cx="1150" cy="1360" rx="320" ry="62" />
+              </g>
 
               {/* Hexchange District — shifting cobblestone quarter */}
               <g aria-hidden="true">
-                <ellipse cx="912" cy="480" rx="430" ry="300" fill="#2e1a52" opacity="0.85" />
-                <ellipse cx="912" cy="480" rx="430" ry="300" fill="none" stroke="#ffd94d" strokeWidth="4" strokeDasharray="18 14" opacity="0.5" />
-                <g fill="#4a2d85" opacity="0.8">
+                <ellipse cx="912" cy="480" rx="430" ry="300" fill="#ffe3f2" opacity="0.9" stroke="#191233" strokeWidth="6" />
+                <ellipse cx="912" cy="480" rx="430" ry="300" fill="none" stroke="#ffd94d" strokeWidth="7" strokeDasharray="4 26" strokeLinecap="round" opacity="0.95" />
+                <g fill="#e8c8f2" stroke="#191233" strokeWidth="3" opacity="0.95">
                   {[
                     [620, 300], [720, 260], [840, 300], [960, 250], [1080, 300], [1180, 340],
                     [580, 420], [700, 400], [820, 440], [940, 400], [1060, 440], [1170, 470],
@@ -787,76 +814,94 @@ export default function World({ onOpenProfile }) {
                     <ellipse key={i} cx={cx} cy={cy} rx="42" ry="16" />
                   ))}
                 </g>
-                <g fill="#ff4fd8" opacity="0.55">
+                <g fill="#ff4fd8" stroke="#191233" strokeWidth="2.5" opacity="0.95">
                   <circle cx="700" cy="330" r="5" />
                   <circle cx="1010" cy="330" r="5" />
                   <circle cx="860" cy="500" r="5" />
                   <circle cx="1120" cy="520" r="5" />
                 </g>
               </g>
-              {/* pixel terrain blocks */}
-              <g fill="#3b1470" opacity="0.5">
-                <rect x="120" y="980" width="150" height="60" />
-                <rect x="980" y="1120" width="170" height="66" />
-                <rect x="1980" y="1020" width="140" height="58" />
-                <rect x="520" y="1300" width="160" height="60" />
-                <rect x="1560" y="1320" width="150" height="56" />
-              </g>
-              <g fill="#0e5c46" opacity="0.45">
-                <rect x="420" y="1060" width="110" height="48" />
-                <rect x="1320" y="1000" width="120" height="50" />
-                <rect x="2120" y="1240" width="120" height="50" />
-                <rect x="240" y="1240" width="110" height="46" />
+              {/* meadow flowers + gold sparkles on the ground */}
+              <g stroke="#191233" strokeWidth="2.5">
+                {[[180,1040],[520,1180],[900,1080],[1450,1160],[2050,1020],[300,1330],[760,1400],[1700,1380],[2250,1300],[1250,1240]].map(([cx,cy],i)=>(
+                  <g key={i} fill={i%3===0?"#ffd94d":i%3===1?"#ff8fb5":"#fff6e3"}>
+                    <circle cx={cx-9} cy={cy} r="7" /><circle cx={cx+9} cy={cy} r="7" />
+                    <circle cx={cx} cy={cy-9} r="7" /><circle cx={cx} cy={cy+9} r="7" />
+                    <circle cx={cx} cy={cy} r="5" fill="#ffd94d" />
+                  </g>
+                ))}
               </g>
 
               {/* the Velvet Rift river */}
               <path
                 d="M1730 0 C 1660 260, 1820 430, 1710 680 C 1610 910, 1780 1140, 1680 1500"
-                fill="none"
-                stroke="#2ee6a8"
-                strokeWidth="26"
-                opacity="0.5"
+                fill="none" stroke="#191233" strokeWidth="40" strokeLinecap="round" opacity="0.9"
+              />
+              <path
+                d="M1730 0 C 1660 260, 1820 430, 1710 680 C 1610 910, 1780 1140, 1680 1500"
+                fill="none" stroke="#7fd4ff" strokeWidth="30" strokeLinecap="round"
               />
               <path
                 className="river-flow"
                 d="M1730 0 C 1660 260, 1820 430, 1710 680 C 1610 910, 1780 1140, 1680 1500"
                 fill="none"
-                stroke="#ff4fd8"
-                strokeWidth="6"
+                stroke="#fff6e3"
+                strokeWidth="7"
                 strokeDasharray="26 30"
                 opacity="0.7"
               />
 
-              {/* dashed story paths from Spawn Point */}
-              <g
-                stroke="#ffd94d"
-                strokeWidth="5"
-                strokeDasharray="16 14"
-                opacity="0.55"
-                fill="none"
-              >
-                <path d="M1152 900 L792 780 L432 480" />
-                <path d="M792 780 L960 450 L1344 300" />
-                <path d="M1152 900 L1344 300 L1728 360" />
-                <path d="M1152 900 L1920 750" />
-                <path d="M1152 900 L312 1110 L696 1320" />
-                <path d="M1152 900 L1512 1290 L2160 1380" />
-                <path d="M1920 750 L2112 1110" />
-                <path d="M1152 900 L912 510 L720 600" />
-                <path d="M912 510 L960 450 L816 330" />
+              {/* cream storybook paths from Spawn Point (navy outline underlay) */}
+              {[
+                { stroke: "#191233", width: 30, opacity: 0.9 },
+                { stroke: "#fff3d6", width: 21, opacity: 1 },
+              ].map((layer) => (
+                <g key={layer.stroke} stroke={layer.stroke} strokeWidth={layer.width}
+                   strokeLinecap="round" strokeLinejoin="round" opacity={layer.opacity} fill="none">
+                  <path d="M1152 900 L792 780 L432 480" />
+                  <path d="M792 780 L960 450 L1344 300" />
+                  <path d="M1152 900 L1344 300 L1728 360" />
+                  <path d="M1152 900 L1920 750" />
+                  <path d="M1152 900 L312 1110 L696 1320" />
+                  <path d="M1152 900 L1512 1290 L2160 1380" />
+                  <path d="M1920 750 L2112 1110" />
+                  <path d="M1152 900 L912 510 L720 600" />
+                  <path d="M912 510 L960 450 L816 330" />
+                </g>
+              ))}
+              {/* gold stepping sparkles along the paths */}
+              <g fill="#ffd94d" stroke="#191233" strokeWidth="2">
+                {[[980,845],[610,640],[870,600],[1240,590],[1540,820],[720,1010],[1330,1100],[1030,720],[2000,920]].map(([cx,cy],i)=>(
+                  <path key={i} d={`M${cx} ${cy-13}l3.4 9.6 9.6 3.4-9.6 3.4-3.4 9.6-3.4-9.6-9.6-3.4 9.6-3.4z`} />
+                ))}
               </g>
 
-              {/* pixel trees */}
-              <g fill="#0e5c46">
+              {/* storybook lamps — emissive gold glow */}
+              <g>
+                {[[1020,880],[700,720],[1500,800],[520,1020],[1400,1180],[2050,700],[880,520],[1180,420]].map(([lx,ly],i)=>(
+                  <g key={i}>
+                    <circle cx={lx} cy={ly-46} r="52" fill="url(#lampGlow)" />
+                    <rect x={lx-4} y={ly-38} width="8" height="42" rx="4" fill="#23204d" stroke="#191233" strokeWidth="3" />
+                    <circle cx={lx} cy={ly-48} r="13" fill="#ffe97a" stroke="#191233" strokeWidth="3.5" />
+                    <path d={`M${lx-15} ${ly-56} Q ${lx} ${ly-76} ${lx+15} ${ly-56} Z`} fill="#23204d" stroke="#191233" strokeWidth="3" />
+                  </g>
+                ))}
+              </g>
+
+              {/* chunky round storybook trees */}
+              <g stroke="#191233" strokeWidth="4">
                 {[
                   [220, 900], [560, 860], [900, 960], [1480, 920],
                   [2060, 900], [340, 1180], [1060, 1240], [1860, 1200],
                   [2260, 1080], [720, 1400], [1700, 1400],
                 ].map(([tx, ty], i) => (
                   <g key={i}>
-                    <rect x={tx + 10} y={ty + 26} width="8" height="16" fill="#3b1470" />
-                    <path d={`M${tx} ${ty + 28} L${tx + 14} ${ty} L${tx + 28} ${ty + 28} Z`} />
-                    <path d={`M${tx + 3} ${ty + 18} L${tx + 14} ${ty - 6} L${tx + 25} ${ty + 18} Z`} opacity="0.85" />
+                    <rect x={tx + 8} y={ty + 22} width="12" height="26" rx="6" fill="#8a5a2b" />
+                    <circle cx={tx + 14} cy={ty + 2} r="30" fill={i % 3 === 0 ? "#f6a8d8" : i % 3 === 1 ? "#7fe7c4" : "#b98cff"} />
+                    <circle cx={tx - 8} cy={ty + 18} r="20" fill={i % 3 === 0 ? "#ffd3ec" : "#a8dcc0"} />
+                    <circle cx={tx + 36} cy={ty + 18} r="20" fill={i % 3 === 1 ? "#ffd3ec" : "#c9a7ff"} />
+                    <circle cx={tx + 6} cy={ty - 4} r="4.5" fill="#ffd94d" strokeWidth="2" />
+                    <circle cx={tx + 24} cy={ty + 12} r="4.5" fill="#ffd94d" strokeWidth="2" />
                   </g>
                 ))}
               </g>
@@ -870,18 +915,16 @@ export default function World({ onOpenProfile }) {
                 preserveAspectRatio="none"
                 focusable="false"
               >
-                <g fill="#ffe9a8">
+                <g fill="#ffd94d" stroke="#191233" strokeWidth="1.6">
                   {[
                     [140, 120], [420, 80], [700, 180], [980, 90], [1260, 150],
                     [1540, 70], [1880, 160], [2200, 90], [300, 320], [860, 300],
                     [1400, 280], [2020, 320], [2280, 260], [120, 480], [620, 430],
                     [1180, 470], [1760, 450], [2320, 500], [480, 600], [1600, 600],
                   ].map(([sx, sy], i) => (
-                    <circle
+                    <path
                       key={i}
-                      cx={sx}
-                      cy={sy}
-                      r={i % 3 === 0 ? 5 : 3.4}
+                      d={`M${sx} ${sy - (i % 3 === 0 ? 17 : 12)}l${i % 3 === 0 ? 4.6 : 3.4} ${i % 3 === 0 ? 12.4 : 8.6} ${i % 3 === 0 ? 12.4 : 8.6} ${i % 3 === 0 ? 4.6 : 3.4}-${i % 3 === 0 ? 12.4 : 8.6} ${i % 3 === 0 ? 4.6 : 3.4}-${i % 3 === 0 ? 4.6 : 3.4} ${i % 3 === 0 ? 12.4 : 8.6}-${i % 3 === 0 ? 4.6 : 3.4}-${i % 3 === 0 ? 12.4 : 8.6}-${i % 3 === 0 ? 12.4 : 8.6}-${i % 3 === 0 ? 4.6 : 3.4} ${i % 3 === 0 ? 12.4 : 8.6}-${i % 3 === 0 ? 4.6 : 3.4}z`}
                       className={i % 2 === 0 ? "twinkle" : "twinkle-slow"}
                     />
                   ))}

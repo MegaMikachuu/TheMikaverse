@@ -1,0 +1,801 @@
+/* ============================================================
+   STORYBOOK PASS (Dec 23, 2026) — Mikachu: "I want the rooms
+   to look like that and the world lol" (astrology-game ref).
+   Tiny-planet storybook: chunky rounded forms, thick dark
+   comic outlines, saturated pastel (violet sky, bubblegum
+   pink / lavender ground, cream paths, gold stars, navy
+   panels), floating black pill labels, emissive glows,
+   rounded friendly display type, floaty motion.
+   Mikaverse identity kept: black / purple / gold, and the
+   pixel OS shell (desktop, taskbar, window chrome, boot)
+   is untouched — places + world get the storybook treatment.
+   Loads LAST (after mobile.css); phone tweaks at the bottom.
+   ============================================================ */
+
+:root {
+  --sb-ink: #191233; /* comic outline */
+  --sb-navy: #23204d; /* panels */
+  --sb-navy-deep: #171338;
+  --sb-violet: #7b5cd6;
+  --sb-lavender: #c9a7ff;
+  --sb-pink: #f6a8d8;
+  --sb-pink-soft: #ffd3ec;
+  --sb-cream: #fff6e3;
+  --sb-gold: #ffd94d;
+  --sb-mint: #7fe7c4;
+  --font-story: "Baloo 2", "VT323", system-ui, sans-serif;
+  --sb-outline: 3px solid var(--sb-ink);
+  --sb-shadow: 0 6px 0 rgba(25, 18, 51, 0.35), 0 14px 28px rgba(25, 18, 51, 0.28);
+  --sb-lift: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s ease, background-color 0.25s ease;
+}
+
+@keyframes sb-float {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+@keyframes sb-glow-pulse {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* ============================================================
+   WORLD MAP — tiny-planet village vista
+   (terrain SVG recolor lives in World.jsx)
+   ============================================================ */
+
+#root .world-viewport {
+  background: linear-gradient(180deg, #5b4bc4 0%, #8a6fe0 55%, #d9a7e8 100%);
+}
+#root .world-scene {
+  background: linear-gradient(180deg, #6d5bd0 0%, #a583e8 46%, #f3c6ff 72%, #f6a8d8 100%);
+}
+
+/* Chunky outlined landmark buildings, floaty hover */
+#root .landmark-art {
+  filter: drop-shadow(0 7px 0 rgba(25, 18, 51, 0.3))
+    drop-shadow(0 0 14px rgba(255, 217, 77, 0.35)) saturate(1.18);
+  transition: var(--sb-lift);
+}
+#root .landmark-art * {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* Pastel walls + thick comic outlines on the chunky buildings */
+#root .landmark-art [fill="#2a0a4a"] { fill: #fff3d6; }
+#root .landmark-art [fill="#3b1470"] { fill: #c9a7ff; }
+#root .landmark-art [fill="#241243"] { fill: #ffe3f2; }
+#root .landmark-art [stroke="#cdbcf0"] { stroke: #191233; stroke-width: 3.2; }
+#root .landmark-art [stroke="#c9a7ff"] { stroke: #191233; stroke-width: 3.2; }
+#root .landmark:hover .landmark-art,
+#root .landmark:focus-visible .landmark-art {
+  transform: translateY(-9px) scale(1.09) rotate(-1.5deg);
+}
+#root .landmark-glow {
+  width: 140px;
+  height: 44px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 217, 77, 0.75),
+    rgba(255, 183, 77, 0.3) 55%,
+    transparent 72%
+  );
+  transition: opacity 0.3s ease;
+}
+
+/* Floating black pill location labels */
+#root .landmark-label,
+#root .world-character-name,
+#root .world-luna-name,
+#root .district-spot-name,
+#root .scene .scene-hotspot-label,
+#root .checkout-spot-name {
+  font-family: var(--font-story);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--sb-cream);
+  background: #100c26;
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  padding: 3px 13px 4px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45), 0 0 12px rgba(255, 217, 77, 0.25);
+  text-shadow: none;
+}
+#root .landmark-label { font-size: 1.02rem; }
+#root .landmark.is-radio .landmark-label { color: var(--sb-mint); }
+#root .world-character-name,
+#root .world-luna-name { font-size: 1rem; }
+#root .district-spot-name { font-size: 0.92rem; }
+
+/* Character + district badges: chunky, thick outline */
+#root .world-character-badge {
+  border: 3.5px solid var(--sb-ink);
+  box-shadow: 0 5px 0 rgba(25, 18, 51, 0.4), 0 0 22px rgba(255, 217, 77, 0.75);
+  transition: var(--sb-lift);
+}
+#root .world-character:hover .world-character-badge,
+#root .world-character:focus-visible .world-character-badge {
+  transform: translateY(-5px) scale(1.16) rotate(-3deg);
+}
+#root .district-spot-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 17px;
+  color: var(--sb-gold);
+  background: var(--sb-navy);
+  border: var(--sb-outline);
+  box-shadow: 0 5px 0 rgba(25, 18, 51, 0.4), 0 0 16px rgba(255, 217, 77, 0.45);
+  transition: var(--sb-lift);
+}
+#root .district-spot:hover .district-spot-badge,
+#root .district-spot:focus-visible .district-spot-badge {
+  transform: translateY(-5px) scale(1.14) rotate(3deg);
+  color: var(--sb-cream);
+}
+#root .luna-art {
+  filter: drop-shadow(0 5px 0 rgba(25, 18, 51, 0.3))
+    drop-shadow(0 0 12px rgba(255, 217, 77, 0.5));
+  transition: var(--sb-lift);
+}
+#root .chica-art {
+  filter: drop-shadow(0 0 14px rgba(255, 79, 216, 0.7)) saturate(1.15);
+}
+#root .world-egg.is-star svg {
+  filter: drop-shadow(0 0 12px rgba(255, 217, 77, 0.95));
+}
+
+/* World discovery card: navy storybook panel */
+#root .world-card {
+  background: var(--sb-navy);
+  border: var(--sb-outline);
+  border-radius: 24px;
+  box-shadow: var(--sb-shadow), 0 0 30px rgba(201, 167, 255, 0.35);
+  padding: 16px 20px 18px;
+}
+#root .world-card-heading {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--sb-gold);
+}
+#root .world-card-subhead {
+  font-family: var(--font-story);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--sb-mint);
+}
+#root .world-card-quote {
+  border-radius: 16px;
+  border: 2.5px solid var(--sb-ink);
+  border-left: 6px solid var(--sb-gold);
+  background: var(--sb-navy-deep);
+}
+
+/* ============================================================
+   SHARED ROOM LANGUAGE — LocationScene (Grudge, Café, …)
+   ============================================================ */
+
+#root .scene {
+  border: var(--sb-outline);
+  border-radius: 28px;
+  background: var(--sb-navy);
+  box-shadow: var(--sb-shadow);
+}
+#root .scene-head {
+  background: linear-gradient(90deg, var(--sb-navy-deep), #3d2a7a 58%, #5b4bc4);
+  border-bottom: 3px solid var(--sb-gold);
+  padding: 14px 18px 12px;
+}
+#root .scene-name {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  line-height: 1.15;
+  color: var(--sb-gold);
+  text-shadow: 2.5px 2.5px 0 var(--sb-ink);
+}
+#root .scene-intro { color: #efe6ff; }
+#root .scene-discovery-chip {
+  font-family: var(--font-story);
+  font-weight: 700;
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  padding: 2px 14px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45);
+}
+#root .scene-room-tab {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-cream);
+  background: var(--sb-navy);
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  padding: 5px 16px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.4);
+  transition: var(--sb-lift);
+}
+#root .scene-room-tab:hover,
+#root .scene-room-tab:focus-visible {
+  background: #3d2a7a;
+  transform: translateY(-2px);
+}
+#root .scene-room-tab.is-active {
+  color: var(--sb-ink);
+  background: var(--sb-gold);
+  border-color: var(--sb-ink);
+}
+#root .scene-stage { background: #2a2158; }
+/* SceneArt interiors: dark fills -> saturated pastel, comic joins */
+#root .scene-art * { stroke-linejoin: round; stroke-linecap: round; }
+#root .scene-art [fill="#12081f"] { fill: #3d2a7a; }
+#root .scene-art [fill="#241047"] { fill: #6d5bd0; }
+#root .scene-art [fill="#3b1470"] { fill: #9a72d8; }
+#root .scene-art [fill="#160833"] { fill: #5b4bc4; }
+#root .scene-art [fill="#1b0640"] { fill: #453a7d; }
+#root .scene-art [fill="#2a0a4a"] { fill: #7b5cd6; }
+#root .scene-art [fill="#0d0620"] { fill: #33265e; }
+#root .scene-art [fill="#0a0518"] { fill: #2a2158; }
+#root .scene-art [fill="#123a4a"] { fill: #4a7a9a; }
+#root .scene-art [fill="#0e5c46"] { fill: #3a9a7a; }
+#root .scene-art [fill="#5c1a4a"] { fill: #c95a9a; }
+#root .scene-art [fill="#6b5b95"] { fill: #b8a8e0; }
+#root .scene-art [fill="#0a1f18"] { fill: #2e7a62; }
+#root .scene-art [fill="#06121f"] { fill: #3a5a8a; }
+#root .scene-art [fill="#1b2b2b"] { fill: #3a7a72; }
+#root .scene-art [fill="#1a0f24"] { fill: #5a3a72; }
+#root .scene-art [fill="#241430"] { fill: #7a4a72; }
+/* gradient walls -> pastel */
+#root .scene-art stop[stop-color="#0a0518"] { stop-color: #5b4bc4; }
+#root .scene-art stop[stop-color="#0b241c"] { stop-color: #3a9a7a; }
+#root .scene-art stop[stop-color="#0b2b3a"] { stop-color: #5a8ac9; }
+#root .scene-art stop[stop-color="#0d0620"] { stop-color: #6d5bd0; }
+#root .scene-art stop[stop-color="#12081f"] { stop-color: #7b5cd6; }
+#root .scene-art stop[stop-color="#12083a"] { stop-color: #7b5cd6; }
+#root .scene-art stop[stop-color="#123a2e"] { stop-color: #57b894; }
+#root .scene-art stop[stop-color="#123a4a"] { stop-color: #6aa8d8; }
+#root .scene-art stop[stop-color="#160833"] { stop-color: #8a6fe0; }
+#root .scene-art stop[stop-color="#1b0640"] { stop-color: #9a72d8; }
+#root .scene-art stop[stop-color="#241047"] { stop-color: #a583e8; }
+#root .scene-art stop[stop-color="#2a0a4a"] { stop-color: #b98cff; }
+#root .scene-art stop[stop-color="#2a0a5e"] { stop-color: #b98cff; }
+#root .scene-art stop[stop-color="#3b1470"] { stop-color: #c9a7ff; }
+#root .scene-art stop[stop-color="#4a1470"] { stop-color: #d9b8f2; }
+#root .scene-card {
+  background: var(--sb-cream);
+  color: var(--sb-navy-deep);
+  border: var(--sb-outline);
+  border-radius: 22px;
+  box-shadow: var(--sb-shadow);
+  padding: 14px 18px 16px;
+}
+#root .scene-card-heading {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: var(--sb-navy-deep);
+}
+
+/* VN dialogue boxes (Ink + Nox): navy, rounded, outlined */
+#root .ink-vn-box,
+#root .cafe-vn-box {
+  background: rgba(23, 19, 56, 0.94);
+  border: var(--sb-outline);
+  border-radius: 24px;
+  box-shadow: var(--sb-shadow), 0 0 26px rgba(201, 167, 255, 0.3);
+}
+#root .ink-vn-name,
+#root .cafe-vn-name {
+  font-family: var(--font-story);
+  font-weight: 800;
+  background: #100c26;
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  padding: 2px 16px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45);
+}
+#root .ink-vn-choice,
+#root .cafe-vn-choice {
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45);
+  transition: var(--sb-lift);
+}
+#root .ink-vn-choice:hover,
+#root .cafe-vn-choice:hover,
+#root .ink-vn-choice:focus-visible,
+#root .cafe-vn-choice:focus-visible {
+  transform: translateY(-3px) scale(1.02);
+}
+
+/* ============================================================
+   GRUDGE LIBRARY — pastel violet room
+   ============================================================ */
+
+#root .grudge-page {
+  background:
+    radial-gradient(ellipse 70% 42% at 50% -6%, rgba(255, 217, 77, 0.4), transparent 65%),
+    linear-gradient(180deg, #b79af0 0%, #d9b8f2 52%, #f6c3e4 100%);
+  border: var(--sb-outline);
+  border-radius: 28px;
+  box-shadow: var(--sb-shadow);
+  padding: 18px 14px 22px;
+  color: var(--sb-navy-deep);
+}
+#root .grudge-page h1 {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 3rem);
+  color: var(--sb-navy-deep);
+  text-shadow: 3px 3px 0 var(--sb-gold);
+}
+#root .grudge-tagline { color: var(--sb-navy-deep); font-weight: 600; }
+#root .grudge-note { color: #453a7d; }
+#root .grudge-art {
+  border: var(--sb-outline);
+  border-radius: 24px;
+  box-shadow: var(--sb-shadow), 0 0 34px rgba(255, 217, 77, 0.4);
+}
+#root .grudge-hint {
+  background: var(--sb-navy);
+  border: var(--sb-outline);
+  border-radius: 20px;
+  box-shadow: var(--sb-shadow);
+  padding: 12px 16px;
+}
+#root .grudge-hint-close {
+  font-family: var(--font-story);
+  font-weight: 700;
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45);
+  transition: var(--sb-lift);
+}
+#root .grudge-hint-close:hover { transform: translateY(-2px); }
+#root .grudge-district-link { color: #6d28c9; font-weight: 700; }
+
+/* ============================================================
+   RIFT CAFÉ — candlelit pastel, pill buttons, cream menu
+   ============================================================ */
+
+#root .cafe-btn {
+  font-family: var(--font-story);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--sb-cream);
+  background: var(--sb-navy);
+  border: var(--sb-outline);
+  border-radius: 999px;
+  padding: 10px 22px;
+  box-shadow: 0 5px 0 rgba(25, 18, 51, 0.45), 0 0 16px rgba(255, 184, 77, 0.3);
+  transition: var(--sb-lift);
+}
+#root .cafe-btn:hover,
+#root .cafe-btn:focus-visible {
+  background: #3d2a7a;
+  transform: translateY(-3px) scale(1.03);
+}
+#root .cafe-btn.is-nox {
+  background: linear-gradient(180deg, #8a4fd8, #5b2ea6);
+}
+#root .cafe-btn.is-gold {
+  color: var(--sb-ink);
+  background: linear-gradient(180deg, #ffe97a, var(--sb-gold));
+}
+#root .cafe-nox-banner {
+  border: var(--sb-outline);
+  border-radius: 22px;
+  box-shadow: var(--sb-shadow);
+}
+#root .cafe-menu-frame {
+  background: var(--sb-cream);
+  color: var(--sb-navy-deep);
+  border: var(--sb-outline);
+  border-radius: 28px;
+  box-shadow: var(--sb-shadow), 0 0 36px rgba(255, 184, 77, 0.4);
+}
+#root .cafe-menu-title {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: var(--sb-navy-deep);
+  text-shadow: 2.5px 2.5px 0 var(--sb-pink);
+}
+#root .cafe-menu-item {
+  background: #fffdf6;
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.3);
+  transition: var(--sb-lift);
+}
+#root .cafe-menu-item:hover { transform: translateY(-3px) rotate(-0.4deg); }
+#root .cafe-menu-item-name {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-navy-deep);
+}
+#root .cafe-menu-item-price {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: #6d28c9;
+  background: var(--sb-pink-soft);
+  border: 2px solid var(--sb-ink);
+  border-radius: 999px;
+  padding: 1px 12px;
+}
+#root .cafe-menu-item-blurb { color: #453a7d; }
+#root .cafe-tarot-card {
+  border: var(--sb-outline);
+  border-radius: 24px;
+  box-shadow: var(--sb-shadow), 0 0 30px rgba(255, 217, 77, 0.45);
+}
+#root .cafe-tarot-name {
+  font-family: var(--font-story);
+  font-weight: 800;
+}
+
+/* ============================================================
+   PEPE'S GARDEN / MEMORIUM — dusk pastel, cream stones
+   (tender first; outlines softened with glow)
+   ============================================================ */
+
+#root .memorium {
+  background:
+    radial-gradient(ellipse 65% 40% at 82% 0%, rgba(255, 217, 77, 0.35), transparent 65%),
+    linear-gradient(180deg, #5b4bc4 0%, #9a72d8 42%, #e3a9dd 78%, #a8dcc0 100%);
+  border: var(--sb-outline);
+  border-radius: 28px;
+  box-shadow: var(--sb-shadow);
+  color: var(--sb-navy-deep);
+}
+#root .memorium-head h1 {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  color: var(--sb-cream);
+  text-shadow: 3px 3px 0 var(--sb-ink), 0 0 26px rgba(255, 217, 77, 0.55);
+}
+#root .memorium-arch { color: var(--sb-cream); }
+#root .memorium-subtitle { color: #fff0fa; font-weight: 600; }
+#root .memorium-mausoleum {
+  background: linear-gradient(180deg, #fff8ea 0%, #ffe3f2 70%, #ffd3ec 100%);
+  border: var(--sb-outline);
+  border-radius: 170px 170px 26px 26px;
+  box-shadow: var(--sb-shadow), 0 0 44px rgba(255, 217, 77, 0.45);
+  color: var(--sb-navy-deep);
+}
+#root .memorium-mausoleum.is-lit {
+  border-color: var(--sb-ink);
+  box-shadow: var(--sb-shadow), 0 0 60px rgba(255, 190, 80, 0.75),
+    inset 0 0 34px rgba(255, 190, 80, 0.3);
+}
+#root .memorium-name {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: var(--sb-navy-deep);
+}
+#root .memorium-aka { color: #6d5aa8; }
+#root .memorium-epithet { color: #8a5a00; font-weight: 700; }
+#root .memorium-inscription { color: #3d3470; }
+#root .memorium-enter { color: #6d28c9; font-weight: 700; }
+#root .memorium-keeper {
+  background: var(--sb-cream);
+  border: var(--sb-outline);
+  border-radius: 26px;
+  box-shadow: var(--sb-shadow);
+  color: var(--sb-navy-deep);
+}
+#root .memorium-keeper-name { color: var(--sb-navy-deep); font-family: var(--font-story); font-weight: 800; }
+#root .memorium-keeper-name span { color: #6d5aa8; }
+#root .memorium-keeper-meta { color: #6d5aa8; }
+#root .memorium-stone {
+  background: linear-gradient(180deg, #fffdf6, #f3e9ff);
+  border: var(--sb-outline);
+  border-radius: 100px 100px 22px 22px;
+  box-shadow: var(--sb-shadow);
+  color: var(--sb-navy-deep);
+  transition: var(--sb-lift), box-shadow 0.6s ease;
+}
+#root .memorium-stone:hover { transform: translateY(-4px); }
+#root .memorium-stone.is-lit {
+  border-color: var(--sb-ink);
+  box-shadow: var(--sb-shadow), 0 0 42px rgba(255, 190, 80, 0.7),
+    inset 0 0 26px rgba(255, 190, 80, 0.28);
+}
+#root .memorium-photo {
+  border: var(--sb-outline);
+  border-radius: 60px 60px 18px 18px;
+}
+#root .memorium-actions button,
+#root .memorium-keeper-btn,
+#root .memorium-photo-row button,
+#root .memorium-submit {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-cream);
+  background: var(--sb-navy);
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45);
+  transition: var(--sb-lift);
+}
+#root .memorium-actions button:hover,
+#root .memorium-keeper-btn:hover,
+#root .memorium-submit:hover { transform: translateY(-2px); }
+#root .memorium-actions button.is-on,
+#root .memorium-submit {
+  color: var(--sb-ink);
+  background: linear-gradient(180deg, #ffe97a, var(--sb-gold));
+}
+#root .memorium-add {
+  background: var(--sb-cream);
+  border: 3px dashed var(--sb-ink);
+  border-radius: 26px;
+  box-shadow: var(--sb-shadow);
+  color: var(--sb-navy-deep);
+}
+#root .memorium-add h2 {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: var(--sb-navy-deep);
+  text-shadow: 2.5px 2.5px 0 var(--sb-pink);
+}
+#root .memorium-add label { color: #3d3470; font-weight: 600; }
+#root .memorium-add input,
+#root .memorium-add textarea {
+  color: var(--sb-navy-deep);
+  background: #fffdf6;
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 16px;
+}
+#root .memorium-honest { color: #6d5aa8; }
+#root .memorium-foot { color: var(--sb-navy-deep); font-weight: 600; }
+#root .memorium-delete { color: #6d5aa8; }
+#root .memorium-delete button { color: #453a7d; border-color: #6d5aa8; }
+
+/* ============================================================
+   SNIPS & SPELLS — pastel salon, chunky cards
+   ============================================================ */
+
+#root .sns-page {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% -8%, rgba(255, 217, 77, 0.45), transparent 65%),
+    linear-gradient(180deg, #c9a7f2 0%, #e8b8ec 55%, #ffd3ec 100%);
+  border: var(--sb-outline);
+  border-radius: 28px;
+  box-shadow: var(--sb-shadow);
+  color: var(--sb-navy-deep);
+}
+#root .sns-title {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  color: var(--sb-navy-deep);
+  text-shadow: 3px 3px 0 var(--sb-gold), 6px 6px 0 rgba(255, 79, 216, 0.35);
+}
+#root .sns-kicker { color: #453a7d; font-weight: 700; }
+#root .sns-subtitle { color: #b02a8c; font-weight: 700; }
+#root .sns-for { color: #453a7d; }
+#root .sns-hud-item {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-cream);
+  background: var(--sb-navy);
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  padding: 6px 18px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45);
+}
+#root .sns-hud-item strong { color: var(--sb-gold); }
+#root .sns-toast {
+  border: var(--sb-outline);
+  border-radius: 20px;
+  box-shadow: var(--sb-shadow);
+  font-family: var(--font-story);
+  font-weight: 700;
+}
+#root .sns-h2 {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-size: clamp(1.3rem, 4vw, 1.7rem);
+  color: var(--sb-navy-deep);
+  text-shadow: 2px 2px 0 var(--sb-gold);
+}
+#root .sns-h2 span { color: #6d5aa8; }
+#root .sns-intro { color: var(--sb-navy-deep); font-weight: 600; }
+#root .sns-mode-card {
+  background: var(--sb-cream);
+  color: var(--sb-navy-deep);
+  border: var(--sb-outline);
+  border-radius: 26px;
+  box-shadow: var(--sb-shadow);
+  transition: var(--sb-lift);
+}
+#root .sns-mode-card:hover,
+#root .sns-mode-card:focus-visible {
+  transform: translateY(-5px) rotate(-0.6deg);
+}
+#root .sns-mode-name {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: var(--sb-navy-deep);
+}
+#root .sns-mode-sub { color: #453a7d; }
+#root .sns-mode-tag {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-cream);
+  background: #100c26;
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  padding: 2px 14px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.4);
+}
+#root .sns-btn {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-cream);
+  background: var(--sb-navy);
+  border: var(--sb-outline);
+  border-radius: 999px;
+  box-shadow: 0 5px 0 rgba(25, 18, 51, 0.45);
+  transition: var(--sb-lift);
+}
+#root .sns-btn:hover,
+#root .sns-btn:focus-visible { transform: translateY(-3px) scale(1.02); }
+#root .sns-btn.is-gold {
+  color: var(--sb-ink);
+  background: linear-gradient(180deg, #ffe97a, var(--sb-gold));
+}
+#root .sns-stage,
+#root .sns-scene {
+  border: var(--sb-outline);
+  border-radius: 26px;
+  box-shadow: var(--sb-shadow);
+  overflow: hidden;
+}
+#root .sns-tab {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-cream);
+  background: var(--sb-navy);
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.4);
+  transition: var(--sb-lift);
+}
+#root .sns-tab.is-on {
+  color: var(--sb-ink);
+  background: var(--sb-gold);
+}
+#root .sns-appt,
+#root .sns-memorial-card {
+  background: var(--sb-cream);
+  color: var(--sb-navy-deep);
+  border: 2.5px solid var(--sb-ink);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.3);
+}
+
+/* ============================================================
+   THE CHECK OUT — hub entry storybook frame
+   (CCTV interior art + game keep their own look)
+   ============================================================ */
+
+#root .CheckOut {
+  background:
+    radial-gradient(ellipse 70% 38% at 50% -6%, rgba(127, 231, 196, 0.4), transparent 65%),
+    linear-gradient(180deg, #a8c8f0 0%, #c9b8f2 55%, #f6c3e4 100%);
+  border: var(--sb-outline);
+  border-radius: 28px;
+  box-shadow: var(--sb-shadow);
+  padding: 20px 14px 24px;
+  color: var(--sb-navy-deep);
+}
+#root .checkout-sign {
+  background: var(--sb-navy-deep);
+  border: var(--sb-outline);
+  border-radius: 26px;
+  box-shadow: var(--sb-shadow), 0 0 30px rgba(46, 230, 168, 0.55);
+  padding: 14px 34px 12px;
+}
+#root .checkout-sign-text {
+  font-family: var(--font-story);
+  font-weight: 800;
+  font-size: clamp(1.7rem, 6vw, 2.6rem);
+  line-height: 1.15;
+  color: #9ff5dd;
+}
+#root .checkout-sign-open {
+  font-family: var(--font-story);
+  font-weight: 700;
+  color: var(--sb-gold);
+}
+#root .checkout-status { color: #0e6b4a; font-weight: 700; }
+#root .checkout-intro { color: var(--sb-navy-deep); font-weight: 600; }
+#root .checkout-promise {
+  color: #8a5a00;
+  font-weight: 700;
+  text-shadow: none;
+}
+#root .checkout-scene {
+  border: var(--sb-outline);
+  border-radius: 26px;
+  box-shadow: var(--sb-shadow);
+}
+#root .checkout-spot-badge {
+  border: 3px solid var(--sb-ink);
+  box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45), 0 0 16px rgba(46, 230, 168, 0.7);
+  transition: var(--sb-lift);
+}
+#root .checkout-spot:hover .checkout-spot-badge,
+#root .checkout-spot:focus-visible .checkout-spot-badge {
+  transform: translateY(-4px) scale(1.18) rotate(-3deg);
+}
+#root .checkout-note { color: #453a7d; }
+#root .checkout-game-cta {
+  background: var(--sb-cream);
+  border: var(--sb-outline);
+  border-radius: 26px;
+  box-shadow: var(--sb-shadow), 0 0 28px rgba(255, 217, 77, 0.4);
+  color: var(--sb-navy-deep);
+  transition: var(--sb-lift);
+}
+#root .checkout-game-cta:hover { transform: translateY(-4px); }
+#root .checkout-game-cta-head {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: var(--sb-navy-deep);
+  text-shadow: 2.5px 2.5px 0 var(--sb-gold);
+}
+#root .checkout-card {
+  background: var(--sb-cream);
+  color: var(--sb-navy-deep);
+  border: var(--sb-outline);
+  border-radius: 24px;
+  box-shadow: var(--sb-shadow);
+}
+#root .checkout-card-heading {
+  font-family: var(--font-story);
+  font-weight: 800;
+  color: var(--sb-navy-deep);
+}
+#root .checkout-pa {
+  background: var(--sb-navy);
+  border: var(--sb-outline);
+  border-radius: 22px;
+  box-shadow: var(--sb-shadow);
+}
+
+/* ============================================================
+   PHONE + REDUCED MOTION
+   ============================================================ */
+
+@media (max-width: 700px) {
+  #root .landmark-label { font-size: 0.95rem; padding: 2px 11px 3px; }
+  #root .district-spot-badge { width: 46px; height: 46px; }
+  #root .scene { border-radius: 22px; }
+  #root .grudge-page,
+  #root .memorium,
+  #root .sns-page,
+  #root .CheckOut { border-radius: 22px; }
+  #root .scene .scene-hotspot-label { font-size: 0.8rem; padding: 2px 10px 3px; }
+  #root .checkout-spot-name { font-size: 0.85rem; padding: 2px 10px 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .landmark-art,
+  #root .world-character-badge,
+  #root .district-spot-badge,
+  #root .luna-art,
+  #root .scene-room-tab,
+  #root .ink-vn-choice,
+  #root .cafe-vn-choice,
+  #root .cafe-btn,
+  #root .cafe-menu-item,
+  #root .memorium-stone,
+  #root .sns-mode-card,
+  #root .sns-btn,
+  #root .checkout-spot-badge,
+  #root .checkout-game-cta {
+    transition: none;
+  }
+}
