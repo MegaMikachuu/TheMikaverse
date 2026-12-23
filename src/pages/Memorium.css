@@ -1,4 +1,4 @@
-/* The Memorium Grounds — moonlit garden, tender first. */
+/* Pepe's Garden — The Memorium Grounds. Moonlit garden, tender first. */
 .memorium {
   position: relative;
   padding: 28px 18px 40px;
@@ -19,9 +19,59 @@
   animation: memorium-twinkle 3.4s ease-in-out infinite;
 }
 @keyframes memorium-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-.memorium-head, .memorium-garden, .memorium-foot { position: relative; }
+.memorium-head, .memorium-garden, .memorium-foot,
+.memorium-mausoleum, .memorium-keeper, .memorium-add { position: relative; }
 .memorium-head { text-align: center; max-width: 640px; margin: 0 auto 26px; }
-.memorium-head h1 { font-size: 34px; margin: 0 0 10px; color: #ffd94d; }
+.memorium-arch { color: #c9a7ff; letter-spacing: 6px; font-size: 20px; }
+.memorium-head h1 { font-size: 38px; margin: 6px 0 2px; color: #ffd94d; }
+.memorium-subtitle { margin: 0 0 10px; color: #c9a7ff; font-style: italic; }
+
+/* Chica's mausoleum */
+.memorium-mausoleum {
+  max-width: 720px; margin: 0 auto 26px; text-align: center;
+  background: linear-gradient(180deg, rgba(58, 36, 102, 0.85), rgba(18, 8, 31, 0.85));
+  border: 3px solid #c9a7ff; border-radius: 160px 160px 18px 18px;
+  padding: 34px 26px 22px;
+  box-shadow: 0 0 44px rgba(160, 110, 255, 0.25);
+  transition: box-shadow 0.6s ease, border-color 0.6s ease;
+}
+.memorium-mausoleum.is-lit {
+  border-color: #ffd94d;
+  box-shadow: 0 0 54px rgba(255, 190, 80, 0.4), inset 0 0 30px rgba(255, 190, 80, 0.12);
+}
+.memorium-dome { font-size: 40px; color: #ffd94d; text-shadow: 0 0 20px rgba(255, 217, 77, 0.7); }
+.memorium-columns { display: flex; justify-content: space-between; padding: 0 6px; margin-bottom: 6px; }
+.memorium-columns span {
+  width: 12px; height: 54px; border-radius: 6px;
+  background: linear-gradient(90deg, #4a2f7a, #c9a7ff, #4a2f7a);
+}
+.memorium-name-grand { font-size: 40px; }
+.memorium-enter { color: #c9a7ff; font-size: 16px; text-decoration: underline; margin-top: 4px; }
+.memorium-story-grand { max-width: 600px; margin-left: auto; margin-right: auto; }
+
+/* Groundskeeper */
+.memorium-keeper {
+  max-width: 720px; margin: 0 auto 26px;
+  display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+  background: rgba(18, 8, 31, 0.66); border: 2px solid #4a2f7a;
+  border-radius: 18px; padding: 16px 20px;
+}
+.memorium-keeper-dog { position: relative; width: 130px; flex: none; }
+.memorium-keeper-dog svg { width: 100%; height: auto; display: block; }
+.memorium-keeper-lantern { position: absolute; right: -6px; bottom: 2px; font-size: 26px; animation: memorium-flicker 1.8s ease-in-out infinite; }
+.memorium-keeper-talk { flex: 1 1 280px; }
+.memorium-keeper-name { margin: 0 0 4px; font-weight: 700; color: #ffd94d; }
+.memorium-keeper-name span { font-weight: 400; color: #c9a7ff; font-size: 16px; }
+.memorium-keeper-line { margin: 0 0 6px; font-style: italic; }
+.memorium-keeper-meta { margin: 0 0 10px; font-size: 16px; color: #c9a7ff; }
+.memorium-keeper-btn, .memorium-photo-row button, .memorium-submit {
+  min-height: 44px; padding: 8px 18px; border-radius: 999px;
+  border: 2px solid #7a5fc0; background: #241243; color: #f3eaff;
+  font: inherit; font-size: 17px; cursor: pointer;
+}
+.memorium-submit { border-color: #ffd94d; background: #3a2a12; font-weight: 700; }
+
+/* Stones */
 .memorium-garden {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 18px; max-width: 980px; margin: 0 auto;
@@ -32,7 +82,7 @@
   padding: 22px 18px 16px; text-align: center;
   transition: box-shadow 0.6s ease, border-color 0.6s ease;
 }
-.memorium-stone.is-featured { border-color: #c9a7ff; grid-column: span 1; }
+.memorium-stone-yours { border-style: dashed; border-color: #7a5fc0; }
 .memorium-stone.is-lit {
   border-color: #ffd94d;
   box-shadow: 0 0 34px rgba(255, 190, 80, 0.35), inset 0 0 24px rgba(255, 190, 80, 0.12);
@@ -43,6 +93,10 @@
   font: inherit; cursor: pointer; min-height: 44px;
 }
 .memorium-glyph { font-size: 34px; }
+.memorium-photo {
+  width: 110px; height: 110px; object-fit: cover;
+  border-radius: 55px 55px 14px 14px; border: 3px solid #c9a7ff;
+}
 .memorium-name { font-size: 28px; font-weight: 700; color: #fff; }
 .memorium-aka { font-size: 16px; color: #c9a7ff; }
 .memorium-epithet { font-style: italic; color: #ffd94d; }
@@ -51,7 +105,7 @@
 .memorium-flower, .memorium-candle { display: inline-block; margin: 0 4px; }
 .memorium-candle { animation: memorium-flicker 1.6s ease-in-out infinite; }
 @keyframes memorium-flicker { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12) rotate(-2deg); } }
-.memorium-story { text-align: left; margin-top: 12px; font-size: 18px; }
+.memorium-story { text-align: left; margin-top: 12px; font-size: 18px; white-space: pre-wrap; }
 .memorium-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 .memorium-actions button {
   min-height: 44px; padding: 8px 16px; border-radius: 999px;
@@ -59,7 +113,34 @@
   font: inherit; font-size: 17px; cursor: pointer;
 }
 .memorium-actions button.is-on { border-color: #ffd94d; background: #3a2a12; }
+.memorium-delete { margin-top: 10px; font-size: 15px; color: #c9a7ff; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.memorium-delete button {
+  min-height: 36px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid #7a5fc0; background: transparent; color: #e6dbff;
+  font: inherit; font-size: 15px; cursor: pointer;
+}
+.memorium-delete-link { border: none !important; text-decoration: underline; opacity: 0.75; }
+
+/* Add your pet */
+.memorium-add {
+  max-width: 640px; margin: 30px auto 0;
+  background: rgba(18, 8, 31, 0.72); border: 2px dashed #7a5fc0;
+  border-radius: 18px; padding: 22px;
+}
+.memorium-add h2 { margin: 0 0 8px; color: #ffd94d; font-size: 26px; text-align: center; }
+.memorium-add form { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.memorium-add label { display: flex; flex-direction: column; gap: 6px; font-size: 17px; color: #e6dbff; }
+.memorium-add input, .memorium-add textarea {
+  font: inherit; font-size: 18px; color: #fff;
+  background: #1d0f38; border: 2px solid #4a2f7a; border-radius: 10px;
+  padding: 10px 12px; min-height: 44px;
+}
+.memorium-add input:focus, .memorium-add textarea:focus { outline: 2px solid #ffd94d; border-color: #ffd94d; }
+.memorium-photo-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.memorium-photo-preview { width: 72px; height: 72px; object-fit: cover; border-radius: 36px 36px 10px 10px; border: 2px solid #c9a7ff; }
+.memorium-error { color: #ffb3c7; margin: 0; }
+.memorium-honest { font-size: 16px; color: #c9a7ff; margin-top: 16px; }
 .memorium-foot { max-width: 640px; margin: 30px auto 0; text-align: center; color: #e6dbff; }
 @media (prefers-reduced-motion: reduce) {
-  .memorium-star, .memorium-candle { animation: none; }
+  .memorium-star, .memorium-candle, .memorium-keeper-lantern { animation: none; }
 }
