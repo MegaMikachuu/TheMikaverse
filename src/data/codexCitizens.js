@@ -770,6 +770,21 @@ export const PEOPLE_OF_THE_VERSE = [
     behavior: { trigger: "onEnter", delayMs: 4000, note: "greets from the counter; VN at the café is her main appearance (pop-up suppressed there)" },
   },
   {
+    id: "chica",
+    name: "Chica",
+    epithet: "Chickaela · Chicaleek · ride or die",
+    kind: "person",
+    section: "people",
+    role: "the heart of the Memorium Grounds — white and tan baddie, quinceañera gift, forever the main character",
+    look: { sigil: "🐾", hair: "#f5e6c8", skin: "#fff8ee", outfit: "#ffd94d", accent: "#c9a7ff", accessory: "none", outfitNote: "white and tan chihuahua, baddie energy, quinceañera royalty" },
+    home: { placeId: "memorium", label: "The Memorium Grounds", path: "/memorium", sceneId: null },
+    hint: "in the moonlit garden, where the candles stay lit…",
+    lines: [],
+    replies: [],
+    citizenFile: "Chica — also Chickaela, also Chicaleek — was Mikachu's chihuahua and ride or die, a quinceañera gift from her abuela. A white and tan baddie. Her father Pepe was her grandparents' little chocolate chihuahua in Gary, Indiana: hearing dog for Grandpa, escape artist the uncles would fetch home, hit by a car on his way to see the dog he had gotten pregnant. The puppies came anyway; abuela gave Mikachu Chica, and cousin/next-door neighbor Leo got her brother Butters, who looks completely different. Chica's stone is the heart of the Memorium Grounds, with Luna, Romeo, and Pepe beside her. Memorial presence — honored, always, never casual.",
+    behavior: { trigger: "pendingPlace", note: "memorial presence in the Memorium Grounds; no pop-ups, she rests" },
+  },
+  {
     id: "reese",
     // PRIVACY: display name PENDING MIKACHU'S RENAME RULING.
     name: "Reese",

@@ -1,0 +1,65 @@
+/* The Memorium Grounds — moonlit garden, tender first. */
+.memorium {
+  position: relative;
+  padding: 28px 18px 40px;
+  color: #f3eaff;
+  background: linear-gradient(180deg, #12081f 0%, #1d0f38 45%, #14261c 100%);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 19px;
+  line-height: 1.55;
+}
+.memorium-sky { position: absolute; inset: 0; pointer-events: none; }
+.memorium-moon {
+  position: absolute; top: 14px; right: 26px; font-size: 54px;
+  color: #ffd94d; text-shadow: 0 0 24px rgba(255, 217, 77, 0.65);
+}
+.memorium-star {
+  position: absolute; width: 3px; height: 3px; background: #fff;
+  animation: memorium-twinkle 3.4s ease-in-out infinite;
+}
+@keyframes memorium-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.memorium-head, .memorium-garden, .memorium-foot { position: relative; }
+.memorium-head { text-align: center; max-width: 640px; margin: 0 auto 26px; }
+.memorium-head h1 { font-size: 34px; margin: 0 0 10px; color: #ffd94d; }
+.memorium-garden {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px; max-width: 980px; margin: 0 auto;
+}
+.memorium-stone {
+  background: rgba(18, 8, 31, 0.72);
+  border: 2px solid #4a2f7a; border-radius: 90px 90px 14px 14px;
+  padding: 22px 18px 16px; text-align: center;
+  transition: box-shadow 0.6s ease, border-color 0.6s ease;
+}
+.memorium-stone.is-featured { border-color: #c9a7ff; grid-column: span 1; }
+.memorium-stone.is-lit {
+  border-color: #ffd94d;
+  box-shadow: 0 0 34px rgba(255, 190, 80, 0.35), inset 0 0 24px rgba(255, 190, 80, 0.12);
+}
+.memorium-stone-face {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 100%; background: none; border: none; color: inherit;
+  font: inherit; cursor: pointer; min-height: 44px;
+}
+.memorium-glyph { font-size: 34px; }
+.memorium-name { font-size: 28px; font-weight: 700; color: #fff; }
+.memorium-aka { font-size: 16px; color: #c9a7ff; }
+.memorium-epithet { font-style: italic; color: #ffd94d; }
+.memorium-inscription { font-size: 17px; color: #e6dbff; margin-top: 6px; }
+.memorium-offerings { min-height: 30px; font-size: 24px; }
+.memorium-flower, .memorium-candle { display: inline-block; margin: 0 4px; }
+.memorium-candle { animation: memorium-flicker 1.6s ease-in-out infinite; }
+@keyframes memorium-flicker { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12) rotate(-2deg); } }
+.memorium-story { text-align: left; margin-top: 12px; font-size: 18px; }
+.memorium-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.memorium-actions button {
+  min-height: 44px; padding: 8px 16px; border-radius: 999px;
+  border: 2px solid #7a5fc0; background: #241243; color: #f3eaff;
+  font: inherit; font-size: 17px; cursor: pointer;
+}
+.memorium-actions button.is-on { border-color: #ffd94d; background: #3a2a12; }
+.memorium-foot { max-width: 640px; margin: 30px auto 0; text-align: center; color: #e6dbff; }
+@media (prefers-reduced-motion: reduce) {
+  .memorium-star, .memorium-candle { animation: none; }
+}

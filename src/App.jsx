@@ -10,6 +10,7 @@ import StoryHub from "./pages/Storyhub.jsx";
 import Lore from "./pages/Lore.jsx";
 import Miko from "./pages/Miko.jsx";
 import ADHD from "./pages/Adhd.jsx";
+import Memorium from "./pages/Memorium.jsx";
 import Contact from "./pages/Contact.jsx";
 import FeatureMe from "./pages/FeatureMe.jsx";
 import GrudgeLibrary from "./pages/GrudgeLibrary.jsx";
@@ -299,6 +300,7 @@ function DesktopShell({ onOpenProfile, onJackOut, musicEnabled }) {
                 <Route path="/lore" element={<Lore />} />
                 <Route path="/miko" element={<Miko />} />
                 <Route path="/adhd" element={<ADHD />} />
+                <Route path="/memorium" element={<Memorium />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/featureMe" element={<FeatureMe />} />
                 <Route path="/grudge-library" element={<GrudgeLibrary />} />

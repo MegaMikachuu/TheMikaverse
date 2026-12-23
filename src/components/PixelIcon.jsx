@@ -40,6 +40,14 @@ const GLYPHS = {
       fill="currentColor"
     />
   ),
+  candle: (
+    <>
+      <rect x="11" y="2" width="2" height="3" fill="currentColor" />
+      <rect x="10" y="5" width="4" height="3" fill="currentColor" opacity="0.75" />
+      <rect x="8" y="9" width="8" height="11" fill="currentColor" />
+      <rect x="6" y="20" width="12" height="2" fill="currentColor" opacity="0.75" />
+    </>
+  ),
   paw: (
     <>
       <rect x="4" y="9" width="3" height="4" fill="currentColor" />

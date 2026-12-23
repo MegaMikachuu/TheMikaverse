@@ -301,6 +301,28 @@ const THEMES = {
     props: ["sparkle"],
     propGap: [8, 17],
   },
+  // Memorium Grounds: soft moonlit pads, a distant bell,
+  // almost no melody — the garden hums so you don't have to.
+  memorium: {
+    level: 0.17,
+    filter: 2200,
+    bar: 8.4,
+    padType: "sine",
+    padVol: 0.05,
+    chords: [
+      [220, 261.63, 329.63, 392], // Am7
+      [174.61, 220, 261.63, 349.23], // Fmaj7
+      [196, 246.94, 293.66, 392], // G
+      [164.81, 220, 261.63, 329.63], // Am/E
+    ],
+    bass: [55, 43.65, 49, 41.2],
+    melody: [659.25, 587.33, 523.25, 440],
+    melodyWave: "sine",
+    melodyVol: 0.022,
+    melodyGap: [3.4, 6.5],
+    props: ["bell"],
+    propGap: [14, 26],
+  },
 };
 
 export const PLACE_THEME_IDS = Object.keys(THEMES);
@@ -330,6 +352,8 @@ export function themeForPath(pathname) {
       return "snips";
     case "/radio":
       return "radioStudio";
+    case "/memorium":
+      return "memorium";
     case "/grudge-library":
     case "/hexchange/rift-cafe":
     case "/check-out":

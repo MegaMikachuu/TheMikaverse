@@ -191,6 +191,23 @@ export const LOCATIONS = [
     wx: 30,
     wy: 40,
   },
+  {
+    // Memorium Grounds (Mikachu, Dec 22 2026): "a memorium or
+    // a cemetary type shit on the grounds." Chica's garden,
+    // with Luna, Romeo, and Pepe. Tender first, always.
+    path: "/memorium",
+    label: "The Memorium Grounds",
+    shortLabel: "Memorium",
+    title: "C:\\Mikaverse\\MemoriumGrounds.exe",
+    glyph: "candle",
+    x: 70,
+    y: 90,
+    wx: 70,
+    wy: 94,
+    landmark: "garden",
+    blurb:
+      "the Memorium Grounds — a moonlit garden for Chica, Luna, Romeo, and Pepe. leave a flower, light a candle, sit a while. everybody here is still on the team.",
+  },
 ];
 
 export const RADIO = {

@@ -226,6 +226,19 @@ function LandmarkArt({ type }) {
           <circle cx="34.5" cy="50" r="1.2" fill="#2a0a4a" />
         </svg>
       );
+    case "garden":
+      // Memorium Grounds: moonlit arch, stones, candle glow.
+      return (
+        <svg {...common}>
+          <ellipse cx="32" cy="58" rx="20" ry="3" fill="#000" opacity="0.35" />
+          <path d="M14 56V30a18 14 0 0136 0v26h-6V31a12 9 0 00-24 0v25z" fill="#241243" stroke="#c9a7ff" strokeWidth="2" />
+          <path d="M24 56v-9a4 4 0 018 0v9z" fill="#3a2a5e" stroke="#ffd94d" strokeWidth="1.6" />
+          <path d="M38 56v-7a3.4 3.4 0 016.8 0v7z" fill="#3a2a5e" stroke="#c9a7ff" strokeWidth="1.4" />
+          <circle cx="28" cy="42" r="2.4" fill="#ffd94d" opacity="0.9" />
+          <circle cx="41.4" cy="44" r="1.8" fill="#ffd94d" opacity="0.8" />
+          <path d="M50 10a7 7 0 11-6 10 8.4 8.4 0 006-10z" fill="#ffd94d" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>
