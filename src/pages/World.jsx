@@ -66,7 +66,7 @@ function LandmarkArt({ type }) {
             <rect x="16" y="32" width="34" height="10" rx="5" />
           </g>
           <circle cx="27" cy="38" r="5" fill="#8a2be2" opacity="0.6" />
-          <rect x="20" y="44" width="24" height="12" fill="#2a0a4a" stroke="#ff7ac3" strokeWidth="2" />
+          <rect x="20" y="44" width="24" height="12" fill="#2a0a4a" stroke="#d4af37" strokeWidth="2" />
           <rect x="28" y="47" width="8" height="9" fill="#ffd94d" />
           <path d="M14 12l1.4 3.4L19 17l-3.6 1.6L14 22l-1.4-3.4L9 17l3.6-1.6z" fill="#ffd94d" />
         </svg>
@@ -83,7 +83,7 @@ function LandmarkArt({ type }) {
           <path d="M18 24l14-8 14 8z" fill="#7b2ff7" />
           <rect x="16" y="26" width="3.5" height="5" fill="#ffd94d" />
           <rect x="45" y="26" width="3.5" height="5" fill="#ffd94d" />
-          <rect x="29.5" y="28" width="5" height="6" fill="#ff4fd8" />
+          <rect x="29.5" y="28" width="5" height="6" fill="#2ee6c8" />
           <path d="M27 52v-9a5 5 0 0110 0v9z" fill="#2ee6a8" />
           <path d="M18 56c5-2.4 10-2.4 14 .4 4-2.8 9-2.8 14-.4v3.4c-5-2.2-10-2.2-14 .4-4-2.6-9-2.6-14-.4z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="1.4" />
         </svg>
@@ -95,7 +95,7 @@ function LandmarkArt({ type }) {
           <rect x="22" y="16" width="20" height="40" fill="#2a0a4a" stroke="#cdbcf0" strokeWidth="2" />
           <path d="M18 16l14-10 14 10z" fill="#7b2ff7" />
           <rect x="28" y="24" width="8" height="9" fill="#ffd94d" />
-          <rect x="28" y="38" width="8" height="9" fill="#ff4fd8" />
+          <rect x="28" y="38" width="8" height="9" fill="#2ee6c8" />
           <rect x="29" y="48" width="6" height="8" fill="#12081f" />
           <path d="M32 2l1.6 3.4L37 7l-3.4 1.6L32 12l-1.6-3.4L27 7l3.4-1.6z" fill="#ffd94d" />
         </svg>
@@ -107,7 +107,7 @@ function LandmarkArt({ type }) {
           <rect x="10" y="48" width="44" height="8" fill="#3b1470" stroke="#cdbcf0" strokeWidth="2" />
           <rect x="14" y="24" width="5" height="24" fill="#cdbcf0" />
           <rect x="45" y="24" width="5" height="24" fill="#cdbcf0" />
-          <path d="M10 24h44l-4-10H14z" fill="#ff4fd8" />
+          <path d="M10 24h44l-4-10H14z" fill="#2ee6c8" />
           <rect x="24" y="34" width="16" height="14" fill="#ffd94d" opacity="0.9" />
           <path d="M32 30l1.4 3 3 .4-2.2 2 .6 3-2.8-1.6-2.8 1.6.6-3-2.2-2 3-.4z" fill="#7b2ff7" />
         </svg>
@@ -129,8 +129,8 @@ function LandmarkArt({ type }) {
           <path d="M12 34l20-14 20 14z" fill="#0e5c46" />
           <rect x="27" y="42" width="10" height="14" fill="#ffd94d" />
           <rect x="38" y="24" width="6" height="9" fill="#6b5b95" />
-          <circle cx="20" cy="40" r="2.4" fill="#ff4fd8" />
-          <circle cx="44" cy="40" r="2.4" fill="#ff4fd8" />
+          <circle cx="20" cy="40" r="2.4" fill="#2ee6c8" />
+          <circle cx="44" cy="40" r="2.4" fill="#2ee6c8" />
         </svg>
       );
     case "telescope":
@@ -148,7 +148,7 @@ function LandmarkArt({ type }) {
         <svg {...common}>
           <ellipse cx="32" cy="58" rx="14" ry="3" fill="#000" opacity="0.35" />
           <path d="M26 56l3-30h6l3 30z" fill="#efe7ff" stroke="#2a0a4a" strokeWidth="2" />
-          <path d="M27.5 40h9l.7 7h-10.4z" fill="#ff4fd8" />
+          <path d="M27.5 40h9l.7 7h-10.4z" fill="#2ee6c8" />
           <rect x="27" y="18" width="10" height="8" fill="#ffd94d" />
           <path d="M24 18h16l-3-7H27z" fill="#7b2ff7" />
           <path d="M37 22l16-5v9zM27 22L11 17v9z" fill="#ffd94d" opacity="0.35" />
@@ -160,7 +160,7 @@ function LandmarkArt({ type }) {
           <ellipse cx="32" cy="58" rx="17" ry="3" fill="#000" opacity="0.35" />
           <rect x="15" y="32" width="34" height="24" fill="#2a0a4a" stroke="#cdbcf0" strokeWidth="2" />
           <path d="M11 32l21-15 21 15z" fill="#7b2ff7" />
-          <rect x="27" y="42" width="10" height="14" fill="#ff4fd8" />
+          <rect x="27" y="42" width="10" height="14" fill="#2ee6c8" />
           <rect x="18" y="37" width="7" height="7" fill="#ffd94d" />
           <rect x="39" y="37" width="7" height="7" fill="#ffd94d" />
           <circle cx="32" cy="27" r="3" fill="#2ee6a8" />
@@ -174,7 +174,7 @@ function LandmarkArt({ type }) {
           <path d="M18 36v-6a14 9 0 0128 0v6z" fill="#7b2ff7" stroke="#cdbcf0" strokeWidth="2" />
           <rect x="18" y="34" width="28" height="5" fill="#2a0a4a" />
           <rect x="44" y="22" width="4" height="12" fill="#ffd94d" />
-          <rect x="44" y="18" width="9" height="6" fill="#ff4fd8" />
+          <rect x="44" y="18" width="9" height="6" fill="#2ee6c8" />
           <rect x="25" y="27" width="14" height="3" fill="#ffd94d" />
         </svg>
       );
@@ -183,7 +183,7 @@ function LandmarkArt({ type }) {
         <svg {...common}>
           <ellipse cx="32" cy="58" rx="15" ry="3" fill="#000" opacity="0.35" />
           <path d="M32 14L20 56M32 14l12 42M24 40h16M27 28h10" stroke="#cdbcf0" strokeWidth="2.6" fill="none" />
-          <circle cx="32" cy="11" r="4" fill="#ff4fd8" className="tower-blink" />
+          <circle cx="32" cy="11" r="4" fill="#2ee6c8" className="tower-blink" />
           <path d="M22 6a14 14 0 0120 0M26 10a8 8 0 0112 0" stroke="#2ee6a8" strokeWidth="2.2" fill="none" />
           <rect x="25" y="48" width="14" height="8" fill="#2a0a4a" stroke="#2ee6a8" strokeWidth="2" />
         </svg>
@@ -203,7 +203,7 @@ function LandmarkArt({ type }) {
           </g>
           <rect x="22" y="20" width="20" height="8" fill="#12081f" stroke="#2ee6a8" strokeWidth="1.8" />
           <path d="M32 22l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#ffd94d" transform="translate(0,-2)" />
-          <path d="M28 56v-10a4 4 0 018 0v10z" fill="#ff4fd8" opacity="0.85" />
+          <path d="M28 56v-10a4 4 0 018 0v10z" fill="#2ee6c8" opacity="0.85" />
         </svg>
       );
     case "store":
@@ -254,8 +254,8 @@ function ChicaArt() {
     <svg viewBox="0 0 64 48" aria-hidden="true" focusable="false" className="chica-art">
       <path
         d="M14 30c-3-1-5-4-4-7 2 1 4 1 5 0-1-4 1-7 4-8l-1-5 4 3c3-2 8-2 11 1l10-6-2 8c4 1 7 4 8 8l6 2-5 4c1 4-1 8-4 9l1 7h-5l-2-6H24l-2 6h-5l1-7c-3-1-4-3-4-6z"
-        fill="#fff3f9"
-        stroke="#ff4fd8"
+        fill="#fff6e3"
+        stroke="#2ee6c8"
         strokeWidth="2"
       />
       <path d="M30 14l-8-9 3 11zM38 13l10-8-4 11z" fill="#ffd94d" opacity="0.9" />
@@ -745,17 +745,17 @@ export default function World({ onOpenProfile }) {
               focusable="false"
             >
               <defs>
-                {/* Storybook pass: violet sky, bubblegum ground */}
+                {/* Storybook pass: violet-dusk sky + ground (no pink — Mikachu, Dec 23) */}
                 <linearGradient id="worldSky" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#5b4bc4" />
                   <stop offset="42%" stopColor="#8a6fe0" />
-                  <stop offset="72%" stopColor="#c99ae8" />
-                  <stop offset="100%" stopColor="#f3c6ff" />
+                  <stop offset="72%" stopColor="#8a76c8" />
+                  <stop offset="100%" stopColor="#c9b8f2" />
                 </linearGradient>
                 <linearGradient id="worldGround" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f7b8d8" />
-                  <stop offset="45%" stopColor="#e8a3dd" />
-                  <stop offset="100%" stopColor="#b983e0" />
+                  <stop offset="0%" stopColor="#8a6fe0" />
+                  <stop offset="45%" stopColor="#6d5bd0" />
+                  <stop offset="100%" stopColor="#453a7d" />
                 </linearGradient>
                 <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#ffe97a" stopOpacity="0.95" />
@@ -785,7 +785,7 @@ export default function World({ onOpenProfile }) {
               />
               <path
                 d="M-60 830 Q 360 640 760 770 Q 1180 630 1580 760 Q 1980 650 2460 780 L2460 1500 L-60 1500 Z"
-                fill="#c99ae8" stroke="#191233" strokeWidth="6"
+                fill="#8a76c8" stroke="#191233" strokeWidth="6"
               />
 
               {/* ground — one big curved planet shoulder */}
@@ -802,9 +802,9 @@ export default function World({ onOpenProfile }) {
 
               {/* Hexchange District — shifting cobblestone quarter */}
               <g aria-hidden="true">
-                <ellipse cx="912" cy="480" rx="430" ry="300" fill="#ffe3f2" opacity="0.9" stroke="#191233" strokeWidth="6" />
+                <ellipse cx="912" cy="480" rx="430" ry="300" fill="#b8a8e0" opacity="0.9" stroke="#191233" strokeWidth="6" />
                 <ellipse cx="912" cy="480" rx="430" ry="300" fill="none" stroke="#ffd94d" strokeWidth="7" strokeDasharray="4 26" strokeLinecap="round" opacity="0.95" />
-                <g fill="#e8c8f2" stroke="#191233" strokeWidth="3" opacity="0.95">
+                <g fill="#9a86d8" stroke="#191233" strokeWidth="3" opacity="0.95">
                   {[
                     [620, 300], [720, 260], [840, 300], [960, 250], [1080, 300], [1180, 340],
                     [580, 420], [700, 400], [820, 440], [940, 400], [1060, 440], [1170, 470],
@@ -814,7 +814,7 @@ export default function World({ onOpenProfile }) {
                     <ellipse key={i} cx={cx} cy={cy} rx="42" ry="16" />
                   ))}
                 </g>
-                <g fill="#ff4fd8" stroke="#191233" strokeWidth="2.5" opacity="0.95">
+                <g fill="#2ee6c8" stroke="#191233" strokeWidth="2.5" opacity="0.95">
                   <circle cx="700" cy="330" r="5" />
                   <circle cx="1010" cy="330" r="5" />
                   <circle cx="860" cy="500" r="5" />
@@ -824,7 +824,7 @@ export default function World({ onOpenProfile }) {
               {/* meadow flowers + gold sparkles on the ground */}
               <g stroke="#191233" strokeWidth="2.5">
                 {[[180,1040],[520,1180],[900,1080],[1450,1160],[2050,1020],[300,1330],[760,1400],[1700,1380],[2250,1300],[1250,1240]].map(([cx,cy],i)=>(
-                  <g key={i} fill={i%3===0?"#ffd94d":i%3===1?"#ff8fb5":"#fff6e3"}>
+                  <g key={i} fill={i%3===0?"#ffd94d":i%3===1?"#2ec4b6":"#fff6e3"}>
                     <circle cx={cx-9} cy={cy} r="7" /><circle cx={cx+9} cy={cy} r="7" />
                     <circle cx={cx} cy={cy-9} r="7" /><circle cx={cx} cy={cy+9} r="7" />
                     <circle cx={cx} cy={cy} r="5" fill="#ffd94d" />
@@ -897,9 +897,9 @@ export default function World({ onOpenProfile }) {
                 ].map(([tx, ty], i) => (
                   <g key={i}>
                     <rect x={tx + 8} y={ty + 22} width="12" height="26" rx="6" fill="#8a5a2b" />
-                    <circle cx={tx + 14} cy={ty + 2} r="30" fill={i % 3 === 0 ? "#f6a8d8" : i % 3 === 1 ? "#7fe7c4" : "#b98cff"} />
-                    <circle cx={tx - 8} cy={ty + 18} r="20" fill={i % 3 === 0 ? "#ffd3ec" : "#a8dcc0"} />
-                    <circle cx={tx + 36} cy={ty + 18} r="20" fill={i % 3 === 1 ? "#ffd3ec" : "#c9a7ff"} />
+                    <circle cx={tx + 14} cy={ty + 2} r="30" fill={i % 3 === 0 ? "#7fe7c4" : i % 3 === 1 ? "#7fe7c4" : "#b98cff"} />
+                    <circle cx={tx - 8} cy={ty + 18} r="20" fill={i % 3 === 0 ? "#e6dcff" : "#a8dcc0"} />
+                    <circle cx={tx + 36} cy={ty + 18} r="20" fill={i % 3 === 1 ? "#e6dcff" : "#c9a7ff"} />
                     <circle cx={tx + 6} cy={ty - 4} r="4.5" fill="#ffd94d" strokeWidth="2" />
                     <circle cx={tx + 24} cy={ty + 12} r="4.5" fill="#ffd94d" strokeWidth="2" />
                   </g>

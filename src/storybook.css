@@ -2,8 +2,9 @@
    STORYBOOK PASS (Dec 23, 2026) — Mikachu: "I want the rooms
    to look like that and the world lol" (astrology-game ref).
    Tiny-planet storybook: chunky rounded forms, thick dark
-   comic outlines, saturated pastel (violet sky, bubblegum
-   pink / lavender ground, cream paths, gold stars, navy
+   comic outlines, violet-dusk palette (deep purple / black / gold /
+   teal / lavender ground, cream paths, gold stars, navy;
+   NO pink — Mikachu does not like pink, Dec 23)
    panels), floating black pill labels, emissive glows,
    rounded friendly display type, floaty motion.
    Mikaverse identity kept: black / purple / gold, and the
@@ -18,8 +19,8 @@
   --sb-navy-deep: #171338;
   --sb-violet: #7b5cd6;
   --sb-lavender: #c9a7ff;
-  --sb-pink: #f6a8d8;
-  --sb-pink-soft: #ffd3ec;
+  --sb-teal: #2ec4b6; /* was --sb-pink; Mikachu: no pink (Dec 23) */
+  --sb-teal-soft: #d8f3ee;
   --sb-cream: #fff6e3;
   --sb-gold: #ffd94d;
   --sb-mint: #7fe7c4;
@@ -45,10 +46,10 @@
    ============================================================ */
 
 #root .world-viewport {
-  background: linear-gradient(180deg, #5b4bc4 0%, #8a6fe0 55%, #d9a7e8 100%);
+  background: linear-gradient(180deg, #5b4bc4 0%, #8a6fe0 55%, #a583e8 100%);
 }
 #root .world-scene {
-  background: linear-gradient(180deg, #6d5bd0 0%, #a583e8 46%, #f3c6ff 72%, #f6a8d8 100%);
+  background: linear-gradient(180deg, #453a7d 0%, #6d5bd0 46%, #8a76c8 72%, #5e5aa8 100%);
 }
 
 /* Chunky outlined landmark buildings, floaty hover */
@@ -64,7 +65,7 @@
 /* Pastel walls + thick comic outlines on the chunky buildings */
 #root .landmark-art [fill="#2a0a4a"] { fill: #fff3d6; }
 #root .landmark-art [fill="#3b1470"] { fill: #c9a7ff; }
-#root .landmark-art [fill="#241243"] { fill: #ffe3f2; }
+#root .landmark-art [fill="#241243"] { fill: #f3e9ff; }
 #root .landmark-art [stroke="#cdbcf0"] { stroke: #191233; stroke-width: 3.2; }
 #root .landmark-art [stroke="#c9a7ff"] { stroke: #191233; stroke-width: 3.2; }
 #root .landmark:hover .landmark-art,
@@ -238,13 +239,13 @@
 #root .scene-art [fill="#0a0518"] { fill: #2a2158; }
 #root .scene-art [fill="#123a4a"] { fill: #4a7a9a; }
 #root .scene-art [fill="#0e5c46"] { fill: #3a9a7a; }
-#root .scene-art [fill="#5c1a4a"] { fill: #c95a9a; }
+#root .scene-art [fill="#5c1a4a"] { fill: #2e8a7a; }
 #root .scene-art [fill="#6b5b95"] { fill: #b8a8e0; }
 #root .scene-art [fill="#0a1f18"] { fill: #2e7a62; }
 #root .scene-art [fill="#06121f"] { fill: #3a5a8a; }
 #root .scene-art [fill="#1b2b2b"] { fill: #3a7a72; }
 #root .scene-art [fill="#1a0f24"] { fill: #5a3a72; }
-#root .scene-art [fill="#241430"] { fill: #7a4a72; }
+#root .scene-art [fill="#241430"] { fill: #453a7d; }
 /* gradient walls -> pastel */
 #root .scene-art stop[stop-color="#0a0518"] { stop-color: #5b4bc4; }
 #root .scene-art stop[stop-color="#0b241c"] { stop-color: #3a9a7a; }
@@ -314,7 +315,7 @@
 #root .grudge-page {
   background:
     radial-gradient(ellipse 70% 42% at 50% -6%, rgba(255, 217, 77, 0.4), transparent 65%),
-    linear-gradient(180deg, #b79af0 0%, #d9b8f2 52%, #f6c3e4 100%);
+    linear-gradient(180deg, #b79af0 0%, #d9b8f2 52%, #a8dcc0 100%);
   border: var(--sb-outline);
   border-radius: 28px;
   box-shadow: var(--sb-shadow);
@@ -397,7 +398,7 @@
   font-family: var(--font-story);
   font-weight: 800;
   color: var(--sb-navy-deep);
-  text-shadow: 2.5px 2.5px 0 var(--sb-pink);
+  text-shadow: 2.5px 2.5px 0 var(--sb-teal);
 }
 #root .cafe-menu-item {
   background: #fffdf6;
@@ -416,7 +417,7 @@
   font-family: var(--font-story);
   font-weight: 800;
   color: #6d28c9;
-  background: var(--sb-pink-soft);
+  background: var(--sb-teal-soft);
   border: 2px solid var(--sb-ink);
   border-radius: 999px;
   padding: 1px 12px;
@@ -440,7 +441,7 @@
 #root .memorium {
   background:
     radial-gradient(ellipse 65% 40% at 82% 0%, rgba(255, 217, 77, 0.35), transparent 65%),
-    linear-gradient(180deg, #5b4bc4 0%, #9a72d8 42%, #e3a9dd 78%, #a8dcc0 100%);
+    linear-gradient(180deg, #5b4bc4 0%, #9a72d8 42%, #8a6fe0 78%, #a8dcc0 100%);
   border: var(--sb-outline);
   border-radius: 28px;
   box-shadow: var(--sb-shadow);
@@ -454,9 +455,9 @@
   text-shadow: 3px 3px 0 var(--sb-ink), 0 0 26px rgba(255, 217, 77, 0.55);
 }
 #root .memorium-arch { color: var(--sb-cream); }
-#root .memorium-subtitle { color: #fff0fa; font-weight: 600; }
+#root .memorium-subtitle { color: #f3e9ff; font-weight: 600; }
 #root .memorium-mausoleum {
-  background: linear-gradient(180deg, #fff8ea 0%, #ffe3f2 70%, #ffd3ec 100%);
+  background: linear-gradient(180deg, #fff8ea 0%, #f3e9ff 70%, #d8f3ee 100%);
   border: var(--sb-outline);
   border-radius: 170px 170px 26px 26px;
   box-shadow: var(--sb-shadow), 0 0 44px rgba(255, 217, 77, 0.45);
@@ -536,7 +537,7 @@
   font-family: var(--font-story);
   font-weight: 800;
   color: var(--sb-navy-deep);
-  text-shadow: 2.5px 2.5px 0 var(--sb-pink);
+  text-shadow: 2.5px 2.5px 0 var(--sb-teal);
 }
 #root .memorium-add label { color: #3d3470; font-weight: 600; }
 #root .memorium-add input,
@@ -558,7 +559,7 @@
 #root .sns-page {
   background:
     radial-gradient(ellipse 70% 40% at 50% -8%, rgba(255, 217, 77, 0.45), transparent 65%),
-    linear-gradient(180deg, #c9a7f2 0%, #e8b8ec 55%, #ffd3ec 100%);
+    linear-gradient(180deg, #c9a7f2 0%, #b8a8e0 55%, #d8f3ee 100%);
   border: var(--sb-outline);
   border-radius: 28px;
   box-shadow: var(--sb-shadow);
@@ -572,7 +573,7 @@
   text-shadow: 3px 3px 0 var(--sb-gold), 6px 6px 0 rgba(255, 79, 216, 0.35);
 }
 #root .sns-kicker { color: #453a7d; font-weight: 700; }
-#root .sns-subtitle { color: #b02a8c; font-weight: 700; }
+#root .sns-subtitle { color: #0f766e; font-weight: 700; }
 #root .sns-for { color: #453a7d; }
 #root .sns-hud-item {
   font-family: var(--font-story);
@@ -683,7 +684,7 @@
 #root .CheckOut {
   background:
     radial-gradient(ellipse 70% 38% at 50% -6%, rgba(127, 231, 196, 0.4), transparent 65%),
-    linear-gradient(180deg, #a8c8f0 0%, #c9b8f2 55%, #f6c3e4 100%);
+    linear-gradient(180deg, #a8c8f0 0%, #c9b8f2 55%, #a8dcc0 100%);
   border: var(--sb-outline);
   border-radius: 28px;
   box-shadow: var(--sb-shadow);
