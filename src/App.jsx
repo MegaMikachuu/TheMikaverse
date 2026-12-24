@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
@@ -21,6 +21,7 @@ import BookVibeCheck from "./pages/BookVibeCheck.jsx";
 import GlitchSerpent from "./pages/GlitchSerpent.jsx";
 import SnipsAndSpells from "./pages/SnipsAndSpells.jsx";
 import World from "./pages/World.jsx";
+const World3D = lazy(() => import("./pages/World3D.jsx"));
 import WitchHex from "./pages/scenes/WitchHex.jsx";
 import RiftCafe from "./pages/scenes/RiftCafe.jsx";
 import RadioStudio from "./pages/scenes/RadioStudio.jsx";
@@ -457,6 +458,7 @@ function AppInner() {
     <>
       <Routes>
         <Route path="/world" element={<World onOpenProfile={openProfile} />} />
+        <Route path="/world3d" element={<Suspense fallback={null}><World3D /></Suspense>} />
         {/* The Codex holds the citizen census at /codex
             (Dec 21, 2026); /citadel redirects there. */}
         <Route path="/citadel" element={<Navigate to="/codex" replace />} />

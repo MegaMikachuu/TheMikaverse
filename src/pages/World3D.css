@@ -1,0 +1,40 @@
+.world3d { position: fixed; inset: 0; background: #3a2566; overflow: hidden; font-family: "Baloo 2", system-ui, sans-serif; }
+.world3d-canvas { position: absolute; inset: 0; touch-action: none; }
+.world3d-canvas canvas { display: block; }
+.world3d-pill {
+  position: absolute; transform: translate(-50%, -100%);
+  background: #14092b; color: #fff; border: 2px solid #d4af37;
+  border-radius: 999px; padding: 3px 12px; font: 700 13px "Baloo 2", system-ui, sans-serif;
+  cursor: pointer; white-space: nowrap; z-index: 3;
+  box-shadow: 0 3px 0 rgba(20, 9, 43, 0.55);
+}
+.world3d-pill:hover { background: #5a2e8a; }
+.world3d-hud {
+  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 4;
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; pointer-events: none;
+}
+.world3d-title {
+  background: #14092b; color: #ffe9a8; border: 2px solid #d4af37;
+  border-radius: 999px; padding: 6px 16px; font-weight: 800; font-size: 17px;
+}
+.world3d-hint {
+  background: rgba(20, 9, 43, 0.8); color: #f3e8ff;
+  border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 600;
+}
+.world3d-back {
+  margin-left: auto; pointer-events: auto;
+  background: #ffd93d; color: #14092b; border: 2px solid #14092b;
+  border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: 14px;
+  text-decoration: none; box-shadow: 0 3px 0 #14092b;
+}
+.world3d-enter {
+  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 4;
+  background: #ffd93d; color: #14092b; border: 3px solid #14092b;
+  border-radius: 999px; padding: 12px 26px; font: 800 18px "Baloo 2", system-ui, sans-serif;
+  cursor: pointer; box-shadow: 0 5px 0 #14092b; min-height: 52px;
+}
+@media (max-width: 640px) {
+  .world3d-hint { display: none; }
+  .world3d-pill { font-size: 11px; padding: 2px 9px; }
+  .world3d-title { font-size: 15px; }
+}
