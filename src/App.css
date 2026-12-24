@@ -577,6 +577,26 @@
   color: var(--os-gold);
 }
 
+/* Hexchange 3D — night-sky hero tile: deep purple-black,
+   gold crescent glow, teal rim. No pink dominant. */
+.desktop-icon-tile.is-world3d {
+  width: 66px;
+  height: 66px;
+  color: var(--os-gold);
+  background:
+    radial-gradient(circle at 78% 22%, rgba(255, 217, 77, 0.5), transparent 34%),
+    radial-gradient(circle at 22% 30%, rgba(255, 255, 255, 0.85) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 62% 14%, rgba(205, 188, 240, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 38% 58%, rgba(46, 230, 200, 0.8) 0 1.5px, transparent 2.5px),
+    linear-gradient(180deg, #1b0f3d, #07031a 72%);
+  border-color: #cdbcf0 #2a1650 #2a1650 #cdbcf0;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -4px 0 rgba(46, 230, 200, 0.28),
+    3px 3px 0 rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(123, 47, 247, 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .desktop-icon-tile.is-exe {
     animation: none;
@@ -1527,6 +1547,49 @@
 }
 
 .welcome-exe:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Hexchange 3D — the night-world door, right under the .exe */
+.welcome-world3d {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #ffe97a;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 217, 77, 0.45), transparent 30%),
+    radial-gradient(circle at 12% 30%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 34% 70%, rgba(46, 230, 200, 0.85) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 64% 24%, rgba(205, 188, 240, 0.9) 0 1.5px, transparent 2.5px),
+    linear-gradient(180deg, #241254, #0a0524 78%);
+  border: 2px solid;
+  border-color: #cdbcf0 #2a1650 #2a1650 #cdbcf0;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5), 0 0 22px rgba(123, 47, 247, 0.5);
+  text-decoration: none;
+  text-align: left;
+}
+
+.welcome-world3d small {
+  display: block;
+  font-family: "VT323", monospace;
+  font-size: 1.14rem;
+  font-weight: normal;
+  color: #cdbcf0;
+}
+
+.welcome-world3d:hover {
+  filter: brightness(1.18);
+}
+
+.welcome-world3d:active {
   transform: translate(2px, 2px);
   box-shadow: none;
 }

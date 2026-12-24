@@ -5,6 +5,7 @@ import {
   RADIO,
   MAP,
   EXE,
+  WORLD3D,
   BOOK_VIBE,
   GLITCH_SERPENT,
   SNIPS_SPELLS,
@@ -276,7 +277,7 @@ function DesktopIcon({ to, glyph, label, sub, tileClass = "", state, ariaLabel, 
       aria-current={isOpen ? "page" : undefined}
     >
       <span className={`desktop-icon-tile ${tileClass}`}>
-        <PixelIcon glyph={glyph} size={tileClass.includes("is-exe") ? 38 : 30} />
+        <PixelIcon glyph={glyph} size={tileClass.includes("is-exe") || tileClass.includes("is-world3d") ? 38 : 30} />
       </span>
       <span className={`desktop-icon-label${tileClass.includes("is-exe") ? " is-exe" : ""}`}>
         {label}
@@ -388,6 +389,16 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
               onOpenWindow={onOpenWindow}
             />
             <DesktopIcon
+              to={WORLD3D.path}
+              glyph={WORLD3D.glyph}
+              label={WORLD3D.label}
+              sub={WORLD3D.sublabel}
+              tileClass="is-world3d"
+              ariaLabel="Enter the 3D night world — walk the Hexchange under the stars"
+              isOpen={pathname === WORLD3D.path}
+              onOpenWindow={onOpenWindow}
+            />
+            <DesktopIcon
               to="/"
               glyph={MAP.glyph}
               label={MAP.label}
@@ -447,8 +458,8 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
       </div>
 
       <p className="desktop-hint">
-        welcome to the Mikaverse — a safe place. run Mikaverse.exe to enter
-        the world, or pick a place, Glitch.
+        welcome to the Mikaverse — a safe place. run Mikaverse.exe, walk
+        the 3D night world, or pick a place, Glitch.
       </p>
 
       {bursts.map((b) => (

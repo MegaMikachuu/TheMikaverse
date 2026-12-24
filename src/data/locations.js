@@ -242,6 +242,17 @@ export const EXE = {
   path: "/world",
 };
 
+// The 3D night world (Mikachu, Dec 23–24, 2026): walkable
+// tiny-planet Hexchange under a starry sky + Moon XVIII.
+// Front-door entry approved Dec 24; flat /world stays.
+export const WORLD3D = {
+  label: "Hexchange 3D",
+  sublabel: "walk the night world ☾",
+  title: "C:\\Mikaverse\\Hexchange3D.exe",
+  glyph: "planet",
+  path: "/world3d",
+};
+
 // Mikachu's "Mikaverse PORTALS" logo (candidate brand art,
 // Dec 17, 2026). The PNG can't ride the text-only push, so the
 // site renders an SVG recreation (PortalsLogo.jsx). When the

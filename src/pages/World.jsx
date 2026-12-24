@@ -701,6 +701,9 @@ export default function World({ onOpenProfile }) {
           </button>
           <OnAirIndicator variant="hud" />
           <SoundToggle className="is-hud" />
+          <Link to="/world3d" className="world-hud-btn">
+            ☾ 3D night world
+          </Link>
           <Link to="/" className="world-hud-btn is-exit">
             ← desktop
           </Link>

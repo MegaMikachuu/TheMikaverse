@@ -259,6 +259,19 @@ const GLYPHS = {
       <rect x="10" y="16" width="4" height="2" fill="currentColor" />
     </>
   ),
+  // Tiny planet under a crescent + stars — the 3D night world.
+  planet: (
+    <>
+      <rect x="3" y="3" width="2" height="2" fill="currentColor" opacity="0.8" />
+      <rect x="19" y="2" width="2" height="2" fill="currentColor" opacity="0.8" />
+      <path d="M17 4h3v2h-2v2h-1v3h1v2h2v2h-3v-2h-2v-2h-1V8h1V6h2z" fill="currentColor" />
+      <path d="M7 12h10v2h2v3h-2v2H7v-2H5v-3h2z" fill="currentColor" />
+      <rect x="9" y="10" width="2" height="2" fill="currentColor" />
+      <rect x="13" y="10" width="3" height="2" fill="currentColor" opacity="0.75" />
+      <rect x="10" y="15" width="2" height="2" fill="#12081f" opacity="0.55" />
+      <rect x="14" y="16" width="2" height="2" fill="#12081f" opacity="0.55" />
+    </>
+  ),
   // Fullscreen: four corner brackets reaching out.
   fullscreen: (
     <>

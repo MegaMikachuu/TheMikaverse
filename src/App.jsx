@@ -31,7 +31,7 @@ import WindowFrame from "./components/WindowFrame.jsx";
 import Taskbar from "./components/Taskbar.jsx";
 import RadioWindow from "./components/RadioWindow.jsx";
 import MikaverseMap from "./components/MikaverseMap.jsx";
-import { LOCATIONS, EXE, locationForPath } from "./data/locations.js";
+import { LOCATIONS, EXE, WORLD3D, locationForPath } from "./data/locations.js";
 import PixelIcon from "./components/PixelIcon.jsx";
 import StartupSequence from "./components/StartupSequence.jsx";
 import GlitchLogin from "./components/GlitchLogin.jsx";
@@ -91,6 +91,13 @@ function WelcomePanel({ onOpenRadio, onOpenProfile }) {
         <span>
           {EXE.label}
           <small>{EXE.sublabel} — the desktop is just the beginning</small>
+        </span>
+      </Link>
+      <Link to={WORLD3D.path} className="welcome-world3d" onClick={iconBlip}>
+        <PixelIcon glyph={WORLD3D.glyph} size={26} />
+        <span>
+          {WORLD3D.label} — walk the night world ☾
+          <small>tiny planet, starry sky, Moon XVIII — tap a building to enter</small>
         </span>
       </Link>
       <div className="welcome-grid">
