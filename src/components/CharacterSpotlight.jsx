@@ -26,7 +26,7 @@ export default function CharacterSpotlight({ character, heading }) {
         ))}
       </div>
       <p className="character-story-note">{character.storyNote}</p>
-      <Link to="/world" state={{ boot: true }} className="character-world-link">
+      <Link to="/world3d" state={{ boot: true }} className="character-world-link">
         ✦ find {character.name.split(" ").pop()} out in the world
       </Link>
     </section>

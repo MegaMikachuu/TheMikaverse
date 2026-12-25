@@ -20,7 +20,7 @@ import CheckOutGame from "./pages/CheckOutGame.jsx";
 import BookVibeCheck from "./pages/BookVibeCheck.jsx";
 import GlitchSerpent from "./pages/GlitchSerpent.jsx";
 import SnipsAndSpells from "./pages/SnipsAndSpells.jsx";
-import World from "./pages/World.jsx";
+// Flat World.jsx is dormant (Dec 24, 2026: 3D is the only map) — kept, not deleted.
 const World3D = lazy(() => import("./pages/World3D.jsx"));
 import WitchHex from "./pages/scenes/WitchHex.jsx";
 import RiftCafe from "./pages/scenes/RiftCafe.jsx";
@@ -30,7 +30,7 @@ import Desktop from "./components/Desktop.jsx";
 import WindowFrame from "./components/WindowFrame.jsx";
 import Taskbar from "./components/Taskbar.jsx";
 import RadioWindow from "./components/RadioWindow.jsx";
-import MikaverseMap from "./components/MikaverseMap.jsx";
+// MikaverseMap.jsx (flat mini-map) dormant Dec 24, 2026 — Spawn links to the 3D map instead.
 import { LOCATIONS, EXE, WORLD3D, locationForPath } from "./data/locations.js";
 import PixelIcon from "./components/PixelIcon.jsx";
 import StartupSequence from "./components/StartupSequence.jsx";
@@ -52,7 +52,7 @@ function StoryPanel({ current }) {
       </p>
       <p className="story-panel-blurb">{current.blurb}</p>
       {current.path !== "/" && (
-        <Link to="/world" className="story-panel-maplink" onClick={uiClick}>
+        <Link to="/world3d" className="story-panel-maplink" onClick={uiClick}>
           ← back to the map
         </Link>
       )}
@@ -86,18 +86,11 @@ function WelcomePanel({ onOpenRadio, onOpenProfile }) {
           </span>
         </button>
       )}
-      <Link to={EXE.path} state={{ boot: true }} className="welcome-exe" onClick={iconBlip}>
+      <Link to={EXE.path} state={{ boot: true }} className="welcome-exe welcome-world3d" onClick={iconBlip}>
         <PixelIcon glyph={EXE.glyph} size={26} />
         <span>
-          {EXE.label}
-          <small>{EXE.sublabel} — the desktop is just the beginning</small>
-        </span>
-      </Link>
-      <Link to={WORLD3D.path} className="welcome-world3d" onClick={iconBlip}>
-        <PixelIcon glyph={WORLD3D.glyph} size={26} />
-        <span>
-          {WORLD3D.label} — walk the night world ☾
-          <small>tiny planet, starry sky, Moon XVIII — tap a building to enter</small>
+          {EXE.label} — walk the night world ☾
+          <small>tiny planet, starry sky, Moon XVIII — the map, tap a building to enter</small>
         </span>
       </Link>
       <div className="welcome-grid">
@@ -293,7 +286,13 @@ function DesktopShell({ onOpenProfile, onJackOut, musicEnabled }) {
                     <>
                       <SpawnScene />
                       <Home />
-                      <MikaverseMap onOpenRadio={openRadio} />
+                      <Link to={WORLD3D.path} className="welcome-world3d" onClick={iconBlip}>
+                        <PixelIcon glyph={WORLD3D.glyph} size={26} />
+                        <span>
+                          Mikaverse Map — Hexchange 3D ☾
+                          <small>walk the night world — every place lives on the tiny planet</small>
+                        </span>
+                      </Link>
                       <WelcomePanel
                         onOpenRadio={openRadio}
                         onOpenProfile={onOpenProfile}
@@ -401,7 +400,7 @@ function AppInner() {
   // conducted here. Owner tags keep the two shells' handoffs
   // from killing each other's music mid-crossfade.
   useEffect(() => {
-    if (pathname === "/world") setPlaceTheme("world", "world-shell");
+    if (pathname === "/world3d") setPlaceTheme("world", "world-shell");
     else clearPlaceTheme("world-shell");
   }, [pathname]);
 
@@ -464,7 +463,7 @@ function AppInner() {
   return (
     <>
       <Routes>
-        <Route path="/world" element={<World onOpenProfile={openProfile} />} />
+        <Route path="/world" element={<Navigate to="/world3d" replace />} />
         <Route path="/world3d" element={<Suspense fallback={null}><World3D /></Suspense>} />
         {/* The Codex holds the citizen census at /codex
             (Dec 21, 2026); /citadel redirects there. */}

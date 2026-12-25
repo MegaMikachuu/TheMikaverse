@@ -106,7 +106,7 @@ export default function Hexchange() {
         ))}
       </div>
 
-      <Link to="/world" state={{ boot: true }} className="hex-world-link">
+      <Link to="/world3d" state={{ boot: true }} className="hex-world-link">
         ✦ walk the cobblestones in the world
       </Link>
     </div>

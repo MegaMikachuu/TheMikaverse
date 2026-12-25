@@ -418,7 +418,7 @@ export const SCENES = {
     width: 1280,
     intro:
       "a shifting cobblestone street between dimensions. shops appear and disappear; the cobblestones notice your feelings. drag sideways to see the whole street, then pick a door, Glitch.",
-    backTo: { to: "/world", label: "← back to the world" },
+    backTo: { to: "/world3d", label: "← back to the world" },
     hotspots: [
       {
         id: "witch-hex",
@@ -1355,7 +1355,7 @@ export const SCENES = {
     width: 1120,
     intro:
       "cosmic chaos, wonders included. mind the lightning — the storm cloud over the counter is load-bearing.",
-    backTo: { to: "/world", label: "← back to the world" },
+    backTo: { to: "/world3d", label: "← back to the world" },
     hotspots: [
       {
         id: "kat",
@@ -1463,7 +1463,7 @@ export const SCENES = {
     width: 1120,
     intro:
       "the Velvet Rift Radio Station — listen to radio from around the Mikaverse, or make a friend an old-school mixtape. flip the ON AIR sign and the signal travels with you.",
-    backTo: { to: "/world", label: "← back to the world" },
+    backTo: { to: "/world3d", label: "← back to the world" },
     hotspots: [
       {
         id: "mic",
@@ -1568,7 +1568,7 @@ export const SCENES = {
     width: 1280,
     intro:
       "welcome to the starscape. this is where every Glitch spawns in — a safe place to start.",
-    backTo: { to: "/world", label: "enter the world →" },
+    backTo: { to: "/world3d", label: "enter the world →" },
     hotspots: [
       {
         id: "portal",
@@ -1578,7 +1578,7 @@ export const SCENES = {
         y: 42,
         heading: "the doorway ✦",
         body: "gold crescent, purple script, a door made of light. every Glitch arrives through some version of this door — yours is still warm. the desktop is just the beginning; the world is through Mikaverse.exe.",
-        to: "/world",
+        to: "/world3d",
         toLabel: "run Mikaverse.exe",
       },
       {

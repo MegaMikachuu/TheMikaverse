@@ -247,7 +247,7 @@ export default function CheckOut() {
       });
       return;
     }
-    navigate("/world");
+    navigate("/world3d");
   }
 
   const stageClass = `is-stage-${stages[stage]?.id || "calm"}`;

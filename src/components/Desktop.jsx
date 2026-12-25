@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LOCATIONS,
   RADIO,
-  MAP,
   EXE,
   WORLD3D,
   BOOK_VIBE,
@@ -398,15 +397,6 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
               isOpen={pathname === WORLD3D.path}
               onOpenWindow={onOpenWindow}
             />
-            <DesktopIcon
-              to="/"
-              glyph={MAP.glyph}
-              label={MAP.label}
-              tileClass="is-map"
-              ariaLabel="Open the Mikaverse Map at the Spawn Point"
-              isOpen={pathname === "/"}
-              onOpenWindow={onOpenWindow}
-            />
           </section>
 
           <section className="desktop-group" aria-label="Apps">
@@ -429,7 +419,7 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
           <section className="desktop-group" aria-label="Places">
             <h2 className="desktop-group-title">✦ places</h2>
             <div className="desktop-icons">
-              {LOCATIONS.map((loc) => (
+              {LOCATIONS.filter((loc) => !loc.desktopHidden).map((loc) => (
                 <DesktopIcon
                   key={loc.path}
                   to={loc.path}
@@ -439,6 +429,13 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
                   onOpenWindow={onOpenWindow}
                 />
               ))}
+              <DesktopIcon
+                to="/hexchange/rift-cafe"
+                glyph="cup"
+                label="Rift Café"
+                isOpen={pathname === "/hexchange/rift-cafe"}
+                onOpenWindow={onOpenWindow}
+              />
               <DesktopIcon
                 to={RADIO.path}
                 glyph={RADIO.glyph}
@@ -458,8 +455,8 @@ export default function Desktop({ onOpenWindow, onOpenProfile }) {
       </div>
 
       <p className="desktop-hint">
-        welcome to the Mikaverse — a safe place. run Mikaverse.exe, walk
-        the 3D night world, or pick a place, Glitch.
+        welcome to the Mikaverse — a safe place. run Mikaverse.exe to walk
+        the 3D night world map, or pick a place, Glitch.
       </p>
 
       {bursts.map((b) => (

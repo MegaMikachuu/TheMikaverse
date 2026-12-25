@@ -120,9 +120,9 @@ export default function Taskbar({
             ))}
             <li className="start-menu-heading" aria-hidden="true">✦ places</li>
             <li>
-              <Link to="/" onClick={menuLink} onMouseEnter={hoverTick} onFocus={hoverTick}>
+              <Link to={MAP.path} onClick={menuLink} onMouseEnter={hoverTick} onFocus={hoverTick}>
                 <PixelIcon glyph={MAP.glyph} size={20} />
-                {MAP.label} (Spawn Point)
+                {MAP.label} — Hexchange 3D ☾
               </Link>
             </li>
             {LOCATIONS.map((loc) => (

@@ -38,3 +38,13 @@
   .world3d-pill { font-size: 11px; padding: 2px 9px; }
   .world3d-title { font-size: 15px; }
 }
+.world3d-dot{position:absolute;transform:translate(-50%,-100%);background:none;border:0;cursor:pointer;z-index:3;padding:10px}
+.world3d-dot-pin{display:block;width:13px;height:13px;border-radius:50%;background:#ffd93d;border:2px solid #14092b;box-shadow:0 0 0 3px rgba(255,217,61,.35),0 2px 0 rgba(20,9,43,.55);margin:0 auto}
+.world3d-dot-label{display:none;position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%);background:#14092b;color:#fff;border:2px solid #d4af37;border-radius:999px;padding:2px 10px;font:700 12px "Baloo 2",system-ui,sans-serif;white-space:nowrap}
+.world3d-dot:hover .world3d-dot-label,.world3d-dot:focus-visible .world3d-dot-label,.world3d-dot.is-selected .world3d-dot-label{display:block}
+.world3d-dot.is-selected .world3d-dot-pin{background:#2ec4b6}
+.world3d-readout{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);z-index:4;max-width:min(680px,92vw);margin:0;background:rgba(20,9,43,.88);color:#f3e8ff;border:2px solid #d4af37;border-radius:16px;padding:7px 16px;font-size:14px;font-weight:600;text-align:center;pointer-events:none}
+.world3d-readout strong{color:#ffe9a8;margin-right:8px}
+.world3d-transmission{position:absolute;left:12px;bottom:38px;z-index:4;margin:0;background:rgba(20,9,43,.72);color:#c9a7ff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;pointer-events:none;max-width:88vw}
+.world3d-hintbar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;background:rgba(20,9,43,.72);color:#f3e8ff;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.world3d-readout{bottom:92px;font-size:12.5px;padding:6px 12px}.world3d-transmission{display:none}}

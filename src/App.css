@@ -23,17 +23,26 @@
 .desktop {
   position: relative;
   z-index: 1;
-  flex: none;
-  padding: 18px 14px 8px;
+  /* Fill the stage above the taskbar and scroll internally —
+     Places was cut off unreachable at laptop heights
+     (Mikachu photo, Dec 24 2026). */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 217, 77, 0.55) rgba(10, 5, 24, 0.4);
+  padding: 18px 14px 24px;
 }
 
 /* Wallpaper sky behind the icons: dithered nebula washes,
    a big pixel Moon XVIII, twinkling square stars, and a
    low horizon silhouette. All CSS, no images. */
 .desktop-wallpaper {
-  position: absolute;
-  inset: -18px -14px auto -14px;
-  height: 100dvh;
+  /* Fixed so the scrolling icon area doesn't drag/stretch it. */
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: -1;

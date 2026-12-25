@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import * as THREE from "three";
+import { LOCATIONS, RADIO, HEXCHANGE, SCENE_ROUTES, WORLD } from "../data/locations.js";
 import "./World3D.css";
 
 // Mikaverse 3D Hexchange prototype (Dec 23, 2026 — Mikachu: "that 3D world
@@ -10,15 +11,43 @@ import "./World3D.css";
 // Night sky (Dec 23, Mikachu: "make the sky like a night sky with stars"): near-black
 // dome, dense twinkling stars, big Moon XVIII crescent, shooting stars, warm lamp glow.
 
+// Dec 24, 2026 (Mikachu): "make the 3d map the only map and make that
+// like the other map" — every flat-map location lives here. Majors get
+// buildings + always-on pill labels; minor spots (desktop-hidden places
+// + Hexchange spots without interiors) get small stalls, dot + hover
+// label, tap for their story. Blurbs are the flat map's own, from data.
+const locBlurb = (path) => LOCATIONS.find((l) => l.path === path)?.blurb || "";
+const sceneBlurb = (path) => SCENE_ROUTES.find((l) => l.path === path)?.blurb || "";
+const hexSpot = (id) => [...HEXCHANGE.spots, ...HEXCHANGE.storefronts].find((x) => x.id === id);
 const PLACES = [
-  { id: "grudge", label: "Grudge Library", route: "/grudge-library", x: -13, z: -9, wall: 0x8b6fd8, roof: 0x3b2566, kind: "tower" },
-  { id: "cafe", label: "Rift Café", route: "/hexchange/rift-cafe", x: 12, z: -10, wall: 0xf3e6cf, roof: 0x123a4a, kind: "cottage" },
-  { id: "checkout", label: "The Check Out", route: "/check-out", x: -15, z: 6, wall: 0x2b2b3d, roof: 0x11111c, kind: "store" },
-  { id: "snips", label: "Snips & Spells", route: "/apps/snips-and-spells", x: 14, z: 5, wall: 0xcdb4f6, roof: 0x5a2e8a, kind: "salon" },
-  { id: "memorium", label: "Pepe's Garden", route: "/memorium", x: -6, z: 14, wall: 0xf6e7d8, roof: 0x9a7b4f, kind: "garden" },
-  { id: "radio", label: "Velvet Rift 112.9", route: "/radio", x: 7, z: 14, wall: 0x4a2a7a, roof: 0xd4af37, kind: "radio" },
+  // ---- majors: pill labels, tap building/pill to enter ----
+  { id: "spawn", label: "Spawn Point", route: "/", x: 0, z: -5, wall: 0x2ec4b6, roof: 0xd4af37, kind: "portal", major: true, blurb: locBlurb("/") },
+  { id: "grudge", label: "Grudge Library", route: "/grudge-library", x: -12, z: -9, wall: 0x8b6fd8, roof: 0x3b2566, kind: "tower", major: true, blurb: locBlurb("/grudge-library") },
+  { id: "cafe", label: "Rift Café", route: "/hexchange/rift-cafe", x: 12, z: -10, wall: 0xf3e6cf, roof: 0x123a4a, kind: "cottage", major: true, blurb: hexSpot("rift-cafe").blurb },
+  { id: "checkout", label: "The Check Out", route: "/check-out", x: -16, z: 4, wall: 0x2b2b3d, roof: 0x11111c, kind: "store", major: true, blurb: locBlurb("/check-out") },
+  { id: "snips", label: "Snips & Spells", route: "/apps/snips-and-spells", x: 16, z: 4, wall: 0xcdb4f6, roof: 0x5a2e8a, kind: "salon", major: true, blurb: sceneBlurb("/apps/snips-and-spells") },
+  { id: "pepe", label: "Pepe's Garden", route: "/memorium", x: -8, z: 15, wall: 0xf6e7d8, roof: 0x9a7b4f, kind: "garden", major: true, blurb: locBlurb("/memorium") },
+  { id: "radio", label: "Velvet Rift 112.9", route: "/radio", x: 9, z: 15, wall: 0x4a2a7a, roof: 0xd4af37, kind: "radio", major: true, blurb: RADIO.blurb },
+  { id: "codex", label: "The Codex", route: "/codex", x: -25, z: -14, wall: 0x2b4a8a, roof: 0xd4af37, kind: "codex", major: true, blurb: locBlurb("/codex") },
+  { id: "witch", label: "Witch Better Have My Hex", route: "/hexchange/witch-better-have-my-hex", x: -1, z: -19, wall: 0x5a2e8a, roof: 0x14092b, kind: "witch", major: true, blurb: sceneBlurb("/hexchange/witch-better-have-my-hex") },
+  { id: "shop", label: "Cosmic Chaos Shop", route: "/shop", x: 25, z: -13, wall: 0x3b2566, roof: 0x8b6fd8, kind: "shop", major: true, blurb: locBlurb("/shop") },
+  { id: "adhd", label: "ADHD Resource Hub", route: "/adhd", x: -24, z: 15, wall: 0xf3e6cf, roof: 0x2ec4b6, kind: "adhd", major: true, blurb: locBlurb("/adhd") },
+  { id: "hexgate", label: "Hexchange District", route: "/hexchange", x: 0, z: -28, wall: 0xd4af37, roof: 0x2e1a4a, kind: "hexgate", major: true, blurb: locBlurb("/hexchange") },
+  // ---- minors: dot + hover label, tap for story, then enter ----
+  { id: "storyhub", label: "Storytelling HUB", route: "/storyhub", x: -19, z: -21, wall: 0x7a68c8, roof: 0x2e1a4a, kind: "minor", blurb: locBlurb("/storyhub") },
+  { id: "lore", label: "Lore & Characters", route: "/lore", x: 18, z: -22, wall: 0x4a357d, roof: 0xd4af37, kind: "minor", blurb: locBlurb("/lore") },
+  { id: "miko", label: "Miko's Page", route: "/miko", x: -29, z: 2, wall: 0xcdb4f6, roof: 0x5a2e8a, kind: "minor", blurb: locBlurb("/miko") },
+  { id: "feature", label: "Feature Me", route: "/featureMe", x: 29, z: 2, wall: 0xffd93d, roof: 0x2e1a4a, kind: "minor", blurb: locBlurb("/featureMe") },
+  { id: "about", label: "About Mikachu", route: "/about", x: -15, z: 25, wall: 0x2ec4b6, roof: 0x123a4a, kind: "minor", blurb: locBlurb("/about") },
+  { id: "contact", label: "Contact Us", route: "/contact", x: 16, z: 26, wall: 0x9be3ff, roof: 0x2b4a8a, kind: "minor", blurb: locBlurb("/contact") },
+  { id: "curio", label: "Curio Cradle", route: null, x: -8, z: -26, wall: 0x8b6fd8, roof: 0xffd93d, kind: "minor", blurb: hexSpot("curio-cradle").blurb },
+  { id: "gallery", label: "Gallery of Echoes", route: null, x: 8, z: -27, wall: 0xe6dcff, roof: 0x5a2e8a, kind: "minor", blurb: hexSpot("gallery-of-echoes").blurb },
+  { id: "stitch", label: "The Stitch…", route: null, x: -22, z: -4, wall: 0xc9a7ff, roof: 0x2e1a4a, kind: "minor", blurb: hexSpot("the-stitch").blurb },
+  { id: "linen", label: "The Linen Labyrinth", route: null, x: 22, z: -5, wall: 0xfff3dd, roof: 0x7fbfa5, kind: "minor", blurb: hexSpot("linen-labyrinth").blurb },
+  { id: "velvet", label: "The Velvet Hexchange", route: null, x: 25, z: 12, wall: 0x4a2a7a, roof: 0xd4af37, kind: "minor", blurb: hexSpot("velvet-hexchange").blurb },
+  { id: "hexdagger", label: "Hex & Dagger", route: null, x: -27, z: 9, wall: 0x2b2b3d, roof: 0x9be3ff, kind: "minor", blurb: hexSpot("hex-and-dagger").blurb },
 ];
-const R = 24; // planet disc radius
+const R = 36; // planet disc radius (grew Dec 24: whole map lives here)
 const groundY = (x, z) => -((x * x + z * z) / (R * R)) * 3.2; // curved horizon
 
 function outlined(mesh, scale = 1.045) {
@@ -62,7 +91,7 @@ function ball(r, color, x = 0, y = 0, z = 0, emissive = false) {
 // ---------- detail-pass helpers (Dec 23: "a little basic" -> lived-in) ----------
 const ANIM = []; // {fn(t)} bobbing/pulsing bits, reset per mount
 function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
-function signMesh(text,w,h,bg,fg,sub){const tex=canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.strokeStyle=fg;x.lineWidth=10;x.strokeRect(10,10,W-20,H-20);x.fillStyle=fg;x.textAlign="center";x.font=`800 ${sub?H*0.34:H*0.44}px "Baloo 2",sans-serif`;x.fillText(text,W/2,sub?H*0.48:H*0.66);if(sub){x.font=`700 ${H*0.2}px "Baloo 2",sans-serif`;x.fillText(sub,W/2,H*0.8);}});const g=new THREE.Group();const back=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.16),toon(0x1a1030));const face=new THREE.Mesh(new THREE.PlaneGeometry(w*0.96,h*0.92),new THREE.MeshBasicMaterial({map:tex}));face.position.z=0.1;g.add(outlined(back,1.05),face);return g;}
+function signMesh(text,w,h,bg,fg,sub){const tex=canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.strokeStyle=fg;x.lineWidth=10;x.strokeRect(10,10,W-20,H-20);x.fillStyle=fg;x.textAlign="center";x.font=`800 ${Math.min(sub?H*0.34:H*0.44,(W*0.9)/(text.length*0.58))}px "Baloo 2",sans-serif`;x.fillText(text,W/2,sub?H*0.48:H*0.66);if(sub){x.font=`700 ${H*0.2}px "Baloo 2",sans-serif`;x.fillText(sub,W/2,H*0.8);}});const g=new THREE.Group();const back=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.16),toon(0x1a1030));const face=new THREE.Mesh(new THREE.PlaneGeometry(w*0.96,h*0.92),new THREE.MeshBasicMaterial({map:tex}));face.position.z=0.1;g.add(outlined(back,1.05),face);return g;}
 function stripesTex(a,b){return canvasTex(256,256,(x,W,H)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?a:b;x.fillRect(i*W/8,0,W/8,H);}});}
 function brickTex(base,line){const t=canvasTex(512,512,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);x.strokeStyle=line;x.lineWidth=5;for(let r=0;r<10;r++){x.beginPath();x.moveTo(0,r*H/10);x.lineTo(W,r*H/10);x.stroke();for(let cix=0;cix<5;cix++){const off=r%2?W/10:0;x.beginPath();x.moveTo(cix*W/5+off,r*H/10);x.lineTo(cix*W/5+off,(r+1)*H/10);x.stroke();}}for(let i=0;i<500;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*0.09})`;x.fillRect(Math.random()*W,Math.random()*H,4,4);}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 const plain=(geo,color,x=0,y=0,z=0,basic=false)=>{const m=new THREE.Mesh(geo,basic?new THREE.MeshBasicMaterial({color}):toon(color));m.position.set(x,y,z);return m;};
@@ -86,7 +115,8 @@ function buildPlace(p) {
   const g = new THREE.Group();
   const y = groundY(p.x, p.z);
   g.position.set(p.x, y, p.z);
-  g.lookAt(0, y, 0);
+  // Storybook map: every front faces the camera (south), like the flat map.
+  g.rotation.y = 0;
   if (p.kind === "tower") { // Grudge Library — brick, books, vines
     const towerMat = new THREE.MeshToonMaterial({ map: brickTex("#8b6fd8", "#5a439e") });
     towerMat.map.repeat.set(4, 3);
@@ -213,8 +243,94 @@ function buildPlace(p) {
     [0, 1, 2].forEach(i => { const rec = pCyl(0.55, 0.55, 0.06, 0x14092b, -2.6 + i * 0.35, 0.62, 3.3 - i * 0.12, 24); rec.rotation.x = Math.PI / 2.25; g.add(rec); g.add(pBall(0.16, [0x2ec4b6, 0xffd93d, 0x9be3ff][i], -2.6 + i * 0.35, 0.66, 3.42 - i * 0.12, true)); });
     g.add(stringLights(-2.7, 3.2, 2.8, 2.7, 3.2, 2.8, 11));
     g.add(bench(0.4, 0, 4.4)); g.add(planter(-2.0, 0, 3.5));
+  } else if (p.kind === "codex") { // The Codex — book tower
+    g.add(box(4.4, 5.6, 4.0, p.wall, 0, 2.8, 0));
+    g.add(box(4.9, 0.55, 4.5, 0xd4af37, 0, 5.85, 0));
+    const bk = box(2.6, 3.4, 0.7, 0x5a2e8a, 0, 7.6, 0); bk.rotation.z = 0.12; g.add(bk);
+    g.add(pBox(2.25, 3.05, 0.74, 0xfff6e0, 0.1, 7.6, 0));
+    const sgn = signMesh("THE CODEX", 3.2, 0.85, "#14092b", "#ffe9a8", "29 VARIANTS · ?????"); sgn.position.set(0, 4.7, 2.1); g.add(sgn);
+    g.add(door(1.2, 2.25, 0x14092b, 0, 1.15, 2.05));
+    g.add(litWindow(0.85, 1.1, -1.45, 3.3, 2.05)); g.add(litWindow(0.85, 1.1, 1.45, 3.3, 2.05));
+    g.add(bookStack(-2.9, 0, 2.2, 5, 1.05)); g.add(bookStack(2.9, 0, 2.0, 4, 0.9));
+    g.add(stringLights(-2.5, 3.9, 2.6, 2.5, 3.9, 2.6, 10));
+    g.add(bench(0, 0, 3.9)); g.add(planter(-1.9, 0, 3.0)); g.add(planter(1.9, 0, 3.0));
+  } else if (p.kind === "witch") { // Witch Better Have My Hex
+    const wallMat = new THREE.MeshToonMaterial({ map: brickTex("#5a2e8a", "#3b1a5e") }); wallMat.map.repeat.set(3, 2);
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(5.4, 3.8, 4.5), wallMat); walls.position.y = 1.9; g.add(outlined(walls));
+    g.add(cone(4.3, 2.6, p.roof, 0, 5.05, 0));
+    g.add(ball(0.4, 0xffd93d, 0, 6.7, 0, true));
+    const sgn = signMesh("WITCH BETTER HAVE MY HEX", 4.6, 0.95, "#14092b", "#c9a7ff", "PETTY ENCHANTMENTS · AURA CREDIT"); sgn.position.set(0, 4.35, 2.15); g.add(sgn);
+    g.add(door(1.2, 2.25, 0x14092b, -1.35, 1.15, 2.3));
+    g.add(litWindow(1.5, 1.5, 1.35, 2.0, 2.3));
+    g.add(awning(4.9, "#14092b", "#c9a7ff", 0, 3.3, 2.55));
+    // floating skull-ish orb (Petty LaBelle energy, abstract)
+    const skull = ball(0.52, 0xfff3dd, 2.9, 3.4, 2.6); g.add(skull);
+    g.add(pBall(0.11, 0x14092b, 2.72, 3.48, 3.08, true)); g.add(pBall(0.11, 0x14092b, 3.08, 3.48, 3.08, true));
+    ANIM.push({ fn: (t) => { skull.position.y = 3.4 + Math.sin(t * 1.9) * 0.22; } });
+    g.add(planter(-2.4, 0, 2.9)); g.add(crate(3.4, 0, 1.2, 0.75, 0.3)); g.add(barrel(-3.4, 0, 1.3, 0x5a2e8a));
+    g.add(stringLights(-2.9, 3.75, 3.1, 2.9, 3.75, 3.1, 11));
+  } else if (p.kind === "shop") { // Cosmic Chaos Shop — storm cloud + bolt
+    g.add(box(5.4, 3.6, 4.5, p.wall, 0, 1.8, 0));
+    g.add(box(5.9, 0.5, 5.0, 0x14092b, 0, 3.85, 0));
+    [[-1.5, 5.1, 0, 1.5], [0.2, 5.6, 0, 1.9], [1.8, 5.1, 0.3, 1.35]].forEach(([cx, cy, cz, cr]) => {
+      const puff = ball(cr, 0x6f639f, cx, cy, cz); puff.scale.y = 0.66; g.add(puff);
+    });
+    const bolt = cone(0.42, 1.9, 0xffd93d, 0.2, 3.9, 1.4); bolt.rotation.x = Math.PI; g.add(bolt);
+    ANIM.push({ fn: (t) => { bolt.visible = Math.sin(t * 5.3) > -0.75; } });
+    const crescent = plain(new THREE.TorusGeometry(0.62, 0.17, 8, 24, Math.PI * 1.45), 0xffe9a8, -2.5, 5.5, 0.8, true);
+    crescent.rotation.z = 2.2; g.add(crescent);
+    const sgn = signMesh("COSMIC CHAOS SHOP", 4.4, 0.95, "#14092b", "#ffd93d", "OF WONDERS · MIND THE LIGHTNING"); sgn.position.set(0, 4.55, 2.2); g.add(sgn);
+    g.add(door(1.2, 2.25, 0x14092b, 0, 1.15, 2.3));
+    g.add(litWindow(1.25, 1.35, -1.8, 2.0, 2.3)); g.add(litWindow(1.25, 1.35, 1.8, 2.0, 2.3));
+    g.add(awning(5.0, "#3b2566", "#ffd93d", 0, 3.2, 2.55));
+    g.add(crate(-3.4, 0, 2.0, 0.8, 0.4)); g.add(crate(3.4, 0, 1.6, 0.7, -0.3)); g.add(planter(2.4, 0, 3.1));
+    g.add(stringLights(-2.9, 3.6, 3.1, 2.9, 3.6, 3.1, 11));
+  } else if (p.kind === "adhd") { // ADHD Resource Hub — lighthouse
+    g.add(cyl(1.55, 2.0, 5.6, p.wall, 0, 2.8, 0, 16));
+    [1.5, 3.1, 4.7].forEach((yy) => g.add(cyl(1.78 - yy * 0.06, 1.86 - yy * 0.06, 0.62, 0x2ec4b6, 0, yy, 0, 16)));
+    g.add(cyl(1.25, 1.25, 0.4, 0x14092b, 0, 5.8, 0, 16));
+    const lampBall = ball(0.78, 0xffe9a8, 0, 6.65, 0, true); g.add(lampBall);
+    const beam = plain(new THREE.ConeGeometry(1.15, 6.5, 16, 1, true), 0xffe9a8, 3.4, 6.65, 0, true);
+    beam.material.transparent = true; beam.material.opacity = 0.13; beam.material.blending = THREE.AdditiveBlending; beam.material.depthWrite = false;
+    beam.rotation.z = Math.PI / 2; g.add(beam);
+    ANIM.push({ fn: (t) => { beam.rotation.y = t * 0.55; beam.position.set(Math.cos(t * 0.55) * 3.4, 6.65, -Math.sin(t * 0.55) * 3.4); beam.rotation.z = Math.PI / 2; } });
+    g.add(cone(1.35, 1.1, 0x123a4a, 0, 7.85, 0));
+    const sgn = signMesh("ADHD HUB", 2.7, 0.8, "#123a4a", "#ffe9a8", "ZERO JUDGMENT · SNACKS INSIDE"); sgn.position.set(0, 3.95, 1.95); g.add(sgn);
+    g.add(door(1.1, 2.1, 0x123a4a, 0, 1.08, 1.92));
+    g.add(litWindow(0.7, 0.9, -1.25, 2.6, 1.35, -0.7)); g.add(litWindow(0.7, 0.9, 1.25, 2.6, 1.35, 0.7));
+    g.add(bench(0, 0, 3.6)); g.add(planter(-2.2, 0, 2.4)); g.add(planter(2.2, 0, 2.4));
+    g.add(stringLights(-2.4, 3.2, 2.6, 2.4, 3.2, 2.6, 10));
+  } else if (p.kind === "hexgate" || p.kind === "portal") { // arch gates
+    const isPortal = p.kind === "portal";
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(isPortal ? 1.9 : 2.7, 0.3, 10, 32), toon(isPortal ? 0x2ec4b6 : 0xd4af37));
+    ring.position.y = isPortal ? 2.1 : 2.9; g.add(outlined(ring, 1.07));
+    const inner = plain(new THREE.CircleGeometry(isPortal ? 1.72 : 2.5, 32), isPortal ? 0x9be3ff : 0xc9a7ff, 0, ring.position.y, -0.08, true);
+    inner.material.transparent = true; inner.material.opacity = 0.32; inner.material.blending = THREE.AdditiveBlending; inner.material.depthWrite = false;
+    g.add(inner);
+    ANIM.push({ fn: (t) => { inner.material.opacity = 0.26 + Math.sin(t * 2.4) * 0.1; ring.rotation.z = Math.sin(t * 0.8) * 0.04; } });
+    const spread = isPortal ? 1.95 : 2.75;
+    [-spread, spread].forEach((cx) => {
+      g.add(cyl(0.3, 0.4, ring.position.y, 0x2e1a4a, cx, ring.position.y / 2, 0));
+      g.add(ball(0.3, 0xffe9a8, cx, ring.position.y + 0.35, 0, true));
+    });
+    const sgn = signMesh(isPortal ? "SPAWN POINT" : "HEXCHANGE", isPortal ? 2.9 : 3.4, 0.8, "#14092b", isPortal ? "#9be3ff" : "#ffe9a8",
+      isPortal ? "EVERY GLITCH STARTS HERE" : "MIND YOUR FEELINGS");
+    sgn.position.set(0, ring.position.y + (isPortal ? 2.35 : 3.15), 0.35); g.add(sgn);
+    g.add(planter(-spread - 0.7, 0, 0.9)); g.add(planter(spread + 0.7, 0, 0.9));
+    g.add(stringLights(-spread, ring.position.y + 0.6, 0.7, spread, ring.position.y + 0.6, 0.7, 9));
+  } else if (p.kind === "minor") { // small stall: dot + hover on the map
+    g.add(box(3.4, 2.6, 3.0, p.wall, 0, 1.3, 0));
+    const roof = cone(3.0, 1.9, p.roof, 0, 3.55, 0); roof.scale.z = 0.85; g.add(roof);
+    g.add(ball(0.3, 0xffd93d, 0, 4.65, 0, true));
+    const sgn = signMesh(p.label.toUpperCase(), 3.1, 0.68, "#14092b", "#ffe9a8");
+    sgn.position.set(0, 3.0, 1.6); g.add(sgn);
+    g.add(door(0.95, 1.85, 0x2e1a4a, -0.75, 0.95, 1.55));
+    g.add(litWindow(0.95, 1.0, 0.85, 1.55, 1.55));
+    g.add(awning(3.2, "#2e1a4a", "#fff3dd", 0, 2.45, 1.8));
+    g.add(planter(-1.7, 0, 2.1)); g.add(crate(2.1, 0, 1.2, 0.6, 0.4));
+    g.add(stringLights(-1.9, 2.75, 2.2, 1.9, 2.75, 2.2, 8));
   }
-  g.scale.setScalar(0.82);
+  g.scale.setScalar(p.major ? 0.82 : 0.62);
   g.userData.place = p;
   g.traverse((o) => { o.userData.place = p; if (o.isMesh && o.material && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
@@ -225,7 +341,14 @@ export default function World3D() {
   const navigate = useNavigate();
   const [labels, setLabels] = useState([]);
   const [near, setNear] = useState(null);
+  const [selected, setSelected] = useState(null); // minor spot tapped: story + enter
+  const [readout, setReadout] = useState(null); // flat-map style label + blurb
+  const [transmission, setTransmission] = useState(0);
   const nearRef = useRef(null);
+  useEffect(() => {
+    const id = setInterval(() => setTransmission((t) => (t + 1) % WORLD.transmissions.length), 7000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -257,7 +380,7 @@ export default function World3D() {
       skyGeo.setAttribute("color", new THREE.Float32BufferAttribute(sc, 3));
       scene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
     }
-    scene.fog = new THREE.Fog(0x171038, 48, 105);
+    scene.fog = new THREE.Fog(0x171038, 58, 130);
     const camera = new THREE.PerspectiveCamera(mount.clientWidth<mount.clientHeight?62:44, mount.clientWidth / mount.clientHeight, 0.1, 300);
 
     scene.add(new THREE.HemisphereLight(0x8a7bd8, 0x241447, 0.8));
@@ -265,7 +388,7 @@ export default function World3D() {
     sun.position.set(18, 30, 12);
     sun.castShadow = true;
     sun.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
-    sun.shadow.camera.left = -30; sun.shadow.camera.right = 30; sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
+    sun.shadow.camera.left = -42; sun.shadow.camera.right = 42; sun.shadow.camera.top = 42; sun.shadow.camera.bottom = -42;
     sun.shadow.bias = -0.0006;
     scene.add(sun);
 
@@ -298,9 +421,9 @@ export default function World3D() {
     scene.add(rim);
 
     // Cream paths from plaza to each place
-    PLACES.forEach((p) => {
+    PLACES.filter((p) => p.major).forEach((p) => {
       const len = Math.hypot(p.x, p.z);
-      const path = new THREE.Mesh(new THREE.PlaneGeometry(1.7, len),
+      const path = new THREE.Mesh(new THREE.PlaneGeometry(1.15, len),
         new THREE.MeshBasicMaterial({ color: 0xe9dcbc }));
       path.rotation.x = -Math.PI / 2;
       path.rotation.z = Math.atan2(p.x, p.z) + Math.PI;
@@ -316,7 +439,7 @@ export default function World3D() {
     scene.add(cyl(0.09, 0.09, 1.4, 0x1a1030, 0, 0.7, 0, 6));
 
     // stepping stones + path border sparkles
-    PLACES.forEach((p) => {
+    PLACES.filter((p) => p.major).forEach((p) => {
       const len = Math.hypot(p.x, p.z), n = Math.floor(len / 1.35);
       for (let i = 1; i < n; i++) { const t = i / n, sx = p.x * t, sz = p.z * t;
         const stone = pCyl(0.52, 0.58, 0.12, i % 2 ? 0xfff3dd : 0xe6dcff, sx, groundY(sx, sz) + 0.1, sz, 10);
@@ -333,8 +456,8 @@ export default function World3D() {
     const placeGroups = PLACES.map((p) => { const g = buildPlace(p); scene.add(g); return g; });
 
     // Lamps, trees, gold stars
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + 0.3, r = 9 + (i % 3) * 4;
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.3, r = 11 + (i % 3) * 7;
       const x = Math.cos(a) * r, z = Math.sin(a) * r, y = groundY(x, z);
       const lamp = new THREE.Group(); lamp.position.set(x, y, z);
       lamp.add(cyl(0.08, 0.08, 2.2, 0x1a1030, 0, 1.1, 0, 6));
@@ -345,10 +468,10 @@ export default function World3D() {
       if (i % 2 === 0) { const warm = new THREE.PointLight(0xffb85c, 11, 10, 2); warm.position.set(0, 2.6, 0); lamp.add(warm); }
       scene.add(lamp);
     }
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2 + 0.7, r = 17 + (i % 2) * 4;
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2 + 0.7, r = 23 + (i % 2) * 7;
       const x = Math.cos(a) * r, z = Math.sin(a) * r, y = groundY(x, z);
-      if (PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < 5)) continue;
+      if (PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < 6)) continue;
       const tree = new THREE.Group(); tree.position.set(x, y, z);
       tree.add(cyl(0.22, 0.3, 1.2, 0x6b4226, 0, 0.6, 0, 8));
       tree.add(ball(1.15, i % 2 ? 0xa68fd0 : 0x7fbfa5, 0, 2, 0));
@@ -357,17 +480,17 @@ export default function World3D() {
     // flowers + grass tufts (instanced, cheap)
     {
       const flowerGeo = new THREE.SphereGeometry(0.14, 8, 6);
-      const flowers = new THREE.InstancedMesh(flowerGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), 130);
+      const flowers = new THREE.InstancedMesh(flowerGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), 280);
       const grassGeo = new THREE.ConeGeometry(0.13, 0.38, 6);
-      const grass = new THREE.InstancedMesh(grassGeo, toon(0x4da873), 140);
+      const grass = new THREE.InstancedMesh(grassGeo, toon(0x4da873), 300);
       const m4 = new THREE.Matrix4(), col = new THREE.Color();
       let fi = 0, gi = 0, guard = 0;
-      while ((fi < 130 || gi < 140) && guard++ < 4000) {
+      while ((fi < 280 || gi < 300) && guard++ < 9000) {
         const a = Math.random() * Math.PI * 2, r = 3.4 + Math.random() * (R - 4.5);
         const x = Math.cos(a) * r, z = Math.sin(a) * r;
         if (PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < 4.6)) continue;
-        if (fi < 130) { m4.makeTranslation(x, groundY(x, z) + 0.24, z); flowers.setMatrixAt(fi, m4); flowers.setColorAt(fi, col.set([0x2ec4b6, 0xffd93d, 0xffffff, 0xcdb4f6, 0xc9a7ff][fi % 5])); fi++; }
-        if (gi < 140) { const gx = x + 0.4, gz = z + 0.3; m4.makeTranslation(gx, groundY(gx, gz) + 0.22, gz); grass.setMatrixAt(gi, m4); gi++; }
+        if (fi < 280) { m4.makeTranslation(x, groundY(x, z) + 0.24, z); flowers.setMatrixAt(fi, m4); flowers.setColorAt(fi, col.set([0x2ec4b6, 0xffd93d, 0xffffff, 0xcdb4f6, 0xc9a7ff][fi % 5])); fi++; }
+        if (gi < 300) { const gx = x + 0.4, gz = z + 0.3; m4.makeTranslation(gx, groundY(gx, gz) + 0.22, gz); grass.setMatrixAt(gi, m4); gi++; }
       }
       flowers.count = fi; grass.count = gi;
       scene.add(flowers, grass);
@@ -558,7 +681,9 @@ export default function World3D() {
       ray.setFromCamera(ndc, camera);
       const hitPlace = ray.intersectObjects(placeGroups, true)[0];
       if (hitPlace?.object.userData.place) {
-        navigate(hitPlace.object.userData.place.route);
+        const place = hitPlace.object.userData.place;
+        if (place.major && place.route) navigate(place.route);
+        else { setSelected(place); setReadout(place); }
         return;
       }
       const hitGround = ray.intersectObject(ground)[0];
@@ -646,15 +771,25 @@ export default function World3D() {
 
       // Near-place prompt + pill labels (throttled)
       if (frame % 6 === 0) {
-        const nearPlace = PLACES.find((p) => Math.hypot(p.x - state.pos.x, p.z - state.pos.z) < 5.2) || null;
-        if (nearPlace?.id !== nearRef.current?.id) { nearRef.current = nearPlace; setNear(nearPlace); }
+        let nearPlace = null, nearDist = 5.6;
+        PLACES.forEach((p) => {
+          const d = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
+          if (d < nearDist) { nearDist = d; nearPlace = p; }
+        });
+        if (nearPlace?.id !== nearRef.current?.id) {
+          nearRef.current = nearPlace; setNear(nearPlace);
+          if (nearPlace) setReadout(nearPlace);
+        }
         setLabels(PLACES.map((p) => {
-          labelVec.set(p.x, groundY(p.x, p.z) + (p.kind === "radio" ? 8.0 : 7.4), p.z).project(camera);
+          const labelH = p.major ? (p.kind === "radio" ? 7.4 : 6.6) : 4.1;
+          labelVec.set(p.x, groundY(p.x, p.z) + labelH, p.z).project(camera);
+          const sx = (labelVec.x * 0.5 + 0.5) * 100;
+          const sy = (-labelVec.y * 0.5 + 0.5) * 100;
+          const dist = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
           return {
-            ...p,
-            sx: (labelVec.x * 0.5 + 0.5) * 100,
-            sy: (-labelVec.y * 0.5 + 0.5) * 100,
-            behind: labelVec.z > 1,
+            ...p, sx, sy,
+            behind: labelVec.z > 1 || sx < -6 || sx > 106 || sy < 7 || sy > 97 ||
+              dist > (p.major ? 36 : 31),
           };
         }));
       }
@@ -672,26 +807,55 @@ export default function World3D() {
     };
   }, [navigate]);
 
+  const focusPlace = selected || near;
   return (
     <div className="world3d">
       <div className="world3d-canvas" ref={mountRef} />
-      {labels.filter((l) => !l.behind).map((l) => (
-        <button key={l.id} className="world3d-pill"
-          style={{ left: `${l.sx}%`, top: `${l.sy}%` }}
-          onClick={() => navigate(l.route)}>
-          {l.label}
+      {labels.filter((l) => !l.behind).map((l) =>
+        l.major ? (
+          <button key={l.id} className="world3d-pill" data-place={l.id}
+            style={{ left: `${l.sx}%`, top: `${l.sy}%` }}
+            onMouseEnter={() => setReadout(l)} onFocus={() => setReadout(l)}
+            onClick={() => navigate(l.route)}>
+            {l.label}
+          </button>
+        ) : (
+          <button key={l.id} data-place={l.id}
+            className={`world3d-dot${selected?.id === l.id ? " is-selected" : ""}`}
+            style={{ left: `${l.sx}%`, top: `${l.sy}%` }}
+            aria-label={`${l.label} — minor spot, tap for its story`}
+            onMouseEnter={() => setReadout(l)} onFocus={() => setReadout(l)}
+            onClick={() => { setSelected(l); setReadout(l); }}>
+            <span className="world3d-dot-pin" aria-hidden="true" />
+            <span className="world3d-dot-label">{l.label}</span>
+          </button>
+        )
+      )}
+      <div className="world3d-hud">
+        <span className="world3d-title">☾ Mikaverse Map — Hexchange 3D</span>
+        <span className="world3d-hint">WASD / tap ground to walk · tap a place to enter · dots are minor spots</span>
+        <Link className="world3d-back" to="/">← desktop</Link>
+      </div>
+      <p className="world3d-readout" role="status" aria-live="polite">
+        {readout ? (
+          <><strong>{readout.label}</strong><span>{readout.blurb}</span></>
+        ) : (
+          <span>explore the Mikaverse — every place has a story</span>
+        )}
+      </p>
+      <p className="world3d-transmission">{WORLD.transmissions[transmission]}</p>
+      <footer className="world3d-hintbar">
+        walk, or tap the ground · tap a landmark to enter · secrets hide in the scenery ✦
+      </footer>
+      {focusPlace && (focusPlace.route ? (
+        <button className="world3d-enter" onClick={() => navigate(focusPlace.route)}>
+          Enter {focusPlace.label} →
+        </button>
+      ) : (
+        <button className="world3d-enter" onClick={() => setSelected(null)}>
+          keep exploring ✦
         </button>
       ))}
-      <div className="world3d-hud">
-        <span className="world3d-title">☾ The Hexchange — 3D</span>
-        <span className="world3d-hint">WASD / tap ground to walk · tap a place to enter</span>
-        <Link className="world3d-back" to="/world">← flat map</Link>
-      </div>
-      {near && (
-        <button className="world3d-enter" onClick={() => navigate(near.route)}>
-          Enter {near.label} →
-        </button>
-      )}
     </div>
   );
 }

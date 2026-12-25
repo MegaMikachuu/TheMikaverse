@@ -17,6 +17,7 @@
 export const LOCATIONS = [
   {
     path: "/",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Spawn Point",
     title: "C:\\Mikaverse\\SpawnPoint.exe",
     glyph: "portal",
@@ -34,6 +35,7 @@ export const LOCATIONS = [
     // `image` drops in once her PNG is uploaded (binary push is
     // text-only; see PortalsLogo/ChaosShopLogo SVG recreations).
     path: "/shop",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Mikachu's Cosmic Chaos Shop of Wonders",
     shortLabel: "Cosmic Chaos Shop",
     title: "C:\\Mikaverse\\CosmicChaosShop.exe",
@@ -61,6 +63,7 @@ export const LOCATIONS = [
   },
   {
     path: "/storyhub",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Storytelling HUB",
     title: "C:\\Mikaverse\\StoryHub.exe",
     glyph: "scroll",
@@ -73,6 +76,7 @@ export const LOCATIONS = [
   },
   {
     path: "/lore",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Lore & Characters",
     title: "C:\\Mikaverse\\Lore.exe",
     glyph: "moon",
@@ -85,6 +89,7 @@ export const LOCATIONS = [
   },
   {
     path: "/miko",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Miko's Page",
     title: "C:\\Mikaverse\\Miko.exe",
     glyph: "paw",
@@ -97,6 +102,7 @@ export const LOCATIONS = [
   },
   {
     path: "/featureMe",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Feature Me",
     title: "C:\\Mikaverse\\FeatureMe.exe",
     glyph: "star",
@@ -121,6 +127,7 @@ export const LOCATIONS = [
   },
   {
     path: "/about",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "About Mikachu",
     title: "C:\\Mikaverse\\AboutMikachu.txt",
     glyph: "id",
@@ -133,6 +140,7 @@ export const LOCATIONS = [
   },
   {
     path: "/contact",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Contact Us",
     title: "C:\\Mikaverse\\Contact.exe",
     glyph: "mail",
@@ -165,6 +173,7 @@ export const LOCATIONS = [
   },
   {
     path: "/hexchange",
+    desktopHidden: true, // hidden from desktop Dec 24 declutter; route/data kept
     label: "Hexchange District",
     shortLabel: "Hexchange",
     title: "C:\\Mikaverse\\Hexchange.exe",
@@ -231,20 +240,25 @@ export const MAP = {
   label: "Mikaverse Map",
   title: "C:\\Mikaverse\\Map.exe",
   glyph: "portal",
+  // Dec 24, 2026 (Mikachu): the 3D map is the ONLY map.
+  path: "/world3d",
 };
 
 // Mikaverse.exe — the door from the desktop into the world.
+// Dec 24, 2026: exe opens the 3D night world, the only map;
+// flat /world redirects there (flat code dormant, not deleted).
 export const EXE = {
   label: "Mikaverse.exe",
   sublabel: "enter the world",
   title: "C:\\Mikaverse\\Mikaverse.exe",
   glyph: "exe",
-  path: "/world",
+  path: "/world3d",
 };
 
 // The 3D night world (Mikachu, Dec 23–24, 2026): walkable
 // tiny-planet Hexchange under a starry sky + Moon XVIII.
-// Front-door entry approved Dec 24; flat /world stays.
+// Dec 24: this is the only map — every flat-map location
+// lives here as a building or minor spot.
 export const WORLD3D = {
   label: "Hexchange 3D",
   sublabel: "walk the night world ☾",

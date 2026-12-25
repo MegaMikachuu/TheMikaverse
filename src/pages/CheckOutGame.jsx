@@ -1373,7 +1373,7 @@ export default function CheckOutGame() {
         </div>
         <div className="cog-title-links">
           <Link to="/check-out" className="cog-link">← back to The Check Out</Link>
-          <Link to="/world" className="cog-link">← back to the map</Link>
+          <Link to="/world3d" className="cog-link">← back to the map</Link>
         </div>
         {gameSave.shifts > 0 && (
           <p className="cog-title-stats">
