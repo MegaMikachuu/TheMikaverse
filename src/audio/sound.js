@@ -285,9 +285,9 @@ export function taskPress() {
 let lastTick = 0;
 export function hoverTick() {
   const now = performance.now();
-  if (now - lastTick < 90) return; // throttle — hovers fire a lot
+  if (now - lastTick < 400) return; // throttle — hovers fire a lot
   lastTick = now;
-  tone({ freq: 1560, type: "sine", dur: 0.03, vol: 0.055 });
+  tone({ freq: 1560, type: "sine", dur: 0.03, vol: 0.028 });
 }
 
 export function discoveryChime() {

@@ -123,7 +123,7 @@ function cupClink(t0) {
     const g = ctx.createGain();
     const t = t0 + i * 0.09;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.02, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.008, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
     osc.connect(g).connect(musicOut);
     osc.start(t);
@@ -154,7 +154,7 @@ function scheduler() {
   }
   if (now >= nextClinkAt) {
     cupClink(now + 0.05);
-    nextClinkAt = now + 9 + Math.random() * 16;
+    nextClinkAt = now + 45 + Math.random() * 45;
   }
   timer = setTimeout(scheduler, 240);
 }
@@ -188,7 +188,7 @@ export const cafeMusic = {
     crackle.start();
     nodes = { crackle, warmth };
     nextBarAt = ctx.currentTime + 0.1;
-    nextClinkAt = ctx.currentTime + 6 + Math.random() * 8;
+    nextClinkAt = ctx.currentTime + 30 + Math.random() * 30;
     unsubs.push(
       onRadioChange(() => {
         if (!musicOut || !ctx) return;
@@ -309,8 +309,15 @@ export function openMicHarmony() {
 // and one tiny helper-helper cup clink answering from the
 // counter. Rings once per entry; mute wins, as everywhere.
 
+let lastDoorChimeAt = 0;
 export function cafeDoorChime() {
   if (isMuted() || !ready()) return;
+  // Once per entry, never a loop (Dec 24, 2026: remounts /
+  // route bounce retriggered it "all the time"). Re-arms
+  // after 30s away from the door.
+  const nowMs = performance.now();
+  if (nowMs - lastDoorChimeAt < 30000) return;
+  lastDoorChimeAt = nowMs;
   const t0 = ctx.currentTime + 0.02;
   // Door whoosh: warm air + candlelight escaping.
   const dur = 0.5;

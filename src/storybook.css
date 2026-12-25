@@ -96,13 +96,14 @@
   letter-spacing: 0.02em;
   color: var(--sb-cream);
   background: #100c26;
-  border: 2.5px solid var(--sb-ink);
+  border: 2px solid var(--sb-ink);
   border-radius: 999px;
-  padding: 3px 13px 4px;
+  padding: 2px 9px 3px;
   box-shadow: 0 4px 0 rgba(25, 18, 51, 0.45), 0 0 12px rgba(255, 217, 77, 0.25);
   text-shadow: none;
 }
 #root .landmark-label { font-size: 1.02rem; }
+#root .scene .scene-hotspot-label { font-size: 0.82rem; line-height: 1.12; }
 #root .landmark.is-radio .landmark-label { color: var(--sb-mint); }
 #root .world-character-name,
 #root .world-luna-name { font-size: 1rem; }
@@ -778,7 +779,7 @@
   #root .memorium,
   #root .sns-page,
   #root .CheckOut { border-radius: 22px; }
-  #root .scene .scene-hotspot-label { font-size: 0.8rem; padding: 2px 10px 3px; }
+  #root .scene .scene-hotspot-label { font-size: 0.75rem; padding: 1px 8px 2px; }
   #root .checkout-spot-name { font-size: 0.85rem; padding: 2px 10px 3px; }
 }
 

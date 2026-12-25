@@ -350,6 +350,25 @@
   transform: none;
 }
 
+/* Minor flavor labels in dense scenes: dot + sparkle only
+   until hover/focus/active (Dec 24, 2026 de-crowd). */
+.scene-hotspot.is-minor .scene-hotspot-label {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.scene-hotspot.is-minor:hover .scene-hotspot-label,
+.scene-hotspot.is-minor:focus .scene-hotspot-label,
+.scene-hotspot.is-minor:focus-visible .scene-hotspot-label,
+.scene-hotspot.is-minor.is-active .scene-hotspot-label {
+  opacity: 1;
+}
+.scene-hotspot.is-minor .scene-hotspot-dot {
+  width: 30px;
+  height: 30px;
+  opacity: 0.92;
+}
+
 .scene-hotspot-new {
   position: absolute;
   top: -2px;

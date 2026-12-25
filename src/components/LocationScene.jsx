@@ -42,23 +42,26 @@ const ART_H = 550;
 // small solver places it: never over another hotspot's
 // center, never over the pan arrows, inside the stage when
 // its dot is in view, and smaller chips stack above larger.
-const CHIP_FONT_PX = 15.2; // 0.95rem VT323 (desktop)
-const CHIP_FONT_PX_MOBILE = 11.84; // 0.74rem VT323 (phone)
-const CHIP_PAD_X = 14; // padding + border, horizontal total
-const CHIP_PAD_Y = 6; // padding + border, vertical total
+// Dec 24, 2026 de-crowd: pills are Baloo (storybook.css),
+// not VT323 — the solver must measure what actually renders
+// or chips overlap. Sizes match storybook.css exactly.
+const CHIP_FONT_PX = 13.12; // 0.82rem Baloo 700 (desktop)
+const CHIP_FONT_PX_MOBILE = 12; // 0.75rem Baloo 700 (phone)
+const CHIP_PAD_X = 22; // 9px padding x2 + 2px border x2
+const CHIP_PAD_Y = 8; // padding + border, vertical total
 const DOT_LIFT = 12; // legacy dot sat ~12px above the (x,y) point
 
 let measureCtx = null;
 function measureTextWidth(text, fontPx) {
   if (typeof document === "undefined") return text.length * fontPx * 0.5;
   if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
-  measureCtx.font = `${fontPx}px VT323, monospace`;
+  measureCtx.font = `700 ${fontPx}px "Baloo 2", VT323, sans-serif`;
   // 6% safety so a late-loading webfont can't clip the chip.
   return measureCtx.measureText(text).width * 1.06;
 }
 
-function lineHFor(fontPx) {
-  return fontPx <= CHIP_FONT_PX_MOBILE + 0.01 ? 1.08 : 1.15;
+function lineHFor() {
+  return 1.12;
 }
 
 function chipMetrics(label, maxChipW, fontPx) {
@@ -79,7 +82,7 @@ function chipMetrics(label, maxChipW, fontPx) {
   const widest = Math.max(...lines.map((l) => measureTextWidth(l, fontPx)), 10);
   return {
     w: Math.ceil(widest) + CHIP_PAD_X,
-    h: Math.ceil(lines.length * fontPx * lineHFor(fontPx)) + 5, // padding+border+buffer
+    h: Math.ceil(lines.length * fontPx * lineHFor()) + CHIP_PAD_Y,
     lines: lines.length,
   };
 }
@@ -96,7 +99,7 @@ function layoutChips(hotspots, geom) {
   const mobile = typeof window !== "undefined" && window.innerWidth <= 640;
   const btnHalf = mobile ? 28 : 22; // dot box half-size (44/56px)
   const fontPx = mobile ? CHIP_FONT_PX_MOBILE : CHIP_FONT_PX;
-  const maxChipW = stageW < 480 ? 118 : 176;
+  const maxChipW = stageW < 480 ? 104 : 148;
   const arrows = pannable
     ? [
         { x: 2, y: stageH / 2 - (mobile ? 42 : 31), w: mobile ? 60 : 46, h: mobile ? 84 : 62 },
@@ -1231,6 +1234,12 @@ export default function LocationScene({
             const id = discoveryId(scene.id, roomId, hotspot.id, isDefaultRoom);
             const isFound = hotspot.discovery === false || found.has(id);
             const isActive = active?.id === hotspot.id;
+            // Dense scenes (Hexchange street, 15 hotspots):
+            // doors/rooms/actions keep their pill; flavor
+            // spots show theirs on hover/focus/active only,
+            // so the street reads as a street, not a label pile.
+            const isPriority = Boolean(hotspot.to || hotspot.room || hotspot.action);
+            const isMinor = hotspots.length > 8 && !isPriority;
             const layout = chipLayout?.get(hotspot.id);
             return (
               <button
@@ -1238,7 +1247,7 @@ export default function LocationScene({
                 type="button"
                 className={`scene-hotspot${isFound ? " is-found" : ""}${
                   isActive ? " is-active" : ""
-                }`}
+                }${isMinor ? " is-minor" : ""}${isPriority ? " is-priority" : ""}`}
                 style={{
                   left: `${hotspot.x}%`,
                   top: `${hotspot.y}%`,

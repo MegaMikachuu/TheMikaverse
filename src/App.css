@@ -1090,12 +1090,12 @@
   position: absolute;
   pointer-events: auto;
   /* Pre-measure fallback; WindowFrame sets exact px geometry. */
-  left: 12px;
-  right: 12px;
+  left: 8px;
+  right: 8px;
   margin-inline: auto;
-  top: 84px;
-  width: min(880px, calc(100% - 24px));
-  height: calc(100% - 120px);
+  top: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
   display: flex;
   flex-direction: column;
   background: var(--os-panel);

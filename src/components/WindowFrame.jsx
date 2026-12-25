@@ -86,13 +86,15 @@ export default function WindowFrame({
         h: Math.round(stage.h - y - 10),
       };
     }
-    const w = Math.min(880, stage.w - 24);
-    const y = Math.min(Math.max(stage.h * 0.2, 16), 180);
+    // Places open near-maximized (Dec 24, 2026: at laptop
+    // sizes the old 880px window floating mid-stage read as
+    // "not full screen" and starved scenes of width). A slim
+    // desktop rim stays visible; maximize/restore unchanged.
     return {
-      x: Math.round((stage.w - w) / 2),
-      y: Math.round(y),
-      w,
-      h: Math.round(stage.h - y - 14),
+      x: 8,
+      y: 8,
+      w: stage.w - 16,
+      h: stage.h - 16,
     };
   }
 
