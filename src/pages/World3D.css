@@ -48,3 +48,27 @@
 .world3d-transmission{position:absolute;left:12px;bottom:38px;z-index:4;margin:0;background:rgba(20,9,43,.72);color:#c9a7ff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;pointer-events:none;max-width:88vw}
 .world3d-hintbar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;background:rgba(20,9,43,.72);color:#f3e8ff;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){.world3d-readout{bottom:92px;font-size:12.5px;padding:6px 12px}.world3d-transmission{display:none}}
+
+/* Dec 24 movement/device pass: phone + iPad touch targets & label size */
+.world3d-pill{min-height:30px}
+@media (max-width:1180px){.world3d-transmission{max-width:40vw}}
+@media (min-width:641px) and (max-width:1180px){
+  .world3d-pill{font-size:13.5px;padding:5px 14px;min-height:34px}
+  .world3d-dot{padding:14px}
+  .world3d-readout{font-size:15px}
+}
+@media (max-width:640px){
+  .world3d-pill{font-size:12px;padding:4px 11px;min-height:30px}
+  .world3d-dot{padding:14px}
+  .world3d-hud{top:8px;left:8px;right:8px}
+  .world3d-back{padding:7px 14px}
+  .world3d-enter{bottom:44px;max-width:94vw}
+  .world3d-readout{bottom:112px}
+}
+
+.world3d-pill{max-width:min(46vw,270px);overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:640px){
+  .world3d-readout{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+  .world3d-enter{white-space:nowrap;font-size:16px;padding:12px 22px}
+}

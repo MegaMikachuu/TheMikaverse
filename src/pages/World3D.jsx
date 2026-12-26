@@ -345,6 +345,7 @@ export default function World3D() {
   const [readout, setReadout] = useState(null); // flat-map style label + blurb
   const [transmission, setTransmission] = useState(0);
   const nearRef = useRef(null);
+  const walkToRef = useRef(null); // set by the 3D effect: pill/dot click -> walk there
   useEffect(() => {
     const id = setInterval(() => setTransmission((t) => (t + 1) % WORLD.transmissions.length), 7000);
     return () => clearInterval(id);
@@ -353,7 +354,10 @@ export default function World3D() {
   useEffect(() => {
     const mount = mountRef.current;
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    const isMobile = Math.min(window.innerWidth, window.innerHeight) < 700;
+    // Phone AND iPad get the lighter render path (coarse pointer / small side):
+    // capped pixel ratio + 1024 shadows keep the tiny planet smooth on tablets.
+    const isMobile = Math.min(window.innerWidth, window.innerHeight) < 700 ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.shadowMap.enabled = true;
@@ -662,12 +666,58 @@ export default function World3D() {
 
     const state = {
       pos: new THREE.Vector3(0, 0, 5), target: null, heading: Math.PI,
-      keys: {}, comp: new THREE.Vector3(1, 0, 6.5), trail: [],
+      keys: {}, comp: new THREE.Vector3(1, 0, 6.5), trail: [], pendingPlace: null,
     };
-    const onKey = (down) => (e) => { state.keys[e.key.toLowerCase()] = down; };
+    // Destination marker: gold ring where you clicked, pulses till arrival.
+    const marker = new THREE.Group();
+    const markerRing = plain(new THREE.TorusGeometry(0.62, 0.09, 8, 28), 0xffd93d, 0, 0, 0, true);
+    markerRing.rotation.x = Math.PI / 2; marker.add(markerRing);
+    marker.add(pBall(0.16, 0x2ec4b6, 0, 0.05, 0, true));
+    marker.visible = false; scene.add(marker);
+    const setTarget = (x, z, place = null) => {
+      const d = Math.hypot(x, z), max = R - 2;
+      const tx = d > max ? (x / d) * max : x, tz = d > max ? (z / d) * max : z;
+      state.target = new THREE.Vector3(tx, 0, tz);
+      state.pendingPlace = place;
+      marker.position.set(tx, groundY(tx, tz) + 0.16, tz);
+      marker.visible = true;
+    };
+    const clearTarget = () => { state.target = null; state.pendingPlace = null; marker.visible = false; };
+    // Click/tap a building (or its pill/dot): Glitch walks to the near side,
+    // then the Enter prompt appears on arrival — no teleport-entering.
+    const walkToPlace = (place) => {
+      let dx = state.pos.x - place.x, dz = state.pos.z - place.z;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.5) { dx = 0; dz = 1; } else { dx /= len; dz /= len; }
+      const stand = place.major ? 4.6 : 3.4;
+      setSelected(null); setReadout(place);
+      setTarget(place.x + dx * stand, place.z + dz * stand, place);
+    };
+    walkToRef.current = walkToPlace;
+
+    // WASD + arrows + numpad (8/2/4/6 cardinals, 7/9/1/3 diagonals, 5 stop).
+    // e.code distinguishes numpad digits from the top row.
+    const KEYMAP = {
+      KeyW: "up", ArrowUp: "up", Numpad8: "up",
+      KeyS: "down", ArrowDown: "down", Numpad2: "down",
+      KeyA: "left", ArrowLeft: "left", Numpad4: "left",
+      KeyD: "right", ArrowRight: "right", Numpad6: "right",
+      Numpad7: "upleft", Numpad9: "upright", Numpad1: "downleft", Numpad3: "downright",
+    };
+    const onKey = (down) => (e) => {
+      if (e.code === "Numpad5") { if (down) { clearTarget(); setSelected(null); } return; }
+      const dir = KEYMAP[e.code] ||
+        KEYMAP[{ w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD" }[e.key?.toLowerCase()]];
+      if (!dir) return;
+      e.preventDefault();
+      state.keys[dir] = down;
+      if (down) setSelected(null);
+    };
     const kd = onKey(true), ku = onKey(false);
+    const onBlur = () => { state.keys = {}; };
     window.addEventListener("keydown", kd);
     window.addEventListener("keyup", ku);
+    window.addEventListener("blur", onBlur);
 
     const ray = new THREE.Raycaster();
     let downAt = null;
@@ -680,30 +730,19 @@ export default function World3D() {
         -((e.clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
       const hitPlace = ray.intersectObjects(placeGroups, true)[0];
-      if (hitPlace?.object.userData.place) {
-        const place = hitPlace.object.userData.place;
-        if (place.major && place.route) navigate(place.route);
-        else { setSelected(place); setReadout(place); }
-        return;
-      }
+      if (hitPlace?.object.userData.place) { walkToPlace(hitPlace.object.userData.place); return; }
       const hitGround = ray.intersectObject(ground)[0];
-      if (hitGround) {
-        const { x, z } = hitGround.point;
-        const d = Math.hypot(x, z), max = R - 2;
-        state.target = new THREE.Vector3(
-          d > max ? (x / d) * max : x, 0, d > max ? (z / d) * max : z);
-      }
+      if (hitGround) { setSelected(null); setTarget(hitGround.point.x, hitGround.point.z); }
     };
     renderer.domElement.addEventListener("pointerdown", onDown);
     renderer.domElement.addEventListener("pointerup", onUp);
+    renderer.domElement.addEventListener("pointercancel", () => { downAt = null; });
 
     const onResize = () => {
       camera.aspect = mount.clientWidth / mount.clientHeight;
+      camera.fov = mount.clientWidth < mount.clientHeight ? 62 : 44;
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    ANIM.length = 0;
     };
     window.addEventListener("resize", onResize);
 
@@ -713,25 +752,33 @@ export default function World3D() {
     const animate = () => {
       raf = requestAnimationFrame(animate);
       if (document.hidden) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const dt = Math.min(clock.getDelta(), 0.1); // 0.1 cap: low-fps phones/tablets walk in real time, not slow-mo
       const t = clock.elapsedTime;
       frame++;
 
-      // Movement: WASD/arrows or click-to-walk target
+      // Movement: WASD / arrows / numpad, or point-and-click target
       const move = new THREE.Vector3();
-      if (state.keys.w || state.keys.arrowup) move.z -= 1;
-      if (state.keys.s || state.keys.arrowdown) move.z += 1;
-      if (state.keys.a || state.keys.arrowleft) move.x -= 1;
-      if (state.keys.d || state.keys.arrowright) move.x += 1;
-      if (move.lengthSq() > 0) { state.target = null; move.normalize(); }
+      const k = state.keys;
+      if (k.up || k.upleft || k.upright) move.z -= 1;
+      if (k.down || k.downleft || k.downright) move.z += 1;
+      if (k.left || k.upleft || k.downleft) move.x -= 1;
+      if (k.right || k.upright || k.downright) move.x += 1;
+      if (move.lengthSq() > 0) { if (state.target) clearTarget(); move.normalize(); }
       else if (state.target) {
         move.copy(state.target).sub(state.pos); move.y = 0;
-        if (move.length() < 0.25) { state.target = null; move.set(0, 0, 0); }
-        else move.normalize();
+        if (move.length() < 0.3) {
+          const arrived = state.pendingPlace;
+          clearTarget(); move.set(0, 0, 0);
+          if (arrived) { setSelected(arrived); setReadout(arrived); } // Enter prompt
+        } else move.normalize();
       }
+      if (marker.visible) { const s = 1 + Math.sin(t * 6) * 0.16; marker.scale.set(s, 1, s); }
       const walking = move.lengthSq() > 0;
       if (walking) {
-        state.pos.addScaledVector(move, dt * 6.5);
+        // point-and-click across the planet shouldn't take forever
+        const speed = state.target
+          ? Math.min(10.5, 6.5 + state.target.distanceTo(state.pos) * 0.22) : 6.5;
+        state.pos.addScaledVector(move, dt * speed);
         const d = Math.hypot(state.pos.x, state.pos.z), max = R - 1.6;
         if (d > max) { state.pos.x *= max / d; state.pos.z *= max / d; }
         state.heading = Math.atan2(move.x, move.z);
@@ -787,8 +834,9 @@ export default function World3D() {
           const sy = (-labelVec.y * 0.5 + 0.5) * 100;
           const dist = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
           return {
-            ...p, sx, sy,
-            behind: labelVec.z > 1 || sx < -6 || sx > 106 || sy < 7 || sy > 97 ||
+            ...p, // clamp pill centre so edge labels never clip off phone screens
+            sx: p.major ? Math.min(76, Math.max(24, sx)) : Math.min(94, Math.max(6, sx)), sy,
+            behind: labelVec.z > 1 || sx < -6 || sx > 106 || sy < 10.5 || sy > 97 ||
               dist > (p.major ? 36 : 31),
           };
         }));
@@ -801,6 +849,8 @@ export default function World3D() {
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", kd);
       window.removeEventListener("keyup", ku);
+      window.removeEventListener("blur", onBlur);
+      walkToRef.current = null;
       window.removeEventListener("resize", onResize);
       renderer.dispose();
       mount.removeChild(renderer.domElement);
@@ -816,7 +866,7 @@ export default function World3D() {
           <button key={l.id} className="world3d-pill" data-place={l.id}
             style={{ left: `${l.sx}%`, top: `${l.sy}%` }}
             onMouseEnter={() => setReadout(l)} onFocus={() => setReadout(l)}
-            onClick={() => navigate(l.route)}>
+            onClick={() => (walkToRef.current ? walkToRef.current(l) : navigate(l.route))}>
             {l.label}
           </button>
         ) : (
@@ -825,7 +875,7 @@ export default function World3D() {
             style={{ left: `${l.sx}%`, top: `${l.sy}%` }}
             aria-label={`${l.label} — minor spot, tap for its story`}
             onMouseEnter={() => setReadout(l)} onFocus={() => setReadout(l)}
-            onClick={() => { setSelected(l); setReadout(l); }}>
+            onClick={() => (walkToRef.current ? walkToRef.current(l) : (setSelected(l), setReadout(l)))}>
             <span className="world3d-dot-pin" aria-hidden="true" />
             <span className="world3d-dot-label">{l.label}</span>
           </button>
@@ -833,7 +883,7 @@ export default function World3D() {
       )}
       <div className="world3d-hud">
         <span className="world3d-title">☾ Mikaverse Map — Hexchange 3D</span>
-        <span className="world3d-hint">WASD / tap ground to walk · tap a place to enter · dots are minor spots</span>
+        <span className="world3d-hint">click / tap ground to walk · WASD · arrows · numpad · tap a place, Glitch walks over</span>
         <Link className="world3d-back" to="/">← desktop</Link>
       </div>
       <p className="world3d-readout" role="status" aria-live="polite">
@@ -845,7 +895,7 @@ export default function World3D() {
       </p>
       <p className="world3d-transmission">{WORLD.transmissions[transmission]}</p>
       <footer className="world3d-hintbar">
-        walk, or tap the ground · tap a landmark to enter · secrets hide in the scenery ✦
+        tap the ground to walk · tap a landmark and Glitch heads over · secrets hide in the scenery ✦
       </footer>
       {focusPlace && (focusPlace.route ? (
         <button className="world3d-enter" onClick={() => navigate(focusPlace.route)}>
